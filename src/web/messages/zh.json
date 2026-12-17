@@ -1201,9 +1201,7 @@
       "copyCode": "复制代码",
       "collapseCode": "收起代码",
       "expandCode": "展开代码",
-      "mermaidDiagram": "Mermaid 图表",
       "diagramControls": "图表控制",
-      "mermaidCanvasAria": "Mermaid 图画布。使用加号和减号缩放，按零重置，或拖动平移。",
       "diagramActions": "图表操作",
       "copyDiagramSource": "复制图表源码",
       "collapseDiagram": "收起图表",
@@ -1227,7 +1225,9 @@
       "previewDidntFinish": "预览未能完成加载。",
       "htmlPreviewActions": "HTML 预览操作",
       "collapsePreview": "收起预览",
-      "expandPreview": "展开预览"
+      "expandPreview": "展开预览",
+      "diagramLabel": "Mermaid 图表",
+      "diagramCanvasAria": "Mermaid 图画布。使用加号和减号缩放，按零重置，或拖动平移。"
     },
     "media": {
       "imageControls": "图片控制",

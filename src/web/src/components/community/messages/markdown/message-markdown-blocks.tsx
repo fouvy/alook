@@ -751,7 +751,7 @@ function MermaidFullscreenCanvas({
         if (!nextOpen) reset()
         onOpenChange(nextOpen)
       }}
-      title={t("markdown.mermaidDiagram")}
+      title={t("markdown.diagramLabel")}
       blockKind="mermaid"
       toolbarLabel={t("markdown.diagramControls")}
       data-streamdown="mermaid-fullscreen"
@@ -792,7 +792,7 @@ function MermaidFullscreenCanvas({
     >
       <div
         role="region"
-        aria-label={t("markdown.mermaidCanvasAria")}
+        aria-label={t("markdown.diagramCanvasAria")}
         tabIndex={0}
         data-zoom-scale={view.scale}
         className="relative flex size-full min-h-0 flex-1 cursor-grab items-center justify-center overflow-hidden p-6 select-none active:cursor-grabbing"
@@ -808,7 +808,7 @@ function MermaidFullscreenCanvas({
       >
         <div
           role="img"
-          aria-label={t("markdown.mermaidDiagram")}
+          aria-label={t("markdown.diagramLabel")}
           className="flex max-h-full max-w-full items-center justify-center transition-transform duration-100 ease-out motion-reduce:transition-none [&_svg]:max-h-full [&_svg]:max-w-full"
           style={{ transform: `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})` }}
           dangerouslySetInnerHTML={markup}
@@ -935,7 +935,7 @@ function MarkdownMermaidBlock({ chart, restoredChart, plugin, storageKey }: {
         {markup && (
           <div
             role="img"
-            aria-label={t("markdown.mermaidDiagram")}
+            aria-label={t("markdown.diagramLabel")}
             className="flex justify-center [&_svg]:h-auto [&_svg]:max-w-full"
             dangerouslySetInnerHTML={markup}
           />

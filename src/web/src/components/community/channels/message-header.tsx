@@ -1,3 +1,5 @@
+"use client"
+
 import type { ReactNode } from "react"
 import { ChevronLeft } from "@/components/icons/lucide";
 import { IconButton } from "@/components/ui/icon-button"

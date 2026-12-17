@@ -1,3 +1,5 @@
+"use client"
+
 import { AtSign, Bell, BellOff, RotateCcw } from "@/components/icons/lucide";
 import { NOTIF_LEVELS, type NotifLevel } from "@alook/shared"
 import { Button } from "@/components/ui/button"

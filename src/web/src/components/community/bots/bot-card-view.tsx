@@ -1,3 +1,5 @@
+"use client"
+
 import type { MouseEvent, ReactNode } from "react"
 import { currentModelObservation, formatModelLabel } from "@alook/shared"
 import { AgentAvatar } from "@/components/avatar"

@@ -1,3 +1,5 @@
+"use client"
+
 
 import { CheckCheck } from "lucide-react"
 import { ArrowUpRight, Bookmark, Check, Inbox, LoaderCircle, X } from "@/components/icons/lucide";

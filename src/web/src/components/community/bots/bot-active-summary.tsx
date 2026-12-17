@@ -1,3 +1,5 @@
+"use client"
+
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ArrowRight } from "@/components/icons/lucide";
 import { Button } from "@/components/ui/button"

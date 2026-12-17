@@ -1,3 +1,5 @@
+"use client"
+
 import { UnresolvedMainSkeleton } from "../shell/unresolved-main-skeleton"
 import { useTranslations } from "@/hooks/use-locale"
 

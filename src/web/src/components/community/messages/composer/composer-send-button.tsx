@@ -1,3 +1,5 @@
+"use client"
+
 import type { ComponentProps, MouseEventHandler } from "react"
 import { LoaderCircle } from "@/components/icons/lucide"
 import { Button } from "@/components/ui/button"

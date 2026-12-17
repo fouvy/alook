@@ -1,3 +1,5 @@
+"use client"
+
 import type { CSSProperties, ReactNode } from "react"
 import { AppSurface } from "@/components/ui/app-surface"
 import { useTranslations } from "@/hooks/use-locale"

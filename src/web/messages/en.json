@@ -1201,9 +1201,7 @@
       "copyCode": "Copy code",
       "collapseCode": "Collapse code",
       "expandCode": "Expand code",
-      "mermaidDiagram": "Mermaid diagram",
       "diagramControls": "Diagram controls",
-      "mermaidCanvasAria": "Mermaid diagram canvas. Use plus and minus to zoom, zero to reset, or drag to pan.",
       "diagramActions": "Diagram actions",
       "copyDiagramSource": "Copy diagram source",
       "collapseDiagram": "Collapse diagram",
@@ -1227,7 +1225,9 @@
       "previewDidntFinish": "Preview didn't finish loading.",
       "htmlPreviewActions": "HTML preview actions",
       "collapsePreview": "Collapse preview",
-      "expandPreview": "Expand preview"
+      "expandPreview": "Expand preview",
+      "diagramLabel": "Mermaid diagram",
+      "diagramCanvasAria": "Mermaid diagram canvas. Use plus and minus to zoom, zero to reset, or drag to pan."
     },
     "media": {
       "imageControls": "Image controls",

@@ -1,3 +1,5 @@
+"use client"
+
 import { useTranslations } from "@/hooks/use-locale"
 import { useConversationActivity } from "@/contexts/view-activity"
 import { useOptionalCommunityDbRegistry } from "@/lib/community-db/projections"

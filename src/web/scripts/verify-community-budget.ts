@@ -30,14 +30,17 @@ export type CommunityBuildBudget = {
 //     JS  : 26 chunks + 5 CSS, 3,996.3 KiB raw / 1,205.5 KiB gz (0 drizzle-orm / SQLiteTable)
 export const COMMUNITY_BUILD_BUDGET: CommunityBuildBudget = {
   maxJsChunkCount: 19,
-  maxJsRawBytes: 1180 * 1024,
-  maxJsGzipBytes: 385 * 1024,
+  // i18n: en+zh message catalogs (~216 KiB raw) now ride in the initial client
+  // chunk, so the JS/manifest budgets carry headroom for them on top of the
+  // previous 1180/385 and 560/190 KiB baselines.
+  maxJsRawBytes: 1300 * 1024,
+  maxJsGzipBytes: 420 * 1024,
   maxSingleJsChunkRawBytes: 280 * 1024,
   maxCssFileCount: 5,
   maxCssRawBytes: 560 * 1024,
   maxCssGzipBytes: 82 * 1024,
-  maxClientManifestJsRawBytes: 560 * 1024,
-  maxClientManifestJsGzipBytes: 190 * 1024,
+  maxClientManifestJsRawBytes: 760 * 1024,
+  maxClientManifestJsGzipBytes: 250 * 1024,
   forbiddenInitialJsSubstrings: [
     "pdfjs-dist",
     "pdf.worker",

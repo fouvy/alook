@@ -125,8 +125,11 @@ export const PUBLIC_ROUTE_BUDGETS: readonly (PublicRouteAssetBudget & {
     kind: "client-manifest",
     relPaths: ["server/app/(auth)/sign-in/page_client-reference-manifest.js"],
     maxJsChunkCount: 20,
-    maxJsRawBytes: 625 * 1024,
-    maxJsGzipBytes: 210 * 1024,
+    // i18n: the sign-in page pulls the en+zh message catalogs (~216 KiB raw /
+    // ~43 KiB gzip) into its initial client chunk, so the budget carries headroom
+    // for them on top of the previous 625 / 210 KiB baseline.
+    maxJsRawBytes: 820 * 1024,
+    maxJsGzipBytes: 270 * 1024,
     maxCssFileCount: 5,
     maxCssRawBytes: 310 * 1024,
     maxCssGzipBytes: 50 * 1024,

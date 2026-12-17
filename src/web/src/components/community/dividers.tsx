@@ -1,3 +1,5 @@
+"use client"
+
 import { useTranslations } from "@/hooks/use-locale"
 import { Separator } from "@/components/ui/separator"
 import { tid } from "@/lib/community/testids"
