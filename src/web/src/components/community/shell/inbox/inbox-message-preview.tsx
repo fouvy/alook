@@ -5,6 +5,7 @@ import { ArrowUpRight } from "@/components/icons/lucide"
 import { Badge } from "@/components/ui/badge"
 import { Message } from "../../messages/message"
 import { useHoverCapable } from "@/hooks/use-hover-capable"
+import { useTranslations } from "@/hooks/use-locale"
 import { MESSAGE_ROW_VERTICAL_PADDING_PX } from "@/lib/community/messages/message-list-items"
 import type { InboxTodo } from "@/lib/community/models/inbox"
 import type { FileAttachment, ImagePreview, RenderMsg } from "@/lib/community/models/message"
@@ -67,6 +68,7 @@ export function InboxMessagePreview({
   paddingTop?: number
   paddingBottom?: number
 }) {
+  const t = useTranslations("shell")
   const hoverCapable = useHoverCapable()
   const hasQuickActions = Boolean(onToggleReaction || onReact || onCopy || onReply)
   const openMessage = onOpen && ((event: MouseEvent<HTMLDivElement>) => {
@@ -81,7 +83,7 @@ export function InboxMessagePreview({
       style={{ paddingBlock: `${first ? 8 : paddingTop}px ${paddingBottom}px` }}
       onClick={openMessage}
     >
-      {onOpen && <button type="button" className="sr-only focus:not-sr-only focus:underline" onClick={onOpen}>Open message</button>}
+      {onOpen && <button type="button" className="sr-only focus:not-sr-only focus:underline" onClick={onOpen}>{t("inboxOpenMessage")}</button>}
       <Message
         m={message}
         onOpenThread={onOpenThread}
@@ -119,8 +121,9 @@ export function InboxTodoReferenceRow({
   onSelect?: (todoId: string) => void
   first?: boolean
 }) {
+  const t = useTranslations("shell")
   const card = todo.m.decisionCard
-  const title = card?.summary ?? card?.questions[0]?.question ?? todo.m.content ?? "Pending question"
+  const title = card?.summary ?? card?.questions[0]?.question ?? todo.m.content ?? t("inboxPendingQuestion")
   return (
     <div style={{ paddingBlock: `${first ? 8 : MESSAGE_ROW_VERTICAL_PADDING_PX}px ${MESSAGE_ROW_VERTICAL_PADDING_PX}px` }}>
       <button
@@ -133,7 +136,7 @@ export function InboxTodoReferenceRow({
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <Badge variant="secondary" className="shrink-0 text-xs font-medium">
-            Question
+            {t("inboxQuestionBadge")}
           </Badge>
           <span className="min-w-0 truncate text-sm font-medium leading-snug text-foreground" title={title}>
             {title}
@@ -141,7 +144,7 @@ export function InboxTodoReferenceRow({
         </span>
         {onSelect && (
           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
-            <span>Answer</span>
+            <span>{t("inboxAnswer")}</span>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </span>
         )}

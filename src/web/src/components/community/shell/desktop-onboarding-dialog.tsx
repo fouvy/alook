@@ -26,6 +26,7 @@ import {
   DESKTOP_ONBOARDING_DIALOG_MARKER,
   useDesktopOnboarding,
 } from "@/hooks/community/use-desktop-onboarding"
+import { useTranslations } from "@/hooks/use-locale"
 import { useHydratedClient } from "@/hooks/use-hydrated-client"
 import { useOptionalCommunityDbRegistry } from "@/lib/community-db/projections"
 import type {
@@ -71,6 +72,7 @@ export function DesktopOnboardingDialog({
   onRetry?: () => void
   onSkip?: () => void
 }) {
+  const t = useTranslations("shell")
   const id = useId()
   const dismissible = state.kind === "no-agents" || state.kind === "error"
   const isConnecting = state.kind === "connecting"
@@ -107,21 +109,21 @@ export function DesktopOnboardingDialog({
         {state.kind === "connecting" ? (
           <div className="flex flex-col items-center gap-2.5 pb-1 text-center">
             <div className="flex h-24 w-32 items-center justify-center">
-              <AlookLoading size={128} label="Setting up" />
+              <AlookLoading size={128} label={t("obSettingUpLabel")} />
             </div>
             <DialogTitle className="text-base font-medium text-foreground">
-              Setting up…
+              {t("obSettingUp")}
             </DialogTitle>
-            <DialogDescription className="sr-only">Setting up Alook</DialogDescription>
+            <DialogDescription className="sr-only">{t("obSettingUpAria")}</DialogDescription>
           </div>
         ) : state.kind === "pick-agent" ? (
           <>
             <DialogHeader className="gap-1.5 text-left">
               <DialogTitle className="text-xl leading-tight font-semibold tracking-tight">
-                Pick an agent
+                {t("obPickAgent")}
               </DialogTitle>
               <DialogDescription className="leading-relaxed">
-                Choose one to get started.
+                {t("obPickAgentDesc")}
               </DialogDescription>
             </DialogHeader>
 
@@ -135,7 +137,7 @@ export function DesktopOnboardingDialog({
                     if (agent) onPickAgent?.(agent)
                   }}
                   disabled={isStarting}
-                  aria-label="Pick an agent"
+                  aria-label={t("obPickAgent")}
                 >
                   <div
                     className={cn(
@@ -203,9 +205,9 @@ export function DesktopOnboardingDialog({
             <div className="flex flex-col items-center gap-4">
               <DesktopOnboardingEmblem />
               <DialogHeader className="items-center gap-1.5 text-center">
-                <DialogTitle>No coding agent found</DialogTitle>
+                <DialogTitle>{t("obNoAgentsTitle")}</DialogTitle>
                 <DialogDescription className="max-w-[32ch] text-balance leading-relaxed">
-                  Install Claude Code, Codex, or Gemini CLI, then refresh.
+                  {t("obNoAgentsDesc")}
                 </DialogDescription>
               </DialogHeader>
             </div>
@@ -226,7 +228,7 @@ export function DesktopOnboardingDialog({
                     state.refreshing && "animate-spin motion-reduce:animate-none",
                   )}
                 />
-                {state.refreshing ? "Refreshing…" : "Refresh"}
+                {state.refreshing ? t("obRefreshing") : t("obRefresh")}
               </Button>
               <Button
                 type="button"
@@ -236,7 +238,7 @@ export function DesktopOnboardingDialog({
                 data-testid={tid.desktopOnboardingSkip}
                 onClick={onSkip}
               >
-                Skip for now
+                {t("obSkipForNow")}
               </Button>
             </div>
           </>
@@ -245,7 +247,7 @@ export function DesktopOnboardingDialog({
             <div className="flex flex-col items-center gap-4">
               <DesktopOnboardingEmblem />
               <DialogHeader className="items-center gap-1.5 text-center">
-                <DialogTitle>Couldn&apos;t finish setup</DialogTitle>
+                <DialogTitle>{t("obCouldntFinish")}</DialogTitle>
                 <DialogDescription className="max-w-[34ch] text-balance leading-relaxed">
                   {state.message}
                 </DialogDescription>
@@ -268,7 +270,7 @@ export function DesktopOnboardingDialog({
                     state.retrying && "animate-spin motion-reduce:animate-none",
                   )}
                 />
-                {state.retrying ? "Setting up…" : "Try again"}
+                {state.retrying ? t("obSettingUp") : t("tryAgain")}
               </Button>
               <Button
                 type="button"
@@ -278,7 +280,7 @@ export function DesktopOnboardingDialog({
                 data-testid={tid.desktopOnboardingSkip}
                 onClick={onSkip}
               >
-                Skip for now
+                {t("obSkipForNow")}
               </Button>
             </div>
           </>

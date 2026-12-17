@@ -14,6 +14,7 @@ import {
   hasHorizontalScrollableAncestor,
   isSystemSwipeStart,
 } from "@/components/ui/swipe-gesture-policy"
+import { useTranslations } from "@/hooks/use-locale"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 import styles from "./community-inbox-popover.module.css"
@@ -70,6 +71,7 @@ type InboxUnreadCardDeckProps<T> = {
   ) => ReactNode
   promotedKey?: string | null
   itemLabel?: string
+  itemType?: "unread" | "marked"
   activeSlotRef?: (node: HTMLDivElement | null) => void
   className?: string
 }
@@ -90,10 +92,14 @@ export function InboxUnreadCardDeck<T>({
   onActiveIndexChange,
   renderCard,
   promotedKey,
-  itemLabel = "unread channel",
+  itemLabel,
+  itemType = "unread",
   activeSlotRef,
   className,
 }: InboxUnreadCardDeckProps<T>) {
+  const t = useTranslations("shell")
+  const label = itemLabel ?? t("inboxUnreadChannelItem")
+  const capitalizedLabel = `${label[0]!.toUpperCase()}${label.slice(1)}`
   const [entering, setEntering] = useState(true)
   const viewportRef = useRef<HTMLDivElement>(null)
   const dotsPillRef = useRef<HTMLDivElement>(null)
@@ -731,10 +737,10 @@ export function InboxUnreadCardDeck<T>({
                 ? tid.inboxDeckPrev
                 : undefined
             const peekAriaLabel = slot === 1
-              ? `Next ${itemLabel}`
+              ? t("inboxDeckNext", { item: label })
               : slot === -1
-                ? `Previous ${itemLabel}`
-                : `${itemLabel[0]!.toUpperCase()}${itemLabel.slice(1)} ${index + 1} of ${items.length}`
+                ? t("inboxDeckPrevious", { item: label })
+                : t("inboxDeckItemPosition", { item: capitalizedLabel, index: index + 1, total: items.length })
             return (
               <div
                 key={key}
@@ -777,7 +783,7 @@ export function InboxUnreadCardDeck<T>({
                           styles.deckTailScript,
                         )}
                       >
-                        and {tailCount} more
+                        {t("inboxDeckAndMore", { count: tailCount })}
                       </span>
                     </span>
                   </div>
@@ -821,7 +827,9 @@ export function InboxUnreadCardDeck<T>({
             <div
               data-testid={tid.inboxDeckDots}
               data-slot="inbox-deck-dots"
-              aria-label={`${itemLabel === "unread channel" ? "Unread card" : "Marked card"} ${clampedIndex + 1} of ${items.length}`}
+              aria-label={itemType === "marked"
+                ? t("inboxDeckMarkedCard", { index: clampedIndex + 1, total: items.length })
+                : t("inboxDeckUnreadCard", { index: clampedIndex + 1, total: items.length })}
               className="pointer-events-auto flex shrink-0 items-center"
             >
               <div
@@ -849,7 +857,7 @@ export function InboxUnreadCardDeck<T>({
                     <button
                       key={getKey(item)}
                       type="button"
-                      aria-label={`${itemLabel[0]!.toUpperCase()}${itemLabel.slice(1)} ${index + 1} of ${items.length}`}
+                      aria-label={t("inboxDeckItemPosition", { item: capitalizedLabel, index: index + 1, total: items.length })}
                       aria-current={active ? "true" : undefined}
                       onClick={() => {
                         const currentIndex = flushPendingSettle()

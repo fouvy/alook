@@ -11,6 +11,7 @@ import { useOptionalCommunityDbRegistry } from "@/lib/community-db/projections"
 import { formatActiveSessionsCount, resolveActiveSessionsAscent, type ActiveSessionsHeatTier, type ActiveSessionsSnapshot } from "@/lib/community/rail/active-sessions-model"
 import { tid } from "@/lib/community/testids"
 import { createPreloadableLazy } from "@/lib/preloadable-lazy"
+import { useTranslations } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import { useCommunityPreviewNavigation } from "../community-preview-navigation"
 
@@ -132,6 +133,7 @@ function DotMatrixNumeral({ text, total, tier, ascent, sparkCount, sparkRadius, 
 export function ActiveSessionsRailCounterView({ snapshot, initialOpen = false, live = false, onOpenBot, onOpenThread }: {
   snapshot: ActiveSessionsSnapshot; initialOpen?: boolean; live?: boolean; onOpenBot?: (botId: string) => void; onOpenThread?: (channelId: string) => void
 }) {
+  const t = useTranslations("shell")
   const isMobile = useIsMobile()
   const hoverCapable = useHoverCapable()
   const { open, pinned, transition, close, handlePointerEnter, handlePointerLeave, handleOpenChange } = useActiveSessionsMeterInteraction({
@@ -162,7 +164,7 @@ export function ActiveSessionsRailCounterView({ snapshot, initialOpen = false, l
               data-heat-tier={snapshot.tier}
               data-open={open ? "true" : undefined}
               data-pinned={pinned && !isMobile ? "true" : undefined}
-              aria-label={`${displayCount} running`}
+              aria-label={t("railRunningCount", { count: displayCount })}
               onFocus={preload}
               className="relative grid size-11 shrink-0 place-items-center rounded-lg border-0 bg-transparent p-0 transition-colors duration-150 hover:bg-sidebar-accent/70 data-[open=true]:bg-sidebar-accent/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-10"
             >

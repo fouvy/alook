@@ -8,6 +8,7 @@ import {
   isChunkLoadError,
   reloadForLatestDocument,
 } from "@/lib/business-schema-lifecycle"
+import { getTranslator } from "@/hooks/use-locale"
 
 type CommunityChunkErrorBoundaryProps = {
   resetKey: string
@@ -65,6 +66,7 @@ export class CommunityChunkErrorBoundary extends Component<
     if (!this.state.hasError) {
       return this.props.children
     }
+    const t = getTranslator("shell")
     const Element = this.props.compact ? "div" : "main"
     return (
       <Element
@@ -78,17 +80,17 @@ export class CommunityChunkErrorBoundary extends Component<
           >
             <AlertCircle className="size-6" aria-hidden />
           </div>
-          <p className="text-sm leading-snug font-medium">Couldn&apos;t load this view</p>
+          <p className="text-sm leading-snug font-medium">{t("chunkCouldntLoad")}</p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            A newer version may be available, or your connection was interrupted.
+            {t("chunkNewerVersion")}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button variant="outline" size={this.props.compact ? "sm" : "lg"} onClick={this.handleRetry}>
-            Try again
+            {t("tryAgain")}
           </Button>
           <Button size={this.props.compact ? "sm" : "lg"} onClick={this.handleReload}>
-            Reload
+            {t("reload")}
           </Button>
         </div>
       </Element>

@@ -10,6 +10,7 @@ import { WorkRunningBars } from "@/components/community/work/work-running-bars"
 import { IconButton } from "@/components/ui/icon-button"
 import { ScrollAreaContent, ScrollAreaRoot, ScrollAreaViewport, ScrollBar } from "@/components/ui/scroll-area"
 import { useCreateOrGetDm } from "@/hooks/community/mutations"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 import { toastApiError } from "@/lib/api/client"
 import { useOptionalCommunityDbRegistry } from "@/lib/community-db/projections"
 import { findCachedActiveDmId } from "@/lib/community/channels/dm-cache"
@@ -22,18 +23,22 @@ type ActiveSessionsPopoverBodyProps = {
   snapshot: ActiveSessionsSnapshot; showClose?: boolean; closeOnNavigate?: boolean; onClose?: () => void; onOpenBot?: (botId: string) => void; onOpenThread?: (channelId: string) => void
 }
 
-const SectionHeading = ({ title, showClose, onClose }: { title: string; showClose?: boolean; onClose?: () => void }) => (
-  <div className="flex min-h-7 items-center justify-between gap-2 px-2">
-    <h3 data-slot="active-sessions-section-heading" className="text-xs font-semibold text-muted-foreground/80">{title}</h3>
-    {showClose && onClose && (
-      <IconButton type="button" variant="ghost" size="icon-sm" data-slot="active-sessions-close" data-testid={tid.serverRailActiveSessionsClose} aria-label="Close active sessions" tooltip="Close" className="rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground sm:size-6" onClick={onClose}>
-        <X className="size-3.5" />
-      </IconButton>
-    )}
-  </div>
-)
+const SectionHeading = ({ title, showClose, onClose }: { title: string; showClose?: boolean; onClose?: () => void }) => {
+  const t = useTranslations("shell")
+  return (
+    <div className="flex min-h-7 items-center justify-between gap-2 px-2">
+      <h3 data-slot="active-sessions-section-heading" className="text-xs font-semibold text-muted-foreground/80">{title}</h3>
+      {showClose && onClose && (
+        <IconButton type="button" variant="ghost" size="icon-sm" data-slot="active-sessions-close" data-testid={tid.serverRailActiveSessionsClose} aria-label={t("railCloseActiveSessions")} tooltip={t("railClose")} className="rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground sm:size-6" onClick={onClose}>
+          <X className="size-3.5" />
+        </IconButton>
+      )}
+    </div>
+  )
+}
 
 function ActiveSessionsPopoverBodyView({ snapshot, showClose = false, closeOnNavigate = false, onClose, onOpenBot, onOpenThread }: ActiveSessionsPopoverBodyProps) {
+  const t = useTranslations("shell")
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set())
   const toggle = (key: string) => setCollapsed((prev) => { const next = new Set(prev); if (next.has(key)) next.delete(key); else next.add(key); return next })
   const openBot = (botId: string) => { onOpenBot?.(botId); if (closeOnNavigate) onClose?.() }
@@ -43,13 +48,13 @@ function ActiveSessionsPopoverBodyView({ snapshot, showClose = false, closeOnNav
   return (
     <ScrollAreaRoot className="min-h-0 flex-1">
       <ScrollAreaViewport
-        aria-label="Active sessions"
+        aria-label={t("railActiveSessions")}
         className="max-h-[min(32rem,calc(100dvh-7.5rem))] w-full overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-fade-4"
       >
         <ScrollAreaContent className="flex flex-col p-2">
           {hasBots && (
-            <section aria-label="Bots" className="flex flex-col">
-              <SectionHeading title="Bots" showClose={showClose} onClose={onClose} />
+            <section aria-label={t("bots")} className="flex flex-col">
+              <SectionHeading title={t("bots")} showClose={showClose} onClose={onClose} />
               <ul className="flex flex-col">
                 {snapshot.botGroups.map((group) => {
                   const hasTasks = group.tasks.length > 0
@@ -82,7 +87,9 @@ function ActiveSessionsPopoverBodyView({ snapshot, showClose = false, closeOnNav
                               </div>
                             ) : (
                               <div className="mt-0.5 truncate text-xs leading-tight text-muted-foreground">
-                                {group.tasks.length} {group.tasks.length === 1 ? "active task" : "active tasks"}
+                                {group.tasks.length === 1
+                                  ? t("railActiveTaskOne", { count: group.tasks.length })
+                                  : t("railActiveTasksOther", { count: group.tasks.length })}
                               </div>
                             )}
                           </div>
@@ -96,7 +103,7 @@ function ActiveSessionsPopoverBodyView({ snapshot, showClose = false, closeOnNav
                               size="icon-sm"
                               data-slot="dm-bot-tasks-toggle"
                               data-testid={tid.serverRailActiveSessionsBotTasksToggle(group.botId)}
-                              tooltip={isExpanded ? "Collapse parallel tasks" : "Expand parallel tasks"}
+                              tooltip={isExpanded ? t("railCollapseParallelTasks") : t("railExpandParallelTasks")}
                               aria-expanded={isExpanded}
                               aria-controls={isExpanded ? folderId : undefined}
                               className="pointer-events-auto rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground sm:size-6"
@@ -124,8 +131,8 @@ function ActiveSessionsPopoverBodyView({ snapshot, showClose = false, closeOnNav
           )}
 
           {snapshot.workbenchGroups.length > 0 && (
-            <section aria-label="Workbench" className={cn("flex flex-col", hasBots && "mt-1.5 border-t border-border/50 pt-1.5")}>
-              <SectionHeading title="Workbench" showClose={!hasBots && showClose} onClose={onClose} />
+            <section aria-label={t("workbench")} className={cn("flex flex-col", hasBots && "mt-1.5 border-t border-border/50 pt-1.5")}>
+              <SectionHeading title={t("workbench")} showClose={!hasBots && showClose} onClose={onClose} />
               <ul className="flex flex-col">
                 {snapshot.workbenchGroups.map((project) => {
                   const key = `proj:${project.projectKey}`
@@ -145,7 +152,7 @@ function ActiveSessionsPopoverBodyView({ snapshot, showClose = false, closeOnNav
                         </span>
                         <span className="flex shrink-0 items-center gap-1.5">
                           {isCollapsed && (
-                            <span data-slot="active-sessions-project-collapsed-running" className="inline-flex items-center gap-1 font-mono text-xs text-(--status-online) tabular-nums" aria-label={`${project.threads.length} running`}>
+                            <span data-slot="active-sessions-project-collapsed-running" className="inline-flex items-center gap-1 font-mono text-xs text-(--status-online) tabular-nums" aria-label={t("railRunningCount", { count: project.threads.length })}>
                               <WorkRunningBars size="sm" align="center" />
                               <span>{project.threads.length}</span>
                             </span>
@@ -160,7 +167,7 @@ function ActiveSessionsPopoverBodyView({ snapshot, showClose = false, closeOnNav
                               <WorkRunningBars size="sm" align="center" />
                             </span>
                             <span title={thread.title} data-slot="active-sessions-thread-title" className="min-w-0 flex-1 truncate text-xs leading-snug font-medium text-foreground/85">{thread.title}</span>
-                            <span data-slot="active-sessions-thread-phase" className="shrink-0 font-mono text-xs leading-none text-(--status-online) tabular-nums">now</span>
+                            <span data-slot="active-sessions-thread-phase" className="shrink-0 font-mono text-xs leading-none text-(--status-online) tabular-nums">{t("railNow")}</span>
                           </button>
                         </div>
                       ))}
@@ -192,7 +199,7 @@ function ActiveSessionsLivePopoverBody(props: ActiveSessionsPopoverBodyProps) {
     openingBotRef.current = true
     void createOrGetDm.mutateAsync({ userId: botId })
       .then(({ conversation }) => registry?.runtime.ui.get().uiHandlers.navigatePath?.(dmHref(conversation.id)))
-      .catch((error) => toastApiError(error, "Failed to open bot DM"))
+      .catch((error) => toastApiError(error, getTranslator("shell")("railFailedOpenBotDm")))
       .finally(() => { openingBotRef.current = false })
   }
   const openThread = (channelId: string) => {

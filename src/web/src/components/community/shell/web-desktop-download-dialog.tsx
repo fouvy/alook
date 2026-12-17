@@ -28,6 +28,7 @@ import {
 } from "@/hooks/community/use-web-desktop-download-prompt"
 import { useHydratedClient } from "@/hooks/use-hydrated-client"
 import type { Breakpoint } from "@/hooks/use-mobile"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 import { useOptionalCommunityDbRegistry } from "@/lib/community-db/projections"
 import { tid } from "@/lib/community/testids"
 import {
@@ -55,6 +56,7 @@ export function resolveWebDesktopDownloadAction(
   environment: DownloadEnvironment,
   installers: readonly DownloadInstaller[],
 ): WebDesktopDownloadAction {
+  const t = getTranslator("shell")
   const targets = currentDownloadTargets(environment)
   const available = targets.flatMap((id) => installers.find((installer) => installer.id === id) ?? [])
   const chooseChip = environment.platform === "macos" && environment.architecture === "unknown"
@@ -70,7 +72,7 @@ export function resolveWebDesktopDownloadAction(
     return {
       href: directInstaller ? directInstaller.url : "/download#macos",
       openInNewTab: !directInstaller,
-      primaryLabel: "Download for macOS",
+      primaryLabel: t("dlDownloadForMac"),
       specLabel: specParts.join(" · "),
       platformIcon: "apple",
       showAllPlatforms: true,
@@ -81,7 +83,7 @@ export function resolveWebDesktopDownloadAction(
     return {
       href: directInstaller ? directInstaller.url : "/download#windows",
       openInNewTab: !directInstaller,
-      primaryLabel: "Download for Windows",
+      primaryLabel: t("dlDownloadForWindows"),
       specLabel: directInstaller ? `Windows · x64 · v${directInstaller.version}` : "Windows",
       platformIcon: "monitor",
       showAllPlatforms: true,
@@ -92,7 +94,7 @@ export function resolveWebDesktopDownloadAction(
     return {
       href: directInstaller ? directInstaller.url : "/download#linux",
       openInNewTab: !directInstaller,
-      primaryLabel: "Download for Linux",
+      primaryLabel: t("dlDownloadForLinux"),
       specLabel: directInstaller ? `Linux · x64 · v${directInstaller.version}` : "Linux",
       platformIcon: "linux",
       showAllPlatforms: true,
@@ -102,8 +104,8 @@ export function resolveWebDesktopDownloadAction(
   return {
     href: "/download",
     openInNewTab: true,
-    primaryLabel: "Download Desktop App",
-    specLabel: "macOS · Windows · Linux",
+    primaryLabel: t("dlDownloadDesktopApp"),
+    specLabel: t("dlAllPlatformsSpec"),
     platformIcon: "monitor",
     showAllPlatforms: false,
   }
@@ -126,6 +128,7 @@ export function WebDesktopDownloadDialog({
   environment: DownloadEnvironment
   installers: readonly DownloadInstaller[]
 }) {
+  const t = useTranslations("shell")
   const action = resolveWebDesktopDownloadAction(environment, installers)
 
   return (
@@ -158,9 +161,9 @@ export function WebDesktopDownloadDialog({
           </div>
 
           <DialogHeader className="items-center gap-2 text-center">
-            <DialogTitle>Get Alook for Desktop</DialogTitle>
+            <DialogTitle>{t("dlTitle")}</DialogTitle>
             <DialogDescription className="max-w-[34ch] text-balance leading-relaxed">
-              Connect your local coding agents in one click and keep bots running seamlessly.
+              {t("dlDescription")}
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -195,7 +198,7 @@ export function WebDesktopDownloadDialog({
             data-testid={tid.webDesktopDownloadContinue}
             onClick={onDismiss}
           >
-            Continue in browser
+            {t("dlContinueInBrowser")}
           </Button>
           {action.showAllPlatforms ? (
             <a
@@ -209,7 +212,7 @@ export function WebDesktopDownloadDialog({
               }}
               className="mt-1 inline-flex items-center gap-1 rounded-sm px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              All platforms
+              {t("dlAllPlatforms")}
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>
           ) : null}
@@ -228,6 +231,7 @@ export function WebMobileWelcomeDialog({
   onWantBots: () => void
   onJustChat: () => void
 }) {
+  const t = useTranslations("shell")
   return (
     <Dialog
       open={open}
@@ -253,9 +257,9 @@ export function WebMobileWelcomeDialog({
           </div>
 
           <DialogHeader className="items-center gap-1.5 text-center">
-            <DialogTitle>Welcome to Alook</DialogTitle>
+            <DialogTitle>{t("dlWelcomeTitle")}</DialogTitle>
             <DialogDescription className="max-w-[30ch] text-balance leading-relaxed">
-              How do you want to start?
+              {t("dlWelcomeDesc")}
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -275,10 +279,10 @@ export function WebMobileWelcomeDialog({
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-sm font-medium leading-tight text-foreground">
-                I want to have bots
+                {t("dlWantBots")}
               </span>
               <span className="truncate text-xs leading-snug text-muted-foreground">
-                Connect a computer to run agents
+                {t("dlWantBotsDesc")}
               </span>
             </span>
             <ChevronRight
@@ -301,10 +305,10 @@ export function WebMobileWelcomeDialog({
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-sm font-medium leading-tight text-foreground">
-                I just want to chat
+                {t("dlJustChat")}
               </span>
               <span className="truncate text-xs leading-snug text-muted-foreground">
-                Explore channels and DMs first
+                {t("dlJustChatDesc")}
               </span>
             </span>
             <ChevronRight

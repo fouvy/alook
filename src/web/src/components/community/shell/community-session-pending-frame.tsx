@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { ChannelSidebarSkeleton } from "@/components/community/channels/sidebar/channel-sidebar"
 import { DmSidebarSkeleton } from "@/components/community/channels/dm/dm-sidebar-skeleton"
 import { AppSurface } from "@/components/ui/app-surface"
+import { useTranslations } from "@/hooks/use-locale"
 import { useDocumentAttribute } from "@/hooks/use-document-attribute"
 import { useBreakpoint } from "@/hooks/use-mobile"
 import { resolveCommunityModulePlan } from "@/lib/community/navigation/community-route"
@@ -16,6 +17,7 @@ import { Shell } from "./shell"
 import { UserBarSkeleton } from "./user-bar/user-bar"
 
 export function CommunitySessionPendingFrame({ pathname, children }: { pathname: string; children?: ReactNode }) {
+  const t = useTranslations("shell")
   const breakpoint = useBreakpoint()
   const plan = resolveCommunityModulePlan(pathname)
   const showCommunityShell = plan.rail === "community"
@@ -33,7 +35,7 @@ export function CommunitySessionPendingFrame({ pathname, children }: { pathname:
         } as CSSProperties}
         data-community-route-kind={plan.route}
         aria-busy="true"
-        aria-label="Loading community"
+        aria-label={t("loadingCommunity")}
       >
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <AppSurface className="rounded-none border-0 bg-transparent">
@@ -65,7 +67,7 @@ export function CommunitySessionPendingFrame({ pathname, children }: { pathname:
       testId={tid.initialFrame}
       routeKind={plan.route}
       busy
-      label="Loading community"
+      label={t("loadingCommunity")}
       preserveHiddenMobileModules
     />
   )

@@ -4,6 +4,7 @@ import { readCommunityServerRailServers } from "@/lib/community-db/server-rail"
 
 import { useCallback, useMemo, useLayoutEffect } from "react"
 import { toast } from "sonner"
+import { getTranslator } from "@/hooks/use-locale"
 import { toastApiError } from "@/lib/api/client"
 import { useCreateAtom } from "@tanstack/react-store"
 import { getCommunityDbRegistry } from "@/lib/community-db/collections"
@@ -144,16 +145,16 @@ export function useShellRailController({
       const data = await createServerAsync({ name })
       assertUi()
       const newId = data.server.id
-      toast(`Server "${name}" created`)
+      toast(getTranslator("shell")("railServerCreated", { name }))
       if (icon) {
         uploadServerIconMutate(
           { serverId: newId, file: icon },
-          { onError: (error) => toastApiError(error, "Server created, but the icon failed to upload", assertUi) },
+          { onError: (error) => toastApiError(error, getTranslator("shell")("railServerCreatedIconFailed"), assertUi) },
         )
       }
       viewOwner.get().navigation.push(`/c/channels/${newId}`)
     } catch (error) {
-      toastApiError(error, "Failed to create server", assertUi)
+      toastApiError(error, getTranslator("shell")("railFailedCreateServer"), assertUi)
     }
   }, [captureOperation, createServerAsync, uploadServerIconMutate, viewOwner, viewCurrent])
   const onLeaveServer = useCallback((id: string) => {
@@ -167,7 +168,7 @@ export function useShellRailController({
       {
         onSuccess: () => {
           try { assertAccount() } catch { return }
-          try { assertUi(); toast("Left server") } catch {}
+          try { assertUi(); toast(getTranslator("shell")("railLeftServer")) } catch {}
           const currentNavigation = viewOwner.get().navigation
           if (currentNavigation && communityServerId(currentNavigation.navigationPending
             ? currentNavigation.pendingHref ?? ""
@@ -178,7 +179,7 @@ export function useShellRailController({
         },
         onError: (error) => {
           consumeVoluntaryLeave(queryClient, id)
-          toastApiError(error, "Failed to leave server", assertUi)
+          toastApiError(error, getTranslator("shell")("railFailedLeaveServer"), assertUi)
         },
       },
     )

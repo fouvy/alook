@@ -29,6 +29,7 @@ import { RailDndBinding, type RailDndController } from "./use-server-rail-dnd"
 import { CommunityNavigationLink } from "../community-navigation-link"
 import { serverRootHref } from "@/lib/community/navigation/community-route"
 import { useDndContextMenu } from "../../use-dnd-context-menu"
+import { useTranslations } from "@/hooks/use-locale"
 
 type SortableServerProps = {
   href?: string;
@@ -67,6 +68,7 @@ function SortableServerImpl({
   dnd,
   dragDescriptionId,
 }: SortableServerProps) {
+  const t = useTranslations("shell")
   const rootRef = useRef<HTMLDivElement>(null)
   const linkRef = useRef<HTMLAnchorElement>(null)
   const [confirmLeave, setConfirmLeave] = useAtom(useCreateAtom(false));
@@ -114,7 +116,7 @@ function SortableServerImpl({
           ref={linkRef}
           data-testid={tid.serverIcon(server.id)}
           data-dragging={isDragActive || undefined}
-          aria-label={server.official ? `${server.name}, Official server` : server.name}
+          aria-label={server.official ? t("railOfficialServerAria", { name: server.name }) : server.name}
           aria-describedby={dragDescriptionId}
           onActivate={() => { if (!active) onClick() }}
           className={[
@@ -156,17 +158,17 @@ function SortableServerImpl({
           </div>
           {onOpenInvitePopover && (
             <ContextMenuItem onClick={onOpenInvitePopover}>
-              Invite to Server
+              {t("railInviteToServer")}
             </ContextMenuItem>
           )}
           {onOpenNotifications && (
             <ContextMenuItem onClick={onOpenNotifications} data-testid={tid.serverNotificationsOpen}>
-              Notification Settings
+              {t("railNotificationSettings")}
             </ContextMenuItem>
           )}
           {onOpenSettings && (
             <ContextMenuItem onClick={onOpenSettings} data-testid={tid.serverSettingsOpen}>
-              Server settings
+              {t("railServerSettings")}
             </ContextMenuItem>
           )}
           {!server.isOwner && onLeave && (
@@ -180,7 +182,7 @@ function SortableServerImpl({
                 data-testid={tid.serverLeave}
                 className="text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive"
               >
-                Leave server
+                {t("railLeaveServer")}
               </ContextMenuItem>
             </>
           )}
@@ -210,9 +212,9 @@ function SortableServerImpl({
             setConfirmLeave(nextOpen)
             onOverlayOpenChange?.("confirm", nextOpen)
           }}
-          title={`Leave ${server.name}?`}
-          description="You won't see this server's channels anymore, and you'll need a new invite to come back."
-          confirmLabel="Leave server"
+          title={t("railLeaveServerTitle", { name: server.name })}
+          description={t("railLeaveServerDesc")}
+          confirmLabel={t("railLeaveServer")}
           confirmVariant="destructive"
           onConfirm={() => {
             setConfirmLeave(false)

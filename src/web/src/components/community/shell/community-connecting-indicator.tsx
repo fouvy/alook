@@ -1,12 +1,14 @@
 "use client"
 
 import { AlookLoading } from "@/components/brand/alook-loading/alook-loading"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function CommunityConnectingIndicator({ titleId }: { titleId?: string }) {
+  const t = useTranslations("shell")
   return (
     <div
       role="status"
-      aria-label="Loading"
+      aria-label={t("loading")}
       aria-live="polite"
       aria-atomic="true"
       className="community-ws-connecting-loader"

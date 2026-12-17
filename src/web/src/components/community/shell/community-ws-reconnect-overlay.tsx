@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button"
 import { tid } from "@/lib/community/testids"
 import { useCommunityWsStore } from "@/stores/community/ws"
 import { hasFailedMessageRepairs, retryFailedMessageRepairs, subscribeFailedMessageRepairs } from "@/lib/community/messages/message-reconcile"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function CommunityWsReconnectBoundary({ children }: { children: ReactNode }) {
+  const t = useTranslations("shell")
   const connectionStatus = useCommunityWsStore((state) => state.connectionStatus)
   const reconnectNow = useCommunityWsStore((state) => state.reconnectNow)
   const queryClient = useQueryClient()
@@ -29,8 +31,8 @@ export function CommunityWsReconnectBoundary({ children }: { children: ReactNode
           className="alook-float-up-enter fixed top-[calc(var(--app-shell-top)+0.75rem)] inset-x-0 mx-auto z-50 flex w-[min(22rem,calc(var(--app-safe-width)-2rem))] items-center gap-3 rounded-lg border bg-popover p-3 text-popover-foreground shadow-(--e2)"
         >
           <div className="min-w-0 flex-1">
-            <p className="font-heading text-sm font-medium">Messages could not refresh</p>
-            <p className="text-xs text-muted-foreground">You can still read messages already loaded here.</p>
+            <p className="font-heading text-sm font-medium">{t("wsMessagesCouldNotRefresh")}</p>
+            <p className="text-xs text-muted-foreground">{t("wsStillRead")}</p>
           </div>
           <Button
             type="button"
@@ -40,7 +42,7 @@ export function CommunityWsReconnectBoundary({ children }: { children: ReactNode
             onClick={() => { void retryFailedMessageRepairs(queryClient).catch(() => undefined) }}
             className="shrink-0"
           >
-            Retry
+            {t("retry")}
           </Button>
         </div>
       )}
@@ -57,8 +59,8 @@ export function CommunityWsReconnectBoundary({ children }: { children: ReactNode
             <WifiOff className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-heading text-sm font-medium">Connection lost</p>
-            <p className="text-xs text-muted-foreground">You can still read messages already loaded here.</p>
+            <p className="font-heading text-sm font-medium">{t("wsConnectionLost")}</p>
+            <p className="text-xs text-muted-foreground">{t("wsStillRead")}</p>
           </div>
           <Button
             type="button"
@@ -68,7 +70,7 @@ export function CommunityWsReconnectBoundary({ children }: { children: ReactNode
             onClick={reconnectNow}
             className="shrink-0"
           >
-            Retry
+            {t("retry")}
           </Button>
         </div>
       )}

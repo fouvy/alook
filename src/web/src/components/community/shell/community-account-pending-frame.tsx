@@ -1,18 +1,20 @@
 import type { CSSProperties, ReactNode } from "react"
 import { AppSurface } from "@/components/ui/app-surface"
+import { useTranslations } from "@/hooks/use-locale"
 import { resolveCommunityModulePlan } from "@/lib/community/navigation/community-route"
 import { tid } from "@/lib/community/testids"
 import { Shell } from "./shell"
 import { UnresolvedMainSkeleton } from "./unresolved-main-skeleton"
 
 export function CommunityAccountPendingFrame({ pathname, children }: { pathname: string; children?: ReactNode }) {
+  const t = useTranslations("shell")
   return <Shell
     fullViewport={children == null}
     data-testid={tid.initialFrame}
     data-community-startup-frame={children == null ? "" : undefined}
     data-community-route-kind={resolveCommunityModulePlan(pathname).route}
     aria-busy="true"
-    aria-label="Loading community"
+    aria-label={t("loadingCommunity")}
     style={{
       "--community-pending-background": "transparent",
       ...(children == null ? { "--app-frame": "var(--app-startup-background)" } : {}),
@@ -25,7 +27,7 @@ export function CommunityAccountPendingFrame({ pathname, children }: { pathname:
         data-community-main-kind={children == null ? "route-resolution" : undefined}
         data-community-target-href={children == null ? "/c" : undefined}
         aria-busy={children == null ? true : undefined}
-        aria-label={children == null ? "Resolving community route" : undefined}
+        aria-label={children == null ? t("resolvingCommunityRoute") : undefined}
       >
         {children ?? <UnresolvedMainSkeleton />}
       </AppSurface>

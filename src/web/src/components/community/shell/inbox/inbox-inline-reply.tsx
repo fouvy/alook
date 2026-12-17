@@ -3,6 +3,7 @@
 import { useState, type KeyboardEvent, type SubmitEvent } from "react"
 import { ComposerSendButton } from "../../messages/composer/composer-send-button"
 import { ApiError, isAbortError } from "@/lib/errors"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 export function generateReplyNonce(): string {
@@ -13,12 +14,13 @@ export function generateReplyNonce(): string {
 }
 
 export function formatInlineReplyError(error: unknown): string {
+  const t = getTranslator("shell")
   if (error instanceof ApiError) {
-    if (error.status === 429) return "You're sending messages too quickly — wait a moment and try again."
+    if (error.status === 429) return t("inboxTooFast")
     if (error.message.trim()) return error.message
   }
   if (error instanceof Error && error.message.trim()) return error.message
-  return "Could not send reply — try again."
+  return t("inboxCouldNotSendReply")
 }
 
 export type InboxInlineReplyOutcome = void | { accepted?: boolean; error?: string }
@@ -40,6 +42,7 @@ export function InboxInlineReply({
   className?: string
   onSend: (content: string, nonce: string) => Promise<InboxInlineReplyOutcome>
 }) {
+  const t = useTranslations("shell")
   const [value, setValue] = useState("")
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -55,7 +58,7 @@ export function InboxInlineReply({
     void Promise.resolve(onSend(payload, nonce)).then((outcome) => {
       if (outcome && outcome.accepted === false) {
         setValue((current) => (current.length === 0 ? payload : current))
-        setErrorMessage(outcome.error ?? "Could not send reply — try again.")
+        setErrorMessage(outcome.error ?? t("inboxCouldNotSendReply"))
       }
     }).catch((error) => {
       if (isAbortError(error)) return
@@ -118,7 +121,7 @@ export function InboxInlineReply({
         <ComposerSendButton
           type="submit"
           testId={sendTestId}
-          ariaLabel="Send reply"
+          ariaLabel={t("inboxSendReply")}
           disabled={!canSend}
         />
       </div>

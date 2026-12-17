@@ -2,6 +2,7 @@
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { createPreloadableLazy } from "@/lib/preloadable-lazy"
+import { useTranslations } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import styles from "./community-inbox-popover.module.css"
 
@@ -20,10 +21,11 @@ export const LazyInboxWorkThreadCard = createPreloadableLazy(
 ).Component
 
 export function InboxUnreadsSkeleton({ showComposer = true }: { showComposer?: boolean }) {
+  const t = useTranslations("shell")
   return (
     <div
       role="status"
-      aria-label="Loading unread channels"
+      aria-label={t("inboxLoadingUnreadChannels")}
       data-fanned="true"
       data-fan-depth="2"
       className={cn(styles.deckRoot, "pointer-events-none relative flex min-h-0 flex-col overflow-visible")}

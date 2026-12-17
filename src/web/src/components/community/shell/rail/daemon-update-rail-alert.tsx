@@ -6,6 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { MachineSummary } from "@/hooks/community/use-machines"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useTranslations } from "@/hooks/use-locale"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 import type { UserBarUpdateState } from "../user-bar/user-bar-extension-state"
@@ -15,8 +16,6 @@ function updateDisplay(update: UserBarUpdateState) {
   const updating = update.phase === "updating" || update.pendingMachineIds.length > 0
   return { retry, updating, Icon: retry ? CircleAlert : updating ? LoaderCircle : Download }
 }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 export function DaemonUpdatePanel({
   update, eligibleMachines, onRequestUpdate,
@@ -31,18 +30,33 @@ export function DaemonUpdatePanel({
     if (update.acceptedMachineIds.includes(id) || update.pendingMachineIds.includes(id)) updatingCount++
     else if (!update.failedMachineIds.includes(id)) availableCount++
   }
+  const t = useTranslations("shell")
   const retryCount = update.failedMachineIds.length
   const initialCount = update.targetMachineIds.length
   const { retry, updating, Icon } = updateDisplay(update)
+  const updatingText = (updatingCount || initialCount) === 1
+    ? t("railMachineIsUpdating", { count: updatingCount || initialCount })
+    : t("railMachinesAreUpdating", { count: updatingCount || initialCount })
+  const failedText = retryCount === 1
+    ? t("railUpdateDidntStartOne", { count: retryCount })
+    : t("railUpdatesDidntStart", { count: retryCount })
+  const readyText = availableCount === 1
+    ? t("railMachineReady", { count: availableCount })
+    : t("railMachinesReady", { count: availableCount })
+  const updatingCountText = updatingCount === 1
+    ? t("railMachineIsUpdating", { count: updatingCount })
+    : t("railMachinesAreUpdating", { count: updatingCount })
   const description = retry
     ? updatingCount > 0
-      ? `${plural(updatingCount, "machine is", "machines are")} updating. ${plural(retryCount, "update", "updates")} didn’t start.`
-      : `${plural(retryCount, "update", "updates")} didn’t start.`
+      ? t("railRetryWithUpdating", { updating: updatingCountText, failed: failedText })
+      : failedText
     : updating
       ? availableCount > 0
-        ? `${plural(updatingCount, "machine is", "machines are")} updating. ${plural(availableCount, "machine is", "machines are")} ready to update.`
-        : `${plural(updatingCount || initialCount, "machine is", "machines are")} updating. This notice will disappear once finished.`
-      : `Update the connector on your ${initialCount === 1 ? "machine" : "machines"} to get the latest improvements.`
+        ? t("railUpdatingWithReady", { updating: updatingCountText, ready: readyText })
+        : t("railUpdatingDisappear", { updating: updatingText })
+      : initialCount === 1
+        ? t("railUpdateConnectorOne")
+        : t("railUpdateConnectorMany")
 
   return (
     <div data-testid={tid.daemonUpdateNotice} className="flex flex-col gap-4 p-4">
@@ -52,7 +66,7 @@ export function DaemonUpdatePanel({
         </div>
         <div className="min-w-0">
           <h2 className="text-sm font-semibold leading-snug text-foreground">
-            {retry ? "Connector update needs attention" : updating ? "Updating connectors" : "Connector update available"}
+            {retry ? t("railConnectorUpdateAttention") : updating ? t("railUpdatingConnectors") : t("railConnectorUpdateAvailable")}
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>
           {eligibleMachines.length > 0 && (
@@ -64,7 +78,7 @@ export function DaemonUpdatePanel({
       </div>
       {(!updating || retry || availableCount > 0) && (
         <Button type="button" size="sm" data-testid={tid.daemonUpdateAction} className="self-end px-3" onClick={onRequestUpdate}>
-          {retry ? "Retry" : "Update"}
+          {retry ? t("retry") : t("railUpdate")}
         </Button>
       )}
     </div>
@@ -80,11 +94,12 @@ export function DaemonUpdateRailAlert({
   onOpenChange: (open: boolean) => void
   onRequestUpdate: () => void
 }) {
+  const t = useTranslations("shell")
   const isMobile = useIsMobile()
   if (!update) return null
 
   const { retry, updating, Icon } = updateDisplay(update)
-  const label = retry ? "Retry machine update" : updating ? "Machine update in progress" : "Open machine update"
+  const label = retry ? t("railRetryMachineUpdate") : updating ? t("railMachineUpdateInProgress") : t("railOpenMachineUpdate")
 
   return (
     <Popover open={open} onOpenChange={onOpenChange} modal={false}>

@@ -14,21 +14,24 @@ import {
   resolveCommunityModulePlan,
   type CommunityModulePlan,
 } from "@/lib/community/navigation/community-route"
+import { useTranslations } from "@/hooks/use-locale"
 import { tid } from "@/lib/community/testids"
 
 function MeRootPendingFrame() {
+  const t = useTranslations("shell")
   return (
-    <main aria-busy="true" aria-label="Loading your space" className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <main aria-busy="true" aria-label={t("loadingYourSpace")} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <UnresolvedMainSkeleton />
     </main>
   )
 }
 
 function RouteResolutionPendingFrame() {
+  const t = useTranslations("shell")
   return (
     <main
       aria-busy="true"
-      aria-label="Resolving community route"
+      aria-label={t("resolvingCommunityRoute")}
       className="flex min-h-0 min-w-0 flex-1 flex-col"
     >
       <UnresolvedMainSkeleton />

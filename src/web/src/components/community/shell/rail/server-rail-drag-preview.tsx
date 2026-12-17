@@ -6,6 +6,7 @@ import { RailServerIcon } from "./rail-server-icon"
 import { RailFolderIcon } from "./rail-folder"
 import { useServerRailDrag, type RailDndController } from "./use-server-rail-dnd"
 import type { RailState } from "@/lib/community/navigation/server-rail-model"
+import { useTranslations } from "@/hooks/use-locale"
 import { tid } from "@/lib/community/testids"
 
 export function ServerRailDragPreview({ dnd, servers, folderNames, state, activeServerId }: {
@@ -15,10 +16,11 @@ export function ServerRailDragPreview({ dnd, servers, folderNames, state, active
   state: RailState
   activeServerId: string
 }) {
+  const t = useTranslations("shell")
   const { entity, offset, returning } = useServerRailDrag(dnd)
   if (!entity || !offset) return null
   const server = entity.kind === "server" ? servers.get(entity.id) : undefined
-  const name = server?.name ?? folderNames.get(entity.id) ?? "Group"
+  const name = server?.name ?? folderNames.get(entity.id) ?? t("railGroupFallback")
   const children = (state.folders[entity.id] ?? []).flatMap((id) => {
     const child = servers.get(id)
     return child ? [child] : []

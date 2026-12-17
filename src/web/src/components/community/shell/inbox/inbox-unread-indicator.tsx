@@ -5,6 +5,7 @@ import { useLayoutEffect } from "react"
 
 import { Inbox } from "@/components/icons/lucide";
 import { NumberTicker } from "@/components/ui/number-ticker"
+import { useTranslations } from "@/hooks/use-locale"
 import styles from "./inbox-unread-indicator.module.css"
 
 export const INBOX_IDENTITY_ACTION_CLASS_NAME = "group/inbox-identity inline-flex h-auto min-h-10 w-fit max-w-full min-w-0 shrink cursor-pointer items-center justify-start gap-2 overflow-visible px-2.5 py-1.5 text-left text-sm whitespace-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
@@ -29,9 +30,10 @@ export function InboxUnreadOverflowIcon() {
 }
 
 export function InboxDeckCountPill({ count }: { count: number }) {
+  const t = useTranslations("shell")
   const displayCount = useRetainedInboxCount(count)
   if (count <= 0) return null
-  const label = `${count} unread ${count === 1 ? "message" : "messages"}`
+  const label = count === 1 ? t("inboxUnreadMessageOne", { count }) : t("inboxUnreadMessages", { count })
   return (
     <span
       role="img"
@@ -53,12 +55,13 @@ export function InboxUnreadIndicator({ count, fallbackCount = 0, partial = false
   showOverflowCount?: boolean
   fallbackCount?: number
 }) {
+  const t = useTranslations("shell")
   const total = count || fallbackCount
   const displayCount = useRetainedInboxCount(total)
   const overflow = displayCount > 99
   return (
     <>
-      <span id={descriptionId} className="sr-only">{description ?? (count > 0 ? `${count}${partial ? "+" : ""} unread conversations or requests` : "No unread items")}</span>
+      <span id={descriptionId} className="sr-only">{description ?? (count > 0 ? t("inboxUnreadConversations", { count: `${count}${partial ? "+" : ""}` }) : t("inboxNoUnreadItems"))}</span>
       <span className={`${styles.indicator} ${styles.motion}`} data-unread={total > 0 && !open} data-count={count} data-partial={partial} aria-hidden="true" data-slot="inbox-unread-indicator">
         <span className={`${styles.circle} ${styles.countMotion}`} data-slot="inbox-unread-circle">
           {overflow && showOverflowCount ? <span data-slot="inbox-unread-overflow-count">99+</span> : overflow || partial ? <InboxUnreadOverflowIcon /> : <NumberTicker value={displayCount} duration={220} />}

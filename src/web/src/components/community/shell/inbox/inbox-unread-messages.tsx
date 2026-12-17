@@ -9,6 +9,7 @@ import { projectForumThread } from "@/lib/community/channels/forum-feed-window"
 import type { InboxUnreadMessagesInput } from "@/lib/community/models/inbox"
 import { flattenMessageItems } from "@/lib/community/messages/message-list-items"
 import { tid } from "@/lib/community/testids"
+import { useTranslations } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SkeletonGroup } from "@/components/ui/skeleton-group"
@@ -43,6 +44,7 @@ export function InboxUnreadMessages({
   activeTodosByMessageId,
   onSelectTodo,
 }: InboxUnreadMessagesInput) {
+  const t = useTranslations("shell")
   const query = useInboxChannelMessages(channelId, throughSeq, { enabled: !mentionsOnly })
   const mentionById = useMemo(() => new Map(mentions.map(mention => [mention.m.id, mention])), [mentions])
   const messages = useMemo(() => [...new Map([...(mentionsOnly ? [] : query.messages), ...mentions.map(mention => mention.m)].map(message => [message.id, message])).values()]
@@ -72,8 +74,8 @@ export function InboxUnreadMessages({
   }, [isForumChannel, messages, openForumPosts])
   const profiles = useCanonicalIdentitiesByUserId(profileIds, profileIds.length > 0)
   const resolveUserName = useCallback((userId: string) => (
-    profiles.get(userId)?.name ?? "Unknown user"
-  ), [profiles])
+    profiles.get(userId)?.name ?? t("inboxUnknownUser")
+  ), [profiles, t])
   const previewIds = useMemo(() => messages.flatMap(message => {
     if ((!isForumChannel && !openForumPosts?.has(message.id)) || !message.thread) return []
     const firstMessageId = channels.get(message.thread.id)?.firstMessageId ?? message.thread.firstMessageId
@@ -92,11 +94,11 @@ export function InboxUnreadMessages({
   const messagesContainerRef = useRef<HTMLDivElement | null>(null)
   useInboxArrivalMotion(channelId, messageKeys, messagesContainerRef)
   const isForumSkeleton = isForumChannel
-  if (!query.accessAllowed) return <p className="py-1.5 text-sm text-muted-foreground">This conversation is unavailable</p>
+  if (!query.accessAllowed) return <p className="py-1.5 text-sm text-muted-foreground">{t("inboxConversationUnavailable")}</p>
   return <div className="flex flex-col gap-1" data-testid={tid.inboxUnreadMessages(channelId)}>
     {query.loading && messages.length === 0 && (
       isForumSkeleton
-        ? <div role="status" aria-label="Loading unread messages" className="-mx-1 flex flex-col gap-2 pb-1">
+        ? <div role="status" aria-label={t("inboxLoadingUnreadMessages")} className="-mx-1 flex flex-col gap-2 pb-1">
             <ForumPostListItem first>
               <ForumPostSkeleton />
             </ForumPostListItem>
@@ -107,7 +109,7 @@ export function InboxUnreadMessages({
             </div>
           </div>
         : continuation
-          ? <SkeletonGroup role="status" aria-label="Loading unread messages" className="flex flex-col gap-4 py-2">
+          ? <SkeletonGroup role="status" aria-label={t("inboxLoadingUnreadMessages")} className="flex flex-col gap-4 py-2">
               <div className="flex min-w-0 flex-col gap-2">
                 <Skeleton className="h-2.5 w-14 rounded opacity-70" />
                 <Skeleton className="h-3.5 w-11/12 rounded" />
@@ -122,7 +124,7 @@ export function InboxUnreadMessages({
                 <Skeleton className="h-3.5 w-1/2 rounded" />
               </div>
             </SkeletonGroup>
-          : <SkeletonGroup role="status" aria-label="Loading unread messages" className="flex flex-col gap-4 py-2">
+          : <SkeletonGroup role="status" aria-label={t("inboxLoadingUnreadMessages")} className="flex flex-col gap-4 py-2">
               <div className="flex items-start gap-2">
                 <Skeleton className="size-8 shrink-0 rounded-full" />
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -173,7 +175,7 @@ export function InboxUnreadMessages({
               const fallbackOpenForumPost = !openForumPost && isForumChannel && rawThread && onOpenForumPost
                 ? () => onOpenForumPost({
                     channelId: rawThread.id,
-                    channelName: rawThread.name ?? item.m.content ?? "Post",
+                    channelName: rawThread.name ?? item.m.content ?? t("inboxPostFallback"),
                     openerMessageId: item.m.id,
                     ...(item.m.seq === undefined ? {} : { openerSeq: item.m.seq }),
                     lastMessageAt: postChannel?.lastMessageAt ?? rawThread.lastReplyAt ?? item.m.createdAt ?? "",
@@ -239,7 +241,7 @@ export function InboxUnreadMessages({
               }
               const resolvedAuthorName = (item.m.authorId ? profiles.get(item.m.authorId)?.name : undefined)
                 ?? item.m.authorName
-                ?? "Unknown user"
+                ?? t("inboxUnknownUser")
               return <InboxMessagePreview key={item.key} rowKey={item.key} message={item.m} continuation={continuation}
                 first={index === 0}
                 testId={mention ? tid.inboxMention(mention.id) : undefined}
@@ -270,6 +272,6 @@ export function InboxUnreadMessages({
           </div>
         </MessageOverlayHostProvider>
     )}
-    {query.empty && messages.length === 0 && <p className="py-1.5 text-sm text-muted-foreground">No unread messages</p>}
+    {query.empty && messages.length === 0 && <p className="py-1.5 text-sm text-muted-foreground">{t("inboxNoUnreadMessages")}</p>}
   </div>
 }

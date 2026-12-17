@@ -13,6 +13,7 @@ import { WorkPendingInputBody } from "@/components/community/work/work-pending-i
 import type { InboxChannelReadAction } from "@/hooks/community/use-inbox-channel-messages"
 import { useInboxCardScrollMemory } from "@/hooks/community/use-inbox-card-scroll-memory"
 import { useInboxWorkPendingInput } from "@/hooks/community/use-inbox-work-pending-input"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 import { formatMessageTime } from "@/lib/community/format-time"
 import type {
   InboxUnreadMessagesInput,
@@ -40,10 +41,13 @@ function allowsFreeText(pendingInput: WorkPendingInput): boolean {
     : pendingInput.allowFreeText !== false
 }
 
-function freeTextPlaceholder(kind: WorkPendingInput["kind"]): string {
-  if (kind === "plan") return "Request plan changes…"
-  if (kind === "question") return "Type your answer…"
-  return "Reply with instructions…"
+function freeTextPlaceholder(
+  kind: WorkPendingInput["kind"],
+  t: (key: string) => string = getTranslator("shell"),
+): string {
+  if (kind === "plan") return t("inboxReplyPlaceholderPlan")
+  if (kind === "question") return t("inboxReplyPlaceholderQuestion")
+  return t("inboxReplyPlaceholderInstructions")
 }
 
 function InboxWorkPendingInputBody({
@@ -65,9 +69,10 @@ function InboxWorkPendingInputBody({
   onOpen?: () => void
   onRespond?: (payload: InboxWorkThreadRespondPayload) => Promise<unknown>
 }) {
+  const t = useTranslations("shell")
   if (loading) {
     return (
-      <SkeletonGroup role="status" aria-label="Loading Workbench prompt" className="flex flex-col gap-3 py-1">
+      <SkeletonGroup role="status" aria-label={t("inboxLoadingWorkbenchPrompt")} className="flex flex-col gap-3 py-1">
         <div className="flex items-center gap-2">
           <Skeleton className="size-5 rounded-md" />
           <Skeleton className="h-3.5 w-24 rounded" />
@@ -98,10 +103,10 @@ function InboxWorkPendingInputBody({
         </span>
         <div className="min-w-0 flex-1 space-y-0.5">
           <p className="text-sm font-medium leading-snug text-foreground">
-            Response sent
+            {t("inboxResponseSent")}
           </p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Waiting for the agent to continue…
+            {t("inboxWaitingAgent")}
           </p>
         </div>
       </div>
@@ -123,10 +128,10 @@ function InboxWorkPendingInputBody({
           </span>
           <div className="min-w-0 flex-1 space-y-1">
             <p className="text-sm font-medium leading-snug text-foreground">
-              {slimPendingInput?.title ?? "Waiting for your input in Workbench"}
+              {slimPendingInput?.title ?? t("inboxWaitingInput")}
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Open this thread to inspect live progress or answer the agent.
+              {t("inboxOpenThreadInspect")}
             </p>
           </div>
         </div>
@@ -140,7 +145,7 @@ function InboxWorkPendingInputBody({
               onClick={onOpen}
               className="min-h-10 gap-1.5 px-3 text-xs sm:min-h-8"
             >
-              <span>Open in Workbench</span>
+              <span>{t("inboxOpenInWorkbench")}</span>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Button>
           </div>
@@ -204,7 +209,8 @@ export function InboxWorkThreadCard({
   getScrollOffset?: () => number
   onScrollOffsetChange?: (scrollTop: number) => void
 }) {
-  const title = workThread.title || "New thread"
+  const t = useTranslations("shell")
+  const title = workThread.title || t("inboxNewThread")
   const timestamp = workThread.lastMessageAt ? formatMessageTime(workThread.lastMessageAt) : ""
   const href = workThreadHref(workThread.channelId)
   const { viewportRef, handleScroll } = useInboxCardScrollMemory({
@@ -328,7 +334,7 @@ export function InboxWorkThreadCard({
                 />
               </span>
               <span className="flex min-w-0 items-center gap-1 text-xs font-normal leading-snug text-muted-foreground">
-                <span className="shrink-0">Workbench</span>
+                <span className="shrink-0">{t("workbench")}</span>
                 {timestamp && (
                   <span className="hidden min-w-0 truncate sm:inline" suppressHydrationWarning>
                     · {timestamp}
@@ -346,7 +352,7 @@ export function InboxWorkThreadCard({
               className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-warning/15 px-2 text-xs font-medium leading-none text-warning"
             >
               <CircleHelp className="size-3 shrink-0" aria-hidden="true" />
-              <span>Needs input</span>
+              <span>{t("inboxNeedsInput")}</span>
             </span>
           ) : (
             <>
@@ -357,7 +363,7 @@ export function InboxWorkThreadCard({
                 tabIndex={isActive ? undefined : -1}
                 className="relative size-8 shrink-0 rounded-full focus-visible:ring-inset"
                 data-testid={tid.inboxMarkChannelRead(workThread.channelId)}
-                tooltip={`Mark ${title} read`}
+                tooltip={t("inboxMarkRead", { name: title })}
                 disabled={!onMarkChannelRead || throughSeq <= 0 || pendingRead}
                 onClick={() => markRead(throughSeq)}
               >
@@ -376,16 +382,16 @@ export function InboxWorkThreadCard({
           role="alert"
           className="mx-3.5 mb-1 flex shrink-0 items-center justify-between gap-2 rounded-xl bg-destructive/10 px-3 py-1.5 text-xs text-destructive"
         >
-          <span>Couldn&apos;t update read status</span>
+          <span>{t("inboxCouldntUpdateRead")}</span>
           <Button
             variant="ghost"
             size="sm"
             tabIndex={isActive ? undefined : -1}
             className="h-7 px-2 text-xs text-destructive hover:bg-destructive/12 hover:text-destructive"
-            aria-label={`Retry marking ${title} read`}
+            aria-label={t("inboxRetryMarkRead", { name: title })}
             onClick={() => markRead(read.throughSeq)}
           >
-            Retry
+            {t("retry")}
           </Button>
         </div>
       )}
@@ -415,7 +421,7 @@ export function InboxWorkThreadCard({
                   onRespond={onRespondWorkInput ? handleRespond : undefined}
                 />
               ) : (
-                <section aria-label={`Unread updates in ${title}`} className="min-w-0">
+                <section aria-label={t("inboxUnreadUpdatesIn", { name: title })} className="min-w-0">
                   {renderUnreadMessages({
                     channelId: workThread.channelId,
                     throughSeq,
@@ -442,8 +448,8 @@ export function InboxWorkThreadCard({
             showNeedsInputFreeText && activePendingForReply && onRespondWorkInput ? (
               <InboxInlineReply
                 key={`needs-input:${activePendingForReply.requestId}`}
-                placeholder={freeTextPlaceholder(activePendingForReply.kind)}
-                inputLabel={`Respond to ${title}`}
+                placeholder={freeTextPlaceholder(activePendingForReply.kind, t)}
+                inputLabel={t("inboxRespondTo", { name: title })}
                 inputTestId={tid.inboxReplyInput(workThread.channelId)}
                 sendTestId={tid.inboxReplySend(workThread.channelId)}
                 disabled={submitting || isResponded}
@@ -459,8 +465,8 @@ export function InboxWorkThreadCard({
             ) : onSendWorkTurn ? (
               <InboxInlineReply
                 key={`follow-up:${workThread.channelId}`}
-                placeholder="Follow up in Workbench…"
-                inputLabel={`Send follow-up in ${title}`}
+                placeholder={t("inboxFollowUpPlaceholder")}
+                inputLabel={t("inboxSendFollowUp", { name: title })}
                 inputTestId={tid.inboxReplyInput(workThread.channelId)}
                 sendTestId={tid.inboxReplySend(workThread.channelId)}
                 disabled={false}
