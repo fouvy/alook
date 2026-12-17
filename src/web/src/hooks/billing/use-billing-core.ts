@@ -1,5 +1,6 @@
 "use client"
 
+import { getTranslator } from "@/hooks/use-locale"
 import { useEffect, useLayoutEffect, useCallback, useMemo } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { parseBillingRedirectResponse, parseBillingSummary } from "@/lib/billing/public-billing-parsers"
@@ -238,8 +239,8 @@ export function useBillingCore(
         lock: null,
         redirecting: false,
         actionError: action.kind === "checkout"
-          ? "Couldn't open checkout. Try again to resume your purchase."
-          : "Couldn't open billing management. Try again.",
+          ? getTranslator("billing")("couldntOpenCheckout")
+          : getTranslator("billing")("couldntOpenBilling"),
       }))
       void query.refetch({ cancelRefetch: false })
     }
@@ -276,7 +277,7 @@ export function useBillingCore(
     } catch (error) {
       try { original.assertView() } catch { return }
       if (!isAbortError(error) && ui.get().lock === lock) {
-        ui.setState((prev) => ({ ...prev, actionError: "Couldn't cancel the scheduled plan change. Refresh status and try again." }))
+        ui.setState((prev) => ({ ...prev, actionError: getTranslator("billing")("couldntCancelPlanChange") }))
         void query.refetch({ cancelRefetch: false })
       }
     } finally {
