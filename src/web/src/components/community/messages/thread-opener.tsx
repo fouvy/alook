@@ -28,6 +28,7 @@ import { useHoverCapable } from "@/hooks/use-hover-capable"
 import { MessageReactions } from "./message-reactions"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "@/hooks/use-locale"
 
 // Thread opener — the parent message the thread was created from, pinned at
 // the top of the thread's message list. Deliberately styled like a REGULAR
@@ -68,6 +69,7 @@ export function ThreadOpener({
 
   onJump?: (seq?: number | null) => void
 }) {
+  const t = useTranslations("composer")
   const hoverCapable = useHoverCapable()
   const { message: msg, isLoading, refetch, isFetching } = useMessage(parentMessageId, {
     ...(parentChannelId ? { channelId: parentChannelId } : {}),
@@ -82,8 +84,8 @@ export function ThreadOpener({
     onProfileClick: (event) => {
       if (msg) {
         const name = msg.authorId
-          ? (authorProfile?.name ?? msg.authorName ?? "Deleted user")
-          : (msg.authorName ?? "Deleted user")
+          ? (authorProfile?.name ?? msg.authorName ?? t("common.deletedUser"))
+          : (msg.authorName ?? t("common.deletedUser"))
         onOpenProfile?.(name, event, undefined, msg.authorId)
       }
     },
@@ -110,9 +112,9 @@ export function ThreadOpener({
       <div data-thread-opener data-msg-deleted="true" className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Hash className="size-3.5" />
-          <span>Thread started from a message</span>
+          <span>{t("threadOpener.startedFromMessage")}</span>
         </div>
-        <p className="text-sm italic text-muted-foreground">Original message was deleted.</p>
+        <p className="text-sm italic text-muted-foreground">{t("threadOpener.deletedPeriod")}</p>
       </div>
     )
   }
@@ -125,18 +127,18 @@ export function ThreadOpener({
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <Hash className="size-3.5" />
-          <span>Thread started from a message</span>
+          <span>{t("threadOpener.startedFromMessage")}</span>
         </div>
-        <p className="text-sm italic text-muted-foreground">Original message is unavailable.</p>
+        <p className="text-sm italic text-muted-foreground">{t("threadOpener.unavailable")}</p>
         <Button variant="ghost" size="sm" className="h-11 self-start sm:h-8" disabled={isFetching}
-          onClick={() => { void refetch({ cancelRefetch: false }) }}>Retry original message</Button>
+          onClick={() => { void refetch({ cancelRefetch: false }) }}>{t("threadOpener.retryOriginal")}</Button>
       </div>
     )
   }
 
   const authorName = msg.authorId
-    ? (authorProfile?.name ?? msg.authorName ?? "Deleted user")
-    : (msg.authorName ?? "Deleted user")
+    ? (authorProfile?.name ?? msg.authorName ?? t("common.deletedUser"))
+    : (msg.authorName ?? t("common.deletedUser"))
   const avatarLabel = msg.authorId
     ? (authorProfile?.avatar ?? avatarInitial(authorName))
     : (msg.authorAvatar ?? avatarInitial(authorName))
@@ -147,7 +149,7 @@ export function ThreadOpener({
     <div data-thread-opener className="group relative flex flex-col gap-2">
       <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <Hash className="size-3.5" />
-        <span>Thread started from</span>
+        <span>{t("threadOpener.startedFrom")}</span>
       </div>
 
       {onJump && (
@@ -158,11 +160,11 @@ export function ThreadOpener({
             "absolute right-0 top-0 flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-muted-foreground transition-opacity hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
             hoverCapable ? "opacity-0 group-hover:opacity-100" : "opacity-100",
           )}
-          aria-label="Jump to message"
-          title="Jump to message"
+          aria-label={t("threadOpener.jumpToMessage")}
+          title={t("threadOpener.jumpToMessage")}
         >
           <ArrowUpRight className="size-3.5" />
-          Jump
+          {t("threadOpener.jump")}
         </Button>
       )}
 
@@ -172,8 +174,8 @@ export function ThreadOpener({
           {...avatarMention}
           className="shrink-0 self-start rounded-full outline-none select-none [-webkit-touch-callout:none] [-webkit-user-drag:none] focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={mentionText && onInsertMentionText
-            ? `Open ${authorName} profile; long press to mention`
-            : `Open ${authorName} profile`}
+            ? t("threadOpener.openProfileMention", { name: authorName })
+            : t("threadOpener.openProfile", { name: authorName })}
         >
           <Avatar label={avatarLabel} seed={msg.authorId} size={40} />
         </button>

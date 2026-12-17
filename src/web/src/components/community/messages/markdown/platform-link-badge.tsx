@@ -35,6 +35,7 @@ import { OpenAILogo } from "@/components/brand/provider-logo"
 import { AlookLogoMark } from "../../../brand/alook-logo-mark"
 import { sanitizeMessageLinkHref } from "@/lib/external-link"
 import { MessageExternalLink } from "./message-external-link"
+import { getTranslator } from "@/hooks/use-locale"
 
 const ICONS = {
   github: SiGithub,
@@ -79,12 +80,13 @@ export function PlatformLinkBadge({
 }: PlatformLinkBadgeProps) {
   const href = sanitizeMessageLinkHref(rawHref)
   const platform = matchPlatformLink(href)
+  const t = getTranslator("composer")
   const visibleLabel = typeof children === "string" ? children.trim() : ""
   if (!platform) {
     const fallbackLabel = href
       ? visibleLabel && visibleLabel !== href
-        ? `${visibleLabel} — Link: ${href}`
-        : `Link: ${href}`
+        ? t("markdown.linkWithLabel", { label: visibleLabel, href })
+        : t("markdown.linkLabel", { href })
       : (visibleLabel || undefined)
     return (
       <MessageExternalLink

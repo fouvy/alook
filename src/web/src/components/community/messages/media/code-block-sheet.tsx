@@ -27,6 +27,7 @@ import {
 import { tid } from "@/lib/community/testids"
 import { copyTextToClipboard } from "@/lib/clipboard"
 import { cn } from "@/lib/utils"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 
 const DEFAULT_CODE_SHEET_WIDTH = 720
 const MIN_CODE_SHEET_WIDTH = 360
@@ -65,8 +66,8 @@ function normalizeDisplayedCode(code: string): string {
   return code.endsWith("\n") ? code.slice(0, -1) : code
 }
 
-function formatCodeSheetDescription(lineCount: number): string {
-  return lineCount === 1 ? "1 line" : `${lineCount} lines`
+function formatCodeSheetDescription(t: ReturnType<typeof getTranslator>, lineCount: number): string {
+  return lineCount === 1 ? t("media.lineOne") : t("media.linesMany", { count: lineCount })
 }
 
 export function CodeBlockSheetBody({
@@ -194,6 +195,7 @@ function CodeBlockSheetSurface({
   lineNumbers?: boolean
   startLine?: number
 }) {
+  const t = useTranslations("composer")
   const resize = useSheetResize({
     defaultWidth: DEFAULT_CODE_SHEET_WIDTH,
     minWidth: MIN_CODE_SHEET_WIDTH,
@@ -204,10 +206,10 @@ function CodeBlockSheetSurface({
   const source = useCommunityViewSource(`code-sheet:${language ?? "plain"}:${code}`)
 
   const shikiLanguage = resolveCodeFenceLanguage(language)
-  const title = formatCodeLanguageLabel(shikiLanguage, language, "Code")
+  const title = formatCodeLanguageLabel(shikiLanguage, language, t("media.code"))
   const displayCode = normalizeDisplayedCode(code)
   const lineCount = displayCode.split("\n").length
-  const description = formatCodeSheetDescription(lineCount)
+  const description = formatCodeSheetDescription(t, lineCount)
 
   async function copyContent(): Promise<void> {
     const original = source.capture()
@@ -260,7 +262,7 @@ function CodeBlockSheetSurface({
 
         <div
           role="toolbar"
-          aria-label="Code preview actions"
+          aria-label={t("media.codePreviewActions")}
           className="flex shrink-0 items-center gap-0.5"
         >
           <IconButton
@@ -268,8 +270,8 @@ function CodeBlockSheetSurface({
             variant="ghost"
             size="icon-sm"
             data-testid={tid.codePreviewWrap}
-            tooltip={wrap ? "Disable line wrap" : "Wrap lines"}
-            aria-label={wrap ? "Disable line wrap" : "Wrap lines"}
+            tooltip={wrap ? t("common.disableLineWrap") : t("common.wrapLines")}
+            aria-label={wrap ? t("common.disableLineWrap") : t("common.wrapLines")}
             aria-pressed={wrap}
             onClick={() => setWrap((value) => !value)}
             className={cn(
@@ -287,8 +289,8 @@ function CodeBlockSheetSurface({
             variant="ghost"
             size="icon-sm"
             data-testid={tid.codePreviewCopy}
-            tooltip={copyState === "copied" ? "Copied" : copyState === "failed" ? "Retry copy" : "Copy code"}
-            aria-label={copyState === "failed" ? "Copy failed" : copyState === "copied" ? "Copied" : "Copy code"}
+            tooltip={copyState === "copied" ? t("common.copied") : copyState === "failed" ? t("common.retryCopy") : t("markdown.copyCode")}
+            aria-label={copyState === "failed" ? t("common.copyFailed") : copyState === "copied" ? t("common.copied") : t("markdown.copyCode")}
             onClick={() => void copyContent()}
             className={cn(
               "size-10 rounded-lg sm:size-8",
@@ -302,8 +304,8 @@ function CodeBlockSheetSurface({
             type="button"
             variant="ghost"
             size="icon-sm"
-            tooltip="Close code preview"
-            aria-label="Close code preview"
+            tooltip={t("media.closeCodePreview")}
+            aria-label={t("media.closeCodePreview")}
             onClick={() => onOpenChange(false)}
             className="size-10 rounded-lg text-muted-foreground hover:text-foreground sm:size-8"
           >

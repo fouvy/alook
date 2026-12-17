@@ -21,6 +21,7 @@ import { ChannelIcon } from "../channels/channel-icon"
 import { Skeleton } from "@/components/ui/skeleton"
 import { toastApiError } from "@/lib/api/client"
 import { formatDateLabel } from "@/lib/community/format-time"
+import { useTranslations, getTranslator } from "@/hooks/use-locale"
 import { DateDivider } from "../dividers"
 import { useCurrentUser } from "@/contexts/community/current-user"
 import { useUiHandlers } from "@/stores/community"
@@ -166,6 +167,7 @@ export function messageContextQueryFn(
  * failed optimistic rows.
  */
 export function MessageContextSheet(props: React.ComponentProps<typeof MessageContextSheetContent>) {
+  const t = useTranslations("composer")
   const runtime = useCommunityRuntime()
   const client = useQueryClient()
   const ws = useSelector(runtime.ws, state => state)
@@ -174,7 +176,7 @@ export function MessageContextSheet(props: React.ComponentProps<typeof MessageCo
   if (!props.open || !lifecycle.active || ws.profileViewerId === null || !getCommunityDbRegistry(client)) return null
   const token = captureCommunityLiveSnapshotToken(client, props.channelId)
   const scopeKey = conversationListScopeKey({ proof: token, tag: null })
-  if (denied) return <CommunitySheet open onOpenChange={props.onOpenChange} title="Message"><p role="alert" className="p-4 text-sm text-muted-foreground">You can no longer read this conversation.</p></CommunitySheet>
+  if (denied) return <CommunitySheet open onOpenChange={props.onOpenChange} title={t("contextSheet.title")}><p role="alert" className="p-4 text-sm text-muted-foreground">{t("contextSheet.denied")}</p></CommunitySheet>
   return <MessageContextSheetContent key={JSON.stringify([scopeKey, props.targetMessageId ?? props.targetSeq])} {...props} />
 }
 
@@ -217,6 +219,7 @@ function MessageContextSheetContent({
   type?: ScopeType
   isGroupDm?: boolean
 }) {
+  const t = useTranslations("composer")
   const currentUser = useCurrentUser()
   const uiHandlers = useUiHandlers()
   const queryClient = useQueryClient()
@@ -324,7 +327,7 @@ function MessageContextSheetContent({
       emoji,
       userId: currentUser.id,
       currentMe,
-      onError: (error) => toastApiError(error, "Failed to update reaction"),
+      onError: (error) => toastApiError(error, getTranslator("composer")("common.failedToUpdateReaction")),
     })
   }, [channelId, currentUser.id, findMessage, type])
 
@@ -341,7 +344,7 @@ function MessageContextSheetContent({
     const content = m ? (selectedText ?? m.content ?? "") : ""
     if (content) {
       void navigator.clipboard?.writeText(content)
-      toast("Copied to clipboard")
+      toast(getTranslator("composer")("common.copiedToClipboard"))
     }
   }, [findMessage])
 
@@ -369,19 +372,19 @@ function MessageContextSheetContent({
     const isPinned = pinnedIds?.has(id)
     if (isPinned) {
       unpinMessageMut.mutate({ channelId, messageId: id }, {
-        onSuccess: () => toast("Message unpinned"),
-        onError: (e) => toastApiError(e, "Failed to unpin message"),
+        onSuccess: () => toast(getTranslator("composer")("common.messageUnpinned")),
+        onError: (e) => toastApiError(e, getTranslator("composer")("common.failedToUnpinMessage")),
       })
     } else {
       pinMessageMut.mutate({ channelId, messageId: id }, {
         onSuccess: () => {
-          toast("Message pinned")
+          toast(getTranslator("composer")("common.messagePinned"))
           if (onOpenPinned) {
             onOpenChange(false)
             onOpenPinned()
           }
         },
-        onError: (e) => toastApiError(e, "Failed to pin message"),
+        onError: (e) => toastApiError(e, getTranslator("composer")("common.failedToPinMessage")),
       })
     }
   }, [type, channelId, pinnedIds, pinMessageMut, unpinMessageMut, onOpenChange, onOpenPinned])
@@ -405,7 +408,7 @@ function MessageContextSheetContent({
         onOpenChange(false)
       }
     } catch (e) {
-      if (!isAbortError(e)) toastApiError(e, "Failed to create thread")
+      if (!isAbortError(e)) toastApiError(e, getTranslator("composer")("common.failedToCreateThread"))
     }
   }, [allowThreads, type, serverId, isGroupDm, channelId, findMessage, createThreadMut, uiHandlers, router, onOpenChange])
 
@@ -495,13 +498,13 @@ function MessageContextSheetContent({
 
       {query.isError && (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          Couldn&rsquo;t load the message. <Button variant="ghost" size="sm" type="button" className="h-auto p-0 underline" onClick={() => { void query.refetch() }}>Retry</Button>
+          {t("contextSheet.couldntLoadMessage")} <Button variant="ghost" size="sm" type="button" className="h-auto p-0 underline" onClick={() => { void query.refetch() }}>{t("common.retry")}</Button>
         </p>
       )}
 
       {anchorMissing && (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          Message not found — it may have been deleted.
+          {t("contextSheet.messageNotFound")}
         </p>
       )}
 

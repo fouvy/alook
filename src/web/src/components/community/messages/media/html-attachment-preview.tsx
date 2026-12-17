@@ -28,6 +28,7 @@ import { buildHtmlPreviewBlockQuote } from "@/lib/community/messages/message-sel
 import type { FileAttachment } from "@/lib/community/models/message"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
+import { getTranslator } from "@/hooks/use-locale"
 import {
   MessageBlockActionBar,
   MessageBlockActionButton,
@@ -77,19 +78,20 @@ function HtmlPreviewFullscreenFrame({
     : typeof document !== "undefined" && document.documentElement.classList.contains("dark")
   const iframeColorScheme = frameColorScheme ?? (isDarkTheme ? "dark" : "light")
   const frameReadyToReveal = status === "ready" && themeApplied
+  const t = getTranslator("composer")
 
   return (
     <div className="relative size-full min-h-0 flex-1 overflow-hidden bg-transparent">
       {status === "loading" && (
-        <div role="status" aria-label="Loading preview" className="pointer-events-none absolute inset-0 flex items-center justify-center text-muted-foreground">
+        <div role="status" aria-label={t("common.loadingPreview")} className="pointer-events-none absolute inset-0 flex items-center justify-center text-muted-foreground">
           <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
         </div>
       )}
       {error ? (
         <div role="alert" className="flex size-full items-center justify-center gap-3 p-4 text-sm text-muted-foreground">
-          <span>Preview didn&apos;t finish loading.</span>
+          <span>{t("markdown.previewDidntFinish")}</span>
           <Button type="button" variant="outline" size="sm" onClick={retry}>
-            Retry
+            {t("common.retry")}
           </Button>
         </div>
       ) : url ? (
@@ -120,6 +122,7 @@ export function HtmlAttachmentPreview({ attachment }: { attachment: FileAttachme
 }
 
 function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id: string } }) {
+  const t = getTranslator("composer")
   const owner = useApplicationOwner()
   const { onQuoteBlock } = useMessageBlockActions()
   const selectionQuoteHost = useMessageSelectionQuoteHost()
@@ -245,13 +248,13 @@ function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id
     >
       {status === "ready" && (
         <MessageBlockActionBar
-          ariaLabel="HTML preview actions"
+          ariaLabel={t("markdown.htmlPreviewActions")}
           visible={hovering || fullscreenOpen}
           className={showOverlayScrollbar ? "pr-3.5 z-30" : "z-30"}
         >
           {onQuoteBlock && (
             <MessageBlockActionButton
-              label="Quote block"
+              label={t("common.quoteBlock")}
               onClick={() => onQuoteBlock(buildHtmlPreviewBlockQuote(attachment.name))}
             >
               <Quote />
@@ -259,7 +262,7 @@ function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id
           )}
           {canExpand && (
             <MessageBlockActionButton
-              label={expanded ? "Collapse preview" : "Expand preview"}
+              label={expanded ? t("markdown.collapsePreview") : t("markdown.expandPreview")}
               pressed={expanded}
               onClick={() => setExpanded((prev) => !prev)}
             >
@@ -267,7 +270,7 @@ function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id
             </MessageBlockActionButton>
           )}
           <MessageBlockActionButton
-            label="View fullscreen"
+            label={t("common.viewFullscreen")}
             onClick={openFullscreen}
           >
             <Maximize2 />
@@ -277,7 +280,7 @@ function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id
       {status === "loading" && (
         <Skeleton
           role="status"
-          aria-label="Loading preview"
+          aria-label={t("common.loadingPreview")}
           className="pointer-events-none absolute inset-0 flex animate-none items-center justify-center rounded-none text-muted-foreground"
         >
           <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
@@ -288,9 +291,9 @@ function HtmlPreviewDocument({ attachment }: { attachment: FileAttachment & { id
           role="alert"
           className="flex items-center justify-between gap-3 rounded-md border border-border/60 bg-muted/30 px-3 py-2 text-sm text-muted-foreground"
         >
-          <span>Preview didn&apos;t finish loading.</span>
+          <span>{t("markdown.previewDidntFinish")}</span>
           <Button type="button" variant="outline" size="sm" onClick={retry}>
-            Retry
+            {t("common.retry")}
           </Button>
         </div>
       )}

@@ -58,6 +58,7 @@ import {
 } from "./message-block-action-bar"
 import { MessageBlockFullscreenModal } from "./message-block-fullscreen-modal"
 import { useMessagePaneNavigation } from "../message-pane-navigation"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 
 const START_LINE_RE = /startLine=(\d+)/
 const NO_LINE_NUMBERS_RE = /\bnoLineNumbers\b/
@@ -304,6 +305,7 @@ function MarkdownBlockquoteView({
   jumpTitle?: string
   rest: Omit<ComponentProps<"blockquote"> & ExtraProps, "children" | "className" | "node">
 }) {
+  const t = useTranslations("composer")
   const contentRef = useRef<HTMLDivElement | null>(null)
   const [expanded, setExpanded] = usePersistedBlockExpanded(storageKey)
   const effectiveExpanded = expanded || shareMode
@@ -365,9 +367,9 @@ function MarkdownBlockquoteView({
           {bodyChildren}
         </div>
         {(hasOverflow || expanded) && !shareMode && (
-          <MessageBlockActionBar placement="inline" visible ariaLabel="Quote actions" className="-mr-1 -mt-0.5">
+          <MessageBlockActionBar placement="inline" visible ariaLabel={t("markdown.quoteActions")} className="-mr-1 -mt-0.5">
             <MessageBlockActionButton
-              label={expanded ? "Collapse quote" : "Expand quote"}
+              label={expanded ? t("markdown.collapseQuote") : t("markdown.expandQuote")}
               pressed={expanded}
               onClick={(event) => {
                 event.stopPropagation()
@@ -398,6 +400,7 @@ function ChannelRefMarkdownBlockquote({
   storageKey: string | null
   rest: Omit<ComponentProps<"blockquote"> & ExtraProps, "children" | "className" | "node">
 }) {
+  const t = getTranslator("composer")
   const paneNav = useMessagePaneNavigation()
   const ui = useUiHandlers()
   const resolution = useChannelRefTarget(sourceRef)
@@ -429,7 +432,7 @@ function ChannelRefMarkdownBlockquote({
       shareMode={false}
       hasSourceRef
       onJump={onJump}
-      jumpTitle={canJump ? `Jump to ${target.channel.name} #${messageSeq}` : undefined}
+      jumpTitle={canJump ? t("markdown.jumpToChannel", { channel: target.channel.name, seq: messageSeq }) : undefined}
       rest={rest}
     />
   )
@@ -441,6 +444,7 @@ export function MarkdownBlockquote({
   node,
   ...rest
 }: ComponentProps<"blockquote"> & ExtraProps) {
+  const t = getTranslator("composer")
   const { messageId } = useContext(MessageMarkdownContext)
   const shareMode = useIsShareImage()
   const paneNav = useMessagePaneNavigation()
@@ -478,7 +482,7 @@ export function MarkdownBlockquote({
       shareMode={shareMode}
       hasSourceRef={sourceHeader !== null}
       onJump={dmJump}
-      jumpTitle={dmJump && sourceHeader?.kind === "dmSeq" ? `Jump to message #${sourceHeader.seq}` : undefined}
+      jumpTitle={dmJump && sourceHeader?.kind === "dmSeq" ? t("markdown.jumpToMessageSeq", { seq: sourceHeader.seq }) : undefined}
       rest={rest}
     />
   )
@@ -493,6 +497,7 @@ export function MarkdownTableBlock({
   node,
   ...rest
 }: ComponentProps<"table"> & ExtraProps) {
+  const t = useTranslations("composer")
   const { messageId, streaming } = useContext(MessageMarkdownContext)
   const { enabled: actionsEnabled, onQuoteBlock } = useMessageBlockActions()
   const shareMode = useIsShareImage()
@@ -542,26 +547,26 @@ export function MarkdownTableBlock({
     >
       <MessageBlockActionBar
         placement="header"
-        ariaLabel="Table actions"
+        ariaLabel={t("markdown.tableActions")}
         visible={copied}
       >
         {onQuoteBlock && (
           <MessageBlockActionButton
-            label="Quote block"
+            label={t("common.quoteBlock")}
             onClick={handleQuote}
           >
             <Quote />
           </MessageBlockActionButton>
         )}
         <MessageBlockActionButton
-          label={copied ? "Copied" : "Copy table"}
+          label={copied ? t("common.copied") : t("markdown.copyTable")}
           onClick={handleCopy}
         >
           {copied ? <Check /> : <Copy />}
         </MessageBlockActionButton>
         {hasOverflow && (
           <MessageBlockActionButton
-            label={expanded ? "Collapse table" : "Expand table"}
+            label={expanded ? t("markdown.collapseTable") : t("markdown.expandTable")}
             pressed={expanded}
             onClick={() => setExpanded((prev) => !prev)}
           >
@@ -569,7 +574,7 @@ export function MarkdownTableBlock({
           </MessageBlockActionButton>
         )}
         <MessageBlockActionButton
-          label="View fullscreen"
+          label={t("common.viewFullscreen")}
           onClick={() => setFullscreenOpen(true)}
         >
           <Maximize2 />
@@ -633,6 +638,7 @@ function MarkdownCodeBlock({
   storageKey: string | null
   rest: Record<string, unknown>
 }) {
+  const t = useTranslations("composer")
   const { enabled: actionsEnabled, onQuoteBlock } = useMessageBlockActions()
   const shareMode = useIsShareImage()
   const wrapperRef = useRef<HTMLDivElement | null>(null)
@@ -663,13 +669,13 @@ function MarkdownCodeBlock({
         placement="header"
         tone="code"
         leading={language.trim() || "text"}
-        ariaLabel="Code block actions"
+        ariaLabel={t("markdown.codeBlockActions")}
         data-streamdown="code-block-actions"
         visible={copied}
       >
         {onQuoteBlock && (
           <MessageBlockActionButton
-            label="Quote block"
+            label={t("common.quoteBlock")}
             onClick={() => {
               const payload = buildCodeBlockQuote(code, language)
               if (payload) onQuoteBlock(payload)
@@ -679,7 +685,7 @@ function MarkdownCodeBlock({
           </MessageBlockActionButton>
         )}
         <MessageBlockActionButton
-          label={copied ? "Copied" : "Copy code"}
+          label={copied ? t("common.copied") : t("markdown.copyCode")}
           data-streamdown="code-block-copy-button"
           onClick={() => void copyText(code)}
         >
@@ -687,7 +693,7 @@ function MarkdownCodeBlock({
         </MessageBlockActionButton>
         {(hasOverflow || expanded) && (
           <MessageBlockActionButton
-            label={expanded ? "Collapse code" : "Expand code"}
+            label={expanded ? t("markdown.collapseCode") : t("markdown.expandCode")}
             pressed={expanded}
             onClick={() => setExpanded((prev) => !prev)}
           >
@@ -695,7 +701,7 @@ function MarkdownCodeBlock({
           </MessageBlockActionButton>
         )}
         <MessageBlockActionButton
-          label="View fullscreen"
+          label={t("common.viewFullscreen")}
           onClick={() => setFullscreenOpen(true)}
         >
           <Maximize2 />
@@ -734,6 +740,7 @@ function MermaidFullscreenCanvas({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const t = useTranslations("composer")
   const { view, isDefault, canZoomIn, canZoomOut, zoomIn, zoomOut, reset, consumeDragSuppression, handlers } = useDiagramZoom()
   const markup = useMemo(() => ({ __html: svg }), [svg])
 
@@ -744,9 +751,9 @@ function MermaidFullscreenCanvas({
         if (!nextOpen) reset()
         onOpenChange(nextOpen)
       }}
-      title="Mermaid diagram"
+      title={t("markdown.mermaidDiagram")}
       blockKind="mermaid"
-      toolbarLabel="Diagram controls"
+      toolbarLabel={t("markdown.diagramControls")}
       data-streamdown="mermaid-fullscreen"
       toolbarControls={
         <>
@@ -754,7 +761,7 @@ function MermaidFullscreenCanvas({
             variant="ghost"
             size="icon"
             className="size-10 sm:size-8"
-            tooltip="Zoom out"
+            tooltip={t("common.zoomOut")}
             disabled={!canZoomOut}
             onClick={zoomOut}
           >
@@ -764,7 +771,7 @@ function MermaidFullscreenCanvas({
             variant="ghost"
             size="icon"
             className="size-10 sm:size-8"
-            tooltip="Reset zoom"
+            tooltip={t("common.resetZoom")}
             disabled={isDefault}
             onClick={reset}
           >
@@ -774,7 +781,7 @@ function MermaidFullscreenCanvas({
             variant="ghost"
             size="icon"
             className="size-10 sm:size-8"
-            tooltip="Zoom in"
+            tooltip={t("common.zoomIn")}
             disabled={!canZoomIn}
             onClick={zoomIn}
           >
@@ -785,7 +792,7 @@ function MermaidFullscreenCanvas({
     >
       <div
         role="region"
-        aria-label="Mermaid diagram canvas. Use plus and minus to zoom, zero to reset, or drag to pan."
+        aria-label={t("markdown.mermaidCanvasAria")}
         tabIndex={0}
         data-zoom-scale={view.scale}
         className="relative flex size-full min-h-0 flex-1 cursor-grab items-center justify-center overflow-hidden p-6 select-none active:cursor-grabbing"
@@ -801,7 +808,7 @@ function MermaidFullscreenCanvas({
       >
         <div
           role="img"
-          aria-label="Mermaid diagram"
+          aria-label={t("markdown.mermaidDiagram")}
           className="flex max-h-full max-w-full items-center justify-center transition-transform duration-100 ease-out motion-reduce:transition-none [&_svg]:max-h-full [&_svg]:max-w-full"
           style={{ transform: `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})` }}
           dangerouslySetInnerHTML={markup}
@@ -817,6 +824,7 @@ function MarkdownMermaidBlock({ chart, restoredChart, plugin, storageKey }: {
   plugin: DiagramPlugin
   storageKey: string | null
 }) {
+  const t = useTranslations("composer")
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const { onQuoteBlock } = useMessageBlockActions()
   const shareMode = useIsShareImage()
@@ -837,14 +845,14 @@ function MarkdownMermaidBlock({ chart, restoredChart, plugin, storageKey }: {
       <MessageBlockActionBar
         placement="header"
         leading={<span className="font-mono">mermaid</span>}
-        ariaLabel="Diagram actions"
+        ariaLabel={t("markdown.diagramActions")}
         data-streamdown="mermaid-block-actions"
         visible={copied}
         className="border-b border-border/60 bg-muted/35 px-3 pb-0"
       >
         {onQuoteBlock && (
           <MessageBlockActionButton
-            label="Quote block"
+            label={t("common.quoteBlock")}
             onClick={() => {
               const payload = buildMermaidBlockQuote(restoredChart)
               if (payload) onQuoteBlock(payload)
@@ -854,14 +862,14 @@ function MarkdownMermaidBlock({ chart, restoredChart, plugin, storageKey }: {
           </MessageBlockActionButton>
         )}
         <MessageBlockActionButton
-          label={copied ? "Copied" : "Copy diagram source"}
+          label={copied ? t("common.copied") : t("markdown.copyDiagramSource")}
           onClick={() => void copyText(restoredChart)}
         >
           {copied ? <Check /> : <Copy />}
         </MessageBlockActionButton>
         {hasOverflow && (
           <MessageBlockActionButton
-            label={expanded ? "Collapse diagram" : "Expand diagram"}
+            label={expanded ? t("markdown.collapseDiagram") : t("markdown.expandDiagram")}
             pressed={expanded}
             onClick={() => setExpanded((prev) => !prev)}
           >
@@ -869,7 +877,7 @@ function MarkdownMermaidBlock({ chart, restoredChart, plugin, storageKey }: {
           </MessageBlockActionButton>
         )}
         <MessageBlockActionButton
-          label="View fullscreen"
+          label={t("common.viewFullscreen")}
           disabled={!svg}
           onClick={() => setFullscreenOpen(true)}
         >
@@ -887,12 +895,12 @@ function MarkdownMermaidBlock({ chart, restoredChart, plugin, storageKey }: {
         {loading && !markup && (
           <div
             role="status"
-            aria-label="Loading diagram"
+            aria-label={t("markdown.loadingDiagram")}
             aria-busy="true"
             data-share-pending="true"
             className="flex flex-col items-center justify-center py-6"
           >
-            <span className="sr-only">Loading diagram…</span>
+            <span className="sr-only">{t("markdown.loadingDiagramEllipsis")}</span>
             <div aria-hidden="true" className="flex w-full max-w-sm flex-col items-center gap-3">
               <Skeleton className="h-9 w-36 rounded-lg" />
               <Skeleton className="h-4 w-0.5 rounded-full" />
@@ -910,7 +918,7 @@ function MarkdownMermaidBlock({ chart, restoredChart, plugin, storageKey }: {
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs">{error}</span>
               <Button type="button" variant="outline" size="sm" onClick={retry}>
-                Retry
+                {t("common.retry")}
               </Button>
             </div>
             <ScrollArea
@@ -927,7 +935,7 @@ function MarkdownMermaidBlock({ chart, restoredChart, plugin, storageKey }: {
         {markup && (
           <div
             role="img"
-            aria-label="Mermaid diagram"
+            aria-label={t("markdown.mermaidDiagram")}
             className="flex justify-center [&_svg]:h-auto [&_svg]:max-w-full"
             dangerouslySetInnerHTML={markup}
           />

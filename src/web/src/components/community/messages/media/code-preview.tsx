@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { highlightCode, MAX_CODE_HIGHLIGHT_LINES, type CodeHighlightResult, type CodeToken } from "@/lib/community/messages/code-highlight"
 import { formatCodeLanguageLabel, type ShikiLanguage } from "@/lib/community/media/attachment-presentation"
 import { tid } from "@/lib/community/testids"
+import { getTranslator } from "@/hooks/use-locale"
 
 type TokenStyle = CSSProperties & {
   "--code-token-light"?: string
@@ -47,6 +48,7 @@ export function CodePreview({
   content: string
   language: ShikiLanguage | null
 }) {
+  const t = getTranslator("composer")
   const source = useCommunityViewSource(`code-preview:${language ?? "plain"}:${content}`)
   const query = useQuery({ queryKey: ["community", "code-highlight", language, content], gcTime: 0, staleTime: Infinity, retry: false,
     queryFn: async ({ signal }) => {
@@ -85,7 +87,7 @@ export function CodePreview({
   const lines = highlight.kind === "highlighted" ? highlight.lines : fallbackLines
   const useCompactPlainText = highlight.kind === "plain" && fallbackLines.length > MAX_CODE_HIGHLIGHT_LINES
   const label = formatCodeLanguageLabel(language)
-  const status = highlighting ? "Highlighting…" : highlight.reason
+  const status = highlighting ? t("media.highlighting") : highlight.reason
 
   return (
     <section
@@ -110,7 +112,7 @@ export function CodePreview({
           onClick={() => setWrap((value) => !value)}
         >
           <WrapText className="size-3.5" />
-          Wrap
+          {t("common.wrap")}
         </Button>
         <Button
           data-testid={tid.codePreviewCopy}
@@ -118,10 +120,10 @@ export function CodePreview({
           variant="ghost"
           size="sm"
           onClick={() => void copyContent()}
-          aria-label={copyState === "failed" ? "Copy failed" : copyState === "copied" ? "Copied" : "Copy source"}
+          aria-label={copyState === "failed" ? t("common.copyFailed") : copyState === "copied" ? t("common.copied") : t("media.copySource")}
         >
           {copyState === "copied" ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-          {copyState === "copied" ? "Copied" : copyState === "failed" ? "Retry copy" : "Copy"}
+          {copyState === "copied" ? t("common.copied") : copyState === "failed" ? t("common.retryCopy") : t("common.copy")}
         </Button>
       </div>
       <ScrollArea

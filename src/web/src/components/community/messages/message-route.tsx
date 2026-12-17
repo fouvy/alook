@@ -17,10 +17,12 @@ import { systemNotificationHref } from "@/lib/community/notifications/system-not
 import { communityKeys } from "@/lib/query-keys"
 import { ApiError } from "@/lib/errors"
 import { tid } from "@/lib/community/testids"
+import { useTranslations } from "@/hooks/use-locale"
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/
 
 export function MessageRoute({ messageId }: { messageId: string }) {
+  const t = useTranslations("composer")
   const client = useQueryClient()
   const { frame, navigation, openInbox } = useCommunityRouteFrame()
   const href = `/c/messages/${encodeURIComponent(messageId)}`
@@ -77,10 +79,10 @@ export function MessageRoute({ messageId }: { messageId: string }) {
   const unavailable = query.error instanceof ApiError && [403, 404].includes(query.error.status)
   return <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
     <div data-slot="empty-state-icon" className="grid size-14 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><AlertCircle className="size-7" aria-hidden /></div>
-    <p role="alert" data-testid={tid.messageRouteAlert(messageId)} className="text-sm text-muted-foreground">{unavailable ? "This conversation is unavailable." : "Could not open this conversation."}</p>
+    <p role="alert" data-testid={tid.messageRouteAlert(messageId)} className="text-sm text-muted-foreground">{unavailable ? t("route.unavailable") : t("route.couldNotOpen")}</p>
     <div className="flex gap-2">
-      {!unavailable && <Button variant="outline" size="lg" disabled={query.isFetching} onClick={() => void query.refetch()}>{query.isFetching ? "Retrying…" : "Retry"}</Button>}
-      <Button size="lg" onClick={openInbox}>Open Inbox</Button>
+      {!unavailable && <Button variant="outline" size="lg" disabled={query.isFetching} onClick={() => void query.refetch()}>{query.isFetching ? t("common.retrying") : t("common.retry")}</Button>}
+      <Button size="lg" onClick={openInbox}>{t("route.openInbox")}</Button>
     </div>
   </main>
 }

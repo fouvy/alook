@@ -9,6 +9,7 @@ import {
 import type { FileAttachment, ImagePreview, Msg } from "@/lib/community/models/message"
 import type { CommunityRuntime } from "@/stores/community/runtime"
 import { isAbortError } from "@/lib/errors"
+import { getTranslator } from "@/hooks/use-locale"
 import type { ActiveViewGuard } from "@/lib/community/messages/message-send-input"
 import type { MessageStreamScope } from "@/lib/community/messages/message-stream"
 import type {
@@ -161,18 +162,18 @@ export function createMessageActions({
       original()
       if (context.pinnedIds.has(id)) {
         unpinMessageMutate({ channelId, messageId: id, assertActive: original }, {
-          onSuccess: () => { if (current(original)) toast("Message unpinned") },
-          onError: (error) => toastApiError(error, "Failed to unpin message", original),
+          onSuccess: () => { if (current(original)) toast(getTranslator("composer")("common.messageUnpinned")) },
+          onError: (error) => toastApiError(error, getTranslator("composer")("common.failedToUnpinMessage"), original),
         })
         return
       }
       pinMessageMutate({ channelId, messageId: id, assertActive: original }, {
         onSuccess: () => {
           if (!current(original)) return
-          toast("Message pinned")
+          toast(getTranslator("composer")("common.messagePinned"))
           context.onOpenPinned?.()
         },
-        onError: (error) => toastApiError(error, "Failed to pin message", original),
+        onError: (error) => toastApiError(error, getTranslator("composer")("common.failedToPinMessage"), original),
       })
     },
     onMark: (id) => toggleMark(channelId, id, captureView()),
@@ -186,7 +187,7 @@ export function createMessageActions({
         original()
         actionContext.get().onOpenThread?.(data.id)
       } catch (error) {
-        toastApiError(error, "Failed to create thread", original)
+        toastApiError(error, getTranslator("composer")("common.failedToCreateThread"), original)
       }
     },
     onCopy: (id, selectedText) => {
@@ -198,8 +199,8 @@ export function createMessageActions({
         const content = selectedText ?? message.content ?? ""
         if (!content) return
         if (!navigator.clipboard) return
-        try { await navigator.clipboard.writeText(content); original(); toast("Copied to clipboard") }
-        catch (error) { if (!isAbortError(error)) toastApiError(error, "Failed to copy message", original) }
+        try { await navigator.clipboard.writeText(content); original(); toast(getTranslator("composer")("common.copiedToClipboard")) }
+        catch (error) { if (!isAbortError(error)) toastApiError(error, getTranslator("composer")("common.failedToCopyMessage"), original) }
       })()
     },
     onDelete: async (id) => {
@@ -212,9 +213,9 @@ export function createMessageActions({
           wasPinned: context.pinnedIds.has(id),
           assertActive: original,
         })
-        if (current(original)) toast("Message deleted")
+        if (current(original)) toast(getTranslator("composer")("common.messageDeleted"))
       } catch (error) {
-        if (!isAbortError(error)) toastApiError(error, "Failed to delete message", original)
+        if (!isAbortError(error)) toastApiError(error, getTranslator("composer")("common.failedToDeleteMessage"), original)
         throw error
       }
     },

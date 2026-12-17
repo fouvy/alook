@@ -12,6 +12,7 @@ import { useFileDownload } from "@/lib/file-download"
 import { AttachmentContextMenu } from "./attachment-context-menu"
 import { attachmentImageFrameStyle, stickerImageFrameStyle } from "./attachment-layout"
 import { cn } from "@/lib/utils"
+import { getTranslator } from "@/hooks/use-locale"
 
 export function MessageImageAttachment({
   attachment,
@@ -28,6 +29,7 @@ export function MessageImageAttachment({
   testId: string
   contextMenuDisabled?: boolean
 }) {
+  const t = getTranslator("composer")
   const download = useFileDownload(attachment)
   const hoverCapable = useHoverCapable()
   const saveMeme = useSaveAttachmentToMemes(attachment.id, attachment.url)
@@ -62,13 +64,13 @@ export function MessageImageAttachment({
       )}
       frameStyle={frameStyle}
       imageClassName={cn("block object-contain", !isSticker && "rounded-lg")}
-      errorLabel={<ImageOff role="img" aria-label="Image unavailable" className="size-7" />}
+      errorLabel={<ImageOff role="img" aria-label={t("common.imageUnavailable")} className="size-7" />}
       onReady={onReady}
       renderFrame={(frame) => (
         <AttachmentContextMenu
           attachmentName={attachment.name} trigger={frame}
           onOpen={!isSticker && onOpen ? () => onOpen(findLightboxSourceRect(sourceKey)) : undefined}
-          onDownload={isSticker ? undefined : () => { void download.start((r) => { if (r.status === "error") toast.error("Couldn’t save this attachment") }) }}
+          onDownload={isSticker ? undefined : () => { void download.start((r) => { if (r.status === "error") toast.error(t("common.couldntSaveAttachment")) }) }}
           downloading={download.state.status === "downloading"}
           onSaveToMemes={saveMeme.canSave ? saveMeme.save : undefined}
           savedToMemes={saveMeme.saved} savingToMemes={saveMeme.saving}
@@ -92,12 +94,12 @@ export function MessageImageAttachment({
         data-testid={tid.attachmentSaveMeme}
         data-saved={saveMeme.saved ? "true" : "false"}
         disabled={saveMeme.saving || saveMeme.saved}
-        aria-label={saveMeme.saved ? `Saved ${attachment.name} to Memes` : `Save ${attachment.name} to Memes`}
+        aria-label={saveMeme.saved ? t("common.savedImageToMemes", { name: attachment.name }) : t("common.saveImageToMemes", { name: attachment.name })}
         onClick={(e) => { e.stopPropagation(); saveMeme.save() }}
         className="pointer-events-none absolute top-1 right-1 z-2 inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-border/80 bg-background/95 px-2.5 text-xs font-medium text-foreground opacity-0 shadow-(--e1) transition-opacity duration-150 group-hover/media:pointer-events-auto group-hover/media:opacity-100 group-focus-within/media:pointer-events-auto group-focus-within/media:opacity-100 hover:bg-accent focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:text-muted-foreground motion-reduce:transition-none"
       >
         {saveMeme.saving ? <LoaderCircle aria-hidden="true" className="size-3 animate-spin motion-reduce:animate-none" /> : saveMeme.saved ? <Check aria-hidden="true" className="size-3" /> : <Heart aria-hidden="true" className="size-3" />}
-        <span>{saveMeme.saved ? "Saved" : "Save"}</span>
+        <span>{saveMeme.saved ? t("common.saved") : t("common.save")}</span>
       </button>
     </div>
   )

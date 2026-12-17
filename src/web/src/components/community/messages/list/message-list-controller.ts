@@ -24,6 +24,7 @@ import { messageScrollBehavior } from "@/lib/community/messages/message-scroll-b
 import { isReadRectVisible } from "@/hooks/community/use-read-observer"
 import { useLatestRef } from "@/hooks/use-latest-ref"
 import { toast } from "sonner"
+import { getTranslator } from "@/hooks/use-locale"
 import { copyTextToClipboard } from "@/lib/clipboard"
 import { formatSelectedMessagesForCopy } from "@/lib/community/messages/format-selected-messages"
 import { useConversationFooterSlot } from "../composer/conversation-footer-shell"
@@ -380,13 +381,13 @@ export function useMessageListController({
       await copyTextToClipboard(text)
       toast(
         selectedMessages.length === 1
-          ? "Copied to clipboard"
-          : `Copied ${selectedMessages.length} messages`,
+          ? getTranslator("composer")("common.copiedToClipboard")
+          : getTranslator("composer")("message.copiedMany", { count: selectedMessages.length }),
       )
       exitSelect()
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return
-      toast.error("Couldn't copy selected messages")
+      toast.error(getTranslator("composer")("message.couldNotCopySelected"))
     }
   }, [exitSelect, resolveUserName, selectedMessages])
 
@@ -566,7 +567,7 @@ export function useMessageListController({
         currentSync.checking = false
         const visibleAfter = view.visiblePeerSeq()
         if (!result) {
-          lookbackErrorStore.setState(current => ({ owner, error: new Error("Could not load New"), retryNonce: current.owner === owner ? current.retryNonce : 0 }))
+          lookbackErrorStore.setState(current => ({ owner, error: new Error(getTranslator("composer")("rail.couldNotLoadNew")), retryNonce: current.owner === owner ? current.retryNonce : 0 }))
           return
         }
         if (view.readable && view.readingTail()) {
@@ -612,7 +613,7 @@ export function useMessageListController({
         if (lookbackView.current?.owner === owner) {
           lookbackErrorStore.setState(current => ({
             owner,
-            error: error instanceof Error ? error : new Error("Could not load New"),
+            error: error instanceof Error ? error : new Error(getTranslator("composer")("rail.couldNotLoadNew")),
             retryNonce: current.owner === owner ? current.retryNonce : 0,
           }))
         }
@@ -633,7 +634,7 @@ export function useMessageListController({
     void request.completed.then(result => {
       if (lookbackView.current?.owner !== owner) return
       if (result === "error") {
-        lookbackErrorStore.setState(current => ({ owner, error: new Error("Could not jump to New"), retryNonce: current.owner === owner ? current.retryNonce : 0 }))
+        lookbackErrorStore.setState(current => ({ owner, error: new Error(getTranslator("composer")("rail.couldNotJumpToNew")), retryNonce: current.owner === owner ? current.retryNonce : 0 }))
       } else {
         lookbackErrorStore.setState(current => current.owner === owner && current.error ? { ...current, error: null } : current)
       }
@@ -830,7 +831,7 @@ export function useMessageListController({
       },
       (error: unknown) => {
         setDeletingPending(false)
-        setDeletingError(error instanceof Error ? error.message : "Failed to delete message")
+        setDeletingError(error instanceof Error ? error.message : getTranslator("composer")("common.failedToDeleteMessage"))
       },
     )
   }, [deletingMessageId, deletingPending, onDelete])

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/hooks/use-locale"
 import { useConversationActivity } from "@/contexts/view-activity"
 import { useOptionalCommunityDbRegistry } from "@/lib/community-db/projections"
 import { useAtom, useCreateAtom, useCreateStore } from "@tanstack/react-store"
@@ -100,6 +101,7 @@ export function useComposerController(
   }: ComposerProps,
   ref: ForwardedRef<ComposerHandle>,
 ): ComposerViewProps {
+  const t = useTranslations("composer")
   const active = useConversationActivity()
   const registry = useOptionalCommunityDbRegistry()
   const draftKey = registry && requestedDraftKey ? `${registry.accountId}:${requestedDraftKey}` : undefined
@@ -125,7 +127,7 @@ export function useComposerController(
     onJumpToQuote,
   })
   const enterKeyHint = isForumThreadBody || !hoverCapable ? "enter" : "send"
-  const resolvedPlaceholder = placeholder ?? (context === "channel" ? `Message /${channel}` : `Message ${channel}`)
+  const resolvedPlaceholder = placeholder ?? (context === "channel" ? t("composer.messageChannel", { channel }) : t("composer.messageDirect", { name: channel }))
   const attachments = useFileAttachments(isForumThreadBody ? undefined : draftKey)
   const {
     pendingFiles,

@@ -27,6 +27,7 @@ import { useTableScrollHints } from "@/hooks/community/use-message-block-actions
 import { useCommunityViewSource } from "@/hooks/community/use-community-view-source"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 
 const DEFAULT_TABLE_SHEET_WIDTH = 780
 const MIN_TABLE_SHEET_WIDTH = 360
@@ -118,9 +119,10 @@ export function measureTableDimensions(children: ReactNode): { rows: number; col
 }
 
 export function formatTableDimensions(rows: number, cols: number): string {
+  const t = getTranslator("composer")
   const parts: string[] = []
-  if (rows > 0) parts.push(rows === 1 ? "1 row" : `${rows} rows`)
-  if (cols > 0) parts.push(cols === 1 ? "1 col" : `${cols} cols`)
+  if (rows > 0) parts.push(rows === 1 ? t("media.rowOne") : t("media.rowsMany", { count: rows }))
+  if (cols > 0) parts.push(cols === 1 ? t("media.colOne") : t("media.colsMany", { count: cols }))
   return parts.join(" · ")
 }
 
@@ -182,6 +184,7 @@ function TableBlockSheetSurface({
   onOpenChange: (open: boolean) => void
   children: ReactNode
 }) {
+  const t = useTranslations("composer")
   const resize = useSheetResize({
     defaultWidth: DEFAULT_TABLE_SHEET_WIDTH,
     minWidth: MIN_TABLE_SHEET_WIDTH,
@@ -254,7 +257,7 @@ function TableBlockSheetSurface({
       >
         <div className="flex min-w-0 flex-1 items-baseline gap-2">
           <SheetTitle className="truncate text-sm font-semibold tracking-tight text-foreground">
-            Table
+            {t("media.table")}
           </SheetTitle>
           {description && (
             <>
@@ -268,7 +271,7 @@ function TableBlockSheetSurface({
 
         <div
           role="toolbar"
-          aria-label="Table preview actions"
+          aria-label={t("media.tablePreviewActions")}
           className="flex shrink-0 items-center gap-0.5"
         >
           <IconButton
@@ -276,8 +279,8 @@ function TableBlockSheetSurface({
             variant="ghost"
             size="icon-sm"
             data-testid={tid.tablePreviewWrap}
-            tooltip={wrap ? "Disable cell wrap" : "Wrap cells"}
-            aria-label={wrap ? "Disable cell wrap" : "Wrap cells"}
+            tooltip={wrap ? t("media.disableCellWrap") : t("media.wrapCells")}
+            aria-label={wrap ? t("media.disableCellWrap") : t("media.wrapCells")}
             aria-pressed={wrap}
             onClick={() => setWrap((value) => !value)}
             className={cn(
@@ -295,8 +298,8 @@ function TableBlockSheetSurface({
             variant="ghost"
             size="icon-sm"
             data-testid={tid.tablePreviewCopy}
-            tooltip={copyState === "copied" ? "Copied" : copyState === "failed" ? "Retry copy" : "Copy table"}
-            aria-label={copyState === "failed" ? "Copy failed" : copyState === "copied" ? "Copied" : "Copy table"}
+            tooltip={copyState === "copied" ? t("common.copied") : copyState === "failed" ? t("common.retryCopy") : t("markdown.copyTable")}
+            aria-label={copyState === "failed" ? t("common.copyFailed") : copyState === "copied" ? t("common.copied") : t("markdown.copyTable")}
             onClick={() => void copyContent()}
             className={cn(
               "size-10 rounded-lg sm:size-8",
@@ -310,8 +313,8 @@ function TableBlockSheetSurface({
             type="button"
             variant="ghost"
             size="icon-sm"
-            tooltip="Close table preview"
-            aria-label="Close table preview"
+            tooltip={t("media.closeTablePreview")}
+            aria-label={t("media.closeTablePreview")}
             onClick={() => onOpenChange(false)}
             className="size-10 rounded-lg text-muted-foreground hover:text-foreground sm:size-8"
           >

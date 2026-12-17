@@ -1,3 +1,4 @@
+import { useTranslations } from "@/hooks/use-locale"
 import { Separator } from "@/components/ui/separator"
 import { tid } from "@/lib/community/testids"
 
@@ -12,6 +13,7 @@ export function DateDivider({ label }: { label: string }) {
 }
 
 export function NewDivider({ dateLabel }: { dateLabel?: string }) {
+  const t = useTranslations("composer")
   // `data-new-divider` lets `useConversationScroll` locate this element via
   // `querySelector` instead of relying on `[data-msg-id]` — see
   // use-conversation-scroll.ts.
@@ -30,7 +32,7 @@ export function NewDivider({ dateLabel }: { dateLabel?: string }) {
         )}
       </div>
       <span className="pointer-events-none col-start-1 row-start-1 justify-self-end rounded-sm bg-destructive px-1.5 py-0.5 text-xs font-bold text-white">
-        New
+        {t("date.new")}
       </span>
     </div>
   )

@@ -16,6 +16,7 @@ import { useTypingNamesForScope, useTypingUsersForScope } from "@/stores/communi
 import { useFollowedWorkingBotsInChannel } from "@/hooks/community/use-channel-following-bots"
 import { allocateComposerAccessoryRail } from "./composer-accessory-rail-layout"
 import { TypingIndicator } from "../typing-indicator"
+import { useTranslations } from "@/hooks/use-locale"
 
 const EMPTY_TYPING_NAMES: string[] = []
 
@@ -97,6 +98,7 @@ function ComposerAccessoryRailView({
   onNew,
   trailingAccessory,
 }: ComposerAccessoryRailProps & { resolvedTypingNames: string[] }) {
+  const t = useTranslations("composer")
   const hasTyping = resolvedTypingNames.length > 0
   const hasScroll = scrollError || scrollMode === "jump" || (scrollCount ?? 0) > 0
   const hasNew = newVisible && !!onNew
@@ -152,7 +154,7 @@ function ComposerAccessoryRailView({
                 variant="outline"
                 size="sm"
                 data-testid={tid.scrollToNew}
-                aria-label="Jump to New"
+                aria-label={t("rail.jumpToNew")}
                 aria-busy={newPending}
                 disabled={newPending}
                 onClick={onNew}
@@ -160,7 +162,7 @@ function ComposerAccessoryRailView({
               >
                 {newPending ? <LoaderCircle aria-hidden="true" className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" />
                   : <ArrowUp aria-hidden="true" className="size-3.5 shrink-0" />}
-                <span>New</span>
+                <span>{t("rail.new")}</span>
               </Button>
             )}
           </div>
@@ -212,6 +214,7 @@ function SelectionToolbar({
   onForward?: () => void
   onShare: () => void
 }) {
+  const t = useTranslations("composer")
   const forwardDisabled = selectedCount === 0 || selectedCount > MAX_FORWARDED_MESSAGES
   return (
     <div
@@ -219,7 +222,7 @@ function SelectionToolbar({
       className="alook-float-up-enter pointer-events-auto flex min-h-11 w-fit min-w-0 max-w-full items-center gap-1.5 rounded-full border border-border/60 bg-card py-1.5 pl-3 pr-1.5 shadow-(--e2) dark:border-white/15 dark:bg-popover"
     >
       <span className="min-w-0 flex-1 truncate pr-1 text-xs text-muted-foreground sm:text-sm">
-        {selectedCount} selected
+        {t("rail.selectedCount", { count: selectedCount })}
       </span>
       <Tooltip>
         <TooltipTrigger
@@ -228,14 +231,14 @@ function SelectionToolbar({
               size="sm"
               variant="ghost"
               onClick={onCancel}
-              aria-label="Cancel message selection"
+              aria-label={t("rail.cancelSelectionAria")}
               className="relative h-8 w-11 shrink-0 rounded-full px-0 text-foreground after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] sm:w-auto sm:px-2.5 sm:after:hidden"
             />
           }
         >
-          <X className="text-foreground" /> <span className="hidden text-foreground sm:inline">Cancel</span>
+          <X className="text-foreground" /> <span className="hidden text-foreground sm:inline">{t("rail.cancel")}</span>
         </TooltipTrigger>
-        <TooltipContent>Cancel selection</TooltipContent>
+        <TooltipContent>{t("rail.cancelSelectionTooltip")}</TooltipContent>
       </Tooltip>
       {onCopy && (
         <Button
@@ -243,11 +246,11 @@ function SelectionToolbar({
           variant="secondary"
           disabled={selectedCount === 0}
           onClick={onCopy}
-          aria-label={`Copy ${selectedCount} selected messages`}
+          aria-label={t("rail.copySelectedAria", { count: selectedCount })}
           className="relative h-8 shrink-0 rounded-full px-3 after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] sm:after:hidden"
         >
           <Copy />
-          <span className="hidden sm:inline">Copy</span>
+          <span className="hidden sm:inline">{t("rail.copy")}</span>
         </Button>
       )}
       {onForward && (
@@ -259,25 +262,25 @@ function SelectionToolbar({
           onClick={onForward}
           aria-label={
             selectedCount > MAX_FORWARDED_MESSAGES
-              ? `Forward up to ${MAX_FORWARDED_MESSAGES} messages at a time`
-              : `Forward ${selectedCount} selected messages`
+              ? t("rail.forwardTooMany", { max: MAX_FORWARDED_MESSAGES })
+              : t("rail.forwardSelectedAria", { count: selectedCount })
           }
           className="relative h-8 shrink-0 rounded-full px-3 after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] sm:after:hidden"
         >
           <Forward className="size-4" />
-          <span>Forward</span>
+          <span>{t("rail.forward")}</span>
         </Button>
       )}
       <Button
         size="sm"
         disabled={selectedCount === 0}
         onClick={onShare}
-        aria-label={`Share ${selectedCount} selected messages as image`}
+        aria-label={t("rail.shareSelectedAria", { count: selectedCount })}
         className="relative h-8 shrink-0 rounded-full px-3 after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] sm:after:hidden"
       >
         <ImageIcon />
-        <span className="sm:hidden">Image</span>
-        <span className="hidden sm:inline">Share image</span>
+        <span className="sm:hidden">{t("rail.image")}</span>
+        <span className="hidden sm:inline">{t("rail.shareImage")}</span>
       </Button>
     </div>
   )
@@ -294,10 +297,11 @@ function ScrollControl({
   onClick: () => void
   error: boolean
 }) {
+  const t = useTranslations("composer")
   const knownCount = count !== undefined && count > 0
   const aria = mode === "jump"
-    ? knownCount ? `Jump to present, ${count} unread below` : "Jump to present"
-    : `Scroll to bottom, ${count} more below`
+    ? knownCount ? t("rail.jumpToPresentUnread", { count: count ?? 0 }) : t("rail.jumpToPresent")
+    : t("rail.scrollToBottom", { count: count ?? 0 })
   return (
     <Button
       type="button"
@@ -305,14 +309,14 @@ function ScrollControl({
       size="sm"
       data-testid={tid.scrollToPresent}
       onClick={onClick}
-      aria-label={error ? "Could not load recent messages. Retry" : aria}
+      aria-label={error ? t("rail.couldNotLoadRecent") : aria}
       className={cn(
         "pointer-events-auto h-full min-w-11 gap-1.5 justify-self-center rounded-full bg-popover text-xs font-medium shadow-(--e2) hover:bg-muted",
         mode === "jump" && !error ? "px-2" : "pl-2 pr-3",
       )}
     >
       <ArrowDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
-      {error ? <span>Could not load. Retry</span>
+      {error ? <span>{t("rail.couldNotLoadRetry")}</span>
         : mode === "scroll" && knownCount ? <NumberTicker value={count} /> : null}
     </Button>
   )

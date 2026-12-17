@@ -11,6 +11,7 @@ import {
 import { useCommunityStore, useUiHandlers } from "@/stores/community"
 import { useMessagePaneNavigation } from "../message-pane-navigation"
 import { InlineQuotePill } from "./inline-marks"
+import { getTranslator } from "@/hooks/use-locale"
 
 const DM_SOURCE_SEQ_REF_RE = /^#([1-9]\d*)$/
 
@@ -46,7 +47,7 @@ function ChannelRefInlineQuotePill({
     <InlineQuotePill
       sourceRef={sourceRef}
       canonicalText={canonicalText}
-      jumpLabel={canJump ? `Jump to ${target.channel.name} #${messageSeq}` : undefined}
+      jumpLabel={canJump ? getTranslator("composer")("markdown.jumpToChannel", { channel: target.channel.name, seq: messageSeq }) : undefined}
       onClick={onClick}
     >
       {children}
@@ -93,7 +94,7 @@ export function InlineQuoteRefPill({
     <InlineQuotePill
       sourceRef={sourceRef}
       canonicalText={canonicalText}
-      jumpLabel={dmJump && validDmSeq !== null ? `Jump to message #${validDmSeq}` : undefined}
+      jumpLabel={dmJump && validDmSeq !== null ? getTranslator("composer")("markdown.jumpToMessageSeq", { seq: validDmSeq }) : undefined}
       onClick={dmJump}
       disableTooltip={shareMode}
     >

@@ -6,6 +6,7 @@ import { XIcon } from "@/components/icons/lucide"
 import { IconButton } from "@/components/ui/icon-button"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
+import { getTranslator } from "@/hooks/use-locale"
 
 type MessageBlockKind = "html" | "table" | "code" | "mermaid"
 type MessageBlockFullscreenBackdrop = "opaque" | "translucent"
@@ -18,7 +19,7 @@ export function MessageBlockFullscreenModal({
   backdrop = "opaque",
   toolbarLabel,
   toolbarControls,
-  closeLabel = "Close",
+  closeLabel,
   "data-streamdown": dataStreamdown,
   contentClassName,
   children,
@@ -40,6 +41,8 @@ export function MessageBlockFullscreenModal({
     setMounted(true)
   }
   const closing = !open && mounted
+  const t = getTranslator("composer")
+  const resolvedCloseLabel = closeLabel ?? t("common.close")
   const isOpaque = backdrop === "opaque"
 
   const handleBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -83,7 +86,7 @@ export function MessageBlockFullscreenModal({
           >
             <div
               role="toolbar"
-              aria-label={toolbarLabel ?? `${title} controls`}
+              aria-label={toolbarLabel ?? t("markdown.blockControls", { title })}
               data-closing={closing ? "true" : undefined}
               className="alook-lightbox-chrome absolute top-3 right-3 z-30 flex items-center gap-1 rounded-lg border border-border bg-background/90 p-1 text-foreground shadow-sm backdrop-blur-xs"
             >
@@ -92,7 +95,7 @@ export function MessageBlockFullscreenModal({
                 variant="ghost"
                 size="icon"
                 className="size-10 sm:size-8"
-                tooltip={closeLabel}
+                tooltip={resolvedCloseLabel}
                 onClick={() => onOpenChange(false)}
               >
                 <XIcon />

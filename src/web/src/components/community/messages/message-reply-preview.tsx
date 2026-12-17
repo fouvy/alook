@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Msg } from "@/lib/community/models/message"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function MessageReplyPreview({ reply, authorName, onJump, avatarSize = 40, hideAvatar = false }: {
   reply: Msg["replyTo"]
@@ -11,6 +12,7 @@ export function MessageReplyPreview({ reply, authorName, onJump, avatarSize = 40
   avatarSize?: number
   hideAvatar?: boolean
 }) {
+  const t = useTranslations("composer")
   if (!reply) return null
   const loading = !reply.deleted && reply.loading === true
   const gridClass = hideAvatar
@@ -23,8 +25,8 @@ export function MessageReplyPreview({ reply, authorName, onJump, avatarSize = 40
     : undefined
   const content = <>
     <div className="h-2 w-4 shrink-0 rounded-tl-md border-l-2 border-t-2 border-border" />
-    {reply.deleted ? <span className="truncate italic text-muted-foreground">Original message was deleted</span> : loading ? (
-      <div role="status" aria-label="Loading quoted message" className="flex min-w-0 flex-1 items-center gap-2">
+    {reply.deleted ? <span className="truncate italic text-muted-foreground">{t("common.originalMessageWasDeleted")}</span> : loading ? (
+      <div role="status" aria-label={t("common.loadingQuotedMessage")} className="flex min-w-0 flex-1 items-center gap-2">
         <Skeleton aria-hidden className="h-3 w-16 shrink-0" />
         <Skeleton aria-hidden className="h-3 min-w-0 flex-1" />
       </div>
@@ -42,8 +44,8 @@ export function MessageReplyPreview({ reply, authorName, onJump, avatarSize = 40
         variant="link"
         size="sm"
         aria-label={loading
-          ? "Show original message"
-          : `Show original message: @${authorName} ${reply.text}`}
+          ? t("common.showOriginal")
+          : t("common.showOriginalWith", { author: authorName, text: reply.text })}
         aria-busy={loading || undefined}
         onClick={onJump}
         style={{ height: 20 }}

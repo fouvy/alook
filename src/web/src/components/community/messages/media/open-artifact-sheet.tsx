@@ -57,6 +57,7 @@ import {
 } from "@/lib/community/media/open-artifact-policy"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "@/hooks/use-locale"
 import { LazyAlookDocSheetSurface } from "@/components/community/pages/alook-doc-sheet-lazy"
 import { LazyAlookSlidesSheetSurface } from "@/components/community/pages/alook-slides-sheet-lazy"
 
@@ -64,6 +65,7 @@ const DEFAULT_ARTIFACT_SHEET_WIDTH = 760
 const MIN_ARTIFACT_SHEET_WIDTH = 420
 
 function DocTocPopover({ headings }: { headings: DocHeading[] }) {
+  const t = useTranslations("composer")
   const [tocOpen, setTocOpen] = useState(false)
   return (
     <Popover open={tocOpen} onOpenChange={setTocOpen}>
@@ -74,7 +76,7 @@ function DocTocPopover({ headings }: { headings: DocHeading[] }) {
             variant="ghost"
             size="icon-sm"
             data-testid={tid.docTocTrigger}
-            tooltip="Contents"
+            tooltip={t("media.contents")}
             className="size-11 sm:size-8"
           />
         }
@@ -83,7 +85,7 @@ function DocTocPopover({ headings }: { headings: DocHeading[] }) {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-60 p-0">
         <p className="px-4 pt-2.5 pb-2 font-brand text-lg font-bold leading-tight text-primary">
-          On this page
+          {t("media.onThisPage")}
         </p>
         <ScrollArea className="max-h-72 rounded-t-none" contentClassName="px-2.5 pb-2.5">
           <ul className="flex flex-col gap-0.5">
@@ -155,6 +157,7 @@ function OpenArtifactSheetContainer({
 }
 
 function PageSharePopover({ pageId }: { pageId: string }) {
+  const t = useTranslations("composer")
   const {
     open,
     share,
@@ -183,18 +186,18 @@ function PageSharePopover({ pageId }: { pageId: string }) {
         }
       >
         <Globe className="size-3.5 shrink-0" aria-hidden="true" />
-        <span className="hidden sm:inline">Share</span>
+        <span className="hidden sm:inline">{t("common.share")}</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-3">
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-foreground">Public link</p>
-              <p className="text-xs text-muted-foreground">Anyone with the link can view</p>
+              <p className="text-xs font-medium text-foreground">{t("media.publicLink")}</p>
+              <p className="text-xs text-muted-foreground">{t("media.anyoneWithLink")}</p>
             </div>
             <Switch
               data-testid={tid.openArtifactShareSwitch}
-              aria-label="Public link"
+              aria-label={t("media.publicLink")}
               checked={publicAccess}
               disabled={loading || pending}
               onCheckedChange={(checked) => void handleToggle(checked)}
@@ -202,8 +205,8 @@ function PageSharePopover({ pageId }: { pageId: string }) {
           </div>
 
           {loading && !share && (
-            <div role="status" aria-label="Loading share settings" aria-busy="true" className="flex flex-col gap-2">
-              <span className="sr-only">Loading…</span>
+            <div role="status" aria-label={t("media.loadingShareSettings")} aria-busy="true" className="flex flex-col gap-2">
+              <span className="sr-only">{t("common.loadingEllipsis")}</span>
               <Skeleton aria-hidden="true" className="h-8 w-full rounded-md" />
               <Skeleton aria-hidden="true" className="h-8 w-full rounded-md" />
             </div>
@@ -234,14 +237,14 @@ function PageSharePopover({ pageId }: { pageId: string }) {
                   onClick={() => void handleCopy()}
                 >
                   {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
-                  <span>{copied ? "Copied" : "Copy link"}</span>
+                  <span>{copied ? t("common.copied") : t("common.copyLink")}</span>
                 </Button>
                 <IconButton
                   type="button"
                   size="icon-sm"
                   variant="outline"
                   data-testid={tid.openArtifactShareOpen}
-                  tooltip="Open public link"
+                  tooltip={t("media.openPublicLink")}
                   onClick={() => { void openMessageExternalLink({ href: shareUrl }) }}
                 >
                   <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -266,6 +269,7 @@ export function OpenArtifactSheet({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const t = useTranslations("composer")
   const [fullscreen, setFullscreen] = useState(false)
   const [openSession, setOpenSession] = useState<{ key: string | null; nonce: number }>({
     key: null,
@@ -327,7 +331,7 @@ export function OpenArtifactSheet({
             titleSlot={(title) => (
               <>
                 <SheetTitle className="truncate text-sm font-medium">{title}</SheetTitle>
-                <SheetDescription className="sr-only">Markdown document</SheetDescription>
+                <SheetDescription className="sr-only">{t("media.markdownDocument")}</SheetDescription>
               </>
             )}
             tocTrigger={(headings) => <DocTocPopover headings={headings} />}
@@ -350,7 +354,7 @@ export function OpenArtifactSheet({
                     {title}
                   </span>
                 )}
-                <SheetDescription className="sr-only">Slide deck</SheetDescription>
+                <SheetDescription className="sr-only">{t("media.slideDeck")}</SheetDescription>
               </>
             )}
             shareTrigger={(pageId) => <PageSharePopover pageId={pageId} />}
@@ -390,6 +394,7 @@ function OpenArtifactSheetSurface({
 }) {
   const owner = useApplicationOwner()
   const { mode: scopedMode } = useThemeScope()
+  const t = useTranslations("composer")
   const [retryNonce, setRetryNonce] = useState(0)
 
   const themeScheme: OpenArtifactThemeScheme = scopedMode === "dark" ? "dark" : "light"
@@ -474,14 +479,14 @@ function OpenArtifactSheetSurface({
 
   return (
     <>
-      <SheetTitle className="sr-only">{page?.title ?? "Page"}</SheetTitle>
+      <SheetTitle className="sr-only">{page?.title ?? t("media.pageFallback")}</SheetTitle>
       <SheetDescription className="sr-only">{typeInfo.label}</SheetDescription>
 
       <ArtifactCornerActions
         fullscreen={fullscreen}
         onToggleFullscreen={onToggleFullscreen}
         onClose={onClose}
-        closeTooltip="Close page"
+        closeTooltip={t("media.closePage")}
         leading={page && tokenQuery.data?.canManageShare ? <PageSharePopover pageId={page.id} /> : undefined}
       />
 
@@ -489,7 +494,7 @@ function OpenArtifactSheetSurface({
         {(tokenQuery.isPending || tokenQuery.isFetching) && (
           <PageLoadingOverlay
             compact
-            label={`Opening ${typeInfo.label}…`}
+            label={t("media.openingType", { label: typeInfo.label })}
             testId={tid.openArtifactStatus}
           />
         )}
@@ -508,9 +513,9 @@ function OpenArtifactSheetSurface({
               <div className="grid size-14 place-items-center rounded-full bg-muted text-muted-foreground">
                 <Shield className="size-7" aria-hidden="true" />
               </div>
-              <p className="max-w-65 text-sm font-medium text-foreground">Blocked untrusted page</p>
+              <p className="max-w-65 text-sm font-medium text-foreground">{t("media.blockedUntrustedPage")}</p>
               <p className="-mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground">
-                For your safety, Alook can&apos;t open this link because it isn&apos;t hosted on Alook.
+                {t("media.untrustedPageDesc")}
               </p>
             </div>
             <Button
@@ -518,7 +523,7 @@ function OpenArtifactSheetSurface({
               variant="outline"
               onClick={onClose}
             >
-              Close
+              {t("common.close")}
             </Button>
           </div>
         )}
@@ -528,7 +533,7 @@ function OpenArtifactSheetSurface({
             {!contentVisible && (
               <PageLoadingOverlay
                 compact
-                label={`Loading ${typeInfo.label}…`}
+                label={t("media.loadingType", { label: typeInfo.label })}
                 testId={tid.publicPageLoading}
                 className="pointer-events-none absolute inset-0 z-10"
               />

@@ -9,6 +9,7 @@ import { attachmentImageFrameStyle } from "./attachment-layout"
 import { MediaAttachmentBlock } from "./media-attachment-block"
 import { AttachmentContextMenu } from "./attachment-context-menu"
 import { tid } from "@/lib/community/testids"
+import { getTranslator } from "@/hooks/use-locale"
 import {
   resolveAttachmentPresentation,
   type AttachmentCategory,
@@ -39,6 +40,7 @@ const LazyVideoAttachmentBlock = lazy(() =>
 )
 
 function VideoAttachmentFallback({ attachment }: { attachment: FileAttachment }) {
+  const t = getTranslator("composer")
   return (
     <article
       data-testid={tid.mediaBlock(attachment.name)}
@@ -46,7 +48,7 @@ function VideoAttachmentFallback({ attachment }: { attachment: FileAttachment })
       className="alook-video-attachment block max-w-full overflow-hidden rounded-lg border border-border bg-muted/40 [--attachment-image-max-height:200px] sm:[--attachment-image-max-height:240px]"
       style={attachmentImageFrameStyle(undefined, undefined)}
     >
-      <span className="sr-only" role="status">Loading media…</span>
+      <span className="sr-only" role="status">{t("media.loadingMedia")}</span>
     </article>
   )
 }
@@ -90,6 +92,7 @@ function FileAttachmentCard({
   onPreview?: (attachment: FileAttachment) => void
   contextMenuDisabled?: boolean
 }) {
+  const t = getTranslator("composer")
   const presentation = resolveAttachmentPresentation(attachment.name, attachment.contentType)
   const download = useFileDownload(attachment)
   const Icon = CATEGORY_ICONS[presentation.category]
@@ -107,12 +110,12 @@ function FileAttachmentCard({
           ? RefreshCw
           : Download
   const action = canPreview
-    ? "Preview"
+    ? t("common.preview")
     : download.state.status === "downloading"
-      ? "Cancel download"
+      ? t("common.cancelDownload")
       : download.state.status === "error"
-        ? "Retry download"
-        : "Download"
+        ? t("common.retryDownload")
+        : t("common.download")
 
   const detailText = statusText ?? attachment.size ?? ""
   const handlePrimaryAction = () => (

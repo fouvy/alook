@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
+import { getTranslator } from "@/hooks/use-locale"
 
 export function TypingIndicator({
   names,
@@ -12,11 +13,12 @@ export function TypingIndicator({
   className?: string
 }) {
   if (names.length === 0) return null
+  const t = getTranslator("composer")
   const label = names.length === 1
-      ? <><span className="font-medium text-foreground">{names[0]}</span> is typing…</>
+      ? <><span className="font-medium text-foreground">{names[0]}</span> {t("typing.isTyping")}</>
       : names.length <= 3
-        ? <><span className="font-medium text-foreground">{names.slice(0, -1).join(", ")} and {names[names.length - 1]}</span> are typing…</>
-        : <><span className="font-medium text-foreground">{names.length} people</span> are typing…</>
+        ? <><span className="font-medium text-foreground">{names.slice(0, -1).join(", ")} {t("typing.and")} {names[names.length - 1]}</span> {t("typing.areTyping")}</>
+        : <><span className="font-medium text-foreground">{t("typing.people", { count: names.length })}</span> {t("typing.areTyping")}</>
   return (
     <Badge
       variant="ghost"

@@ -40,6 +40,7 @@ import {
 import { useKickMember, useSetMemberRole } from "@/hooks/community/mutations"
 import type { ActiveViewGuard } from "@/lib/community/messages/message-send-input"
 import { useCanonicalProfilesByUserId, useChannelRosterRows } from "@/lib/community-db/projections"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 
 type ChannelMentionCandidates = NonNullable<ComposerProps["mentionCandidates"]>
 
@@ -121,6 +122,7 @@ export function useChannelMemberViewModel({
   canShowLeaveChannel: boolean
   onLeaveChannel?: () => Promise<void>
 } {
+  const t = useTranslations("composer")
   const sharedServer = useContext(ServerMemberContext)
   const useSharedMembers = Boolean(
     serverId
@@ -451,7 +453,7 @@ export function useChannelMemberViewModel({
         await removeMember.mutateAsync({ userId: currentUser.id, assertActive: assert })
         assert()
       } catch (error) {
-        if (!isAbortError(error)) toastApiError(error, "Failed to leave", assert)
+        if (!isAbortError(error)) toastApiError(error, getTranslator("composer")("members.failedToLeave"), assert)
         throw error
       }
     }
@@ -494,8 +496,8 @@ export function useChannelMemberViewModel({
     assert()
     if (!isMembersCurrentRead()) return
     setMemberRoleMut.mutate({ serverId, memberId, role, assertActive: assert }, {
-      onSuccess: () => { try { assert() } catch { return }; toast("Role updated") },
-      onError: (error) => toastApiError(error, "Failed to update role", assert),
+      onSuccess: () => { try { assert() } catch { return }; toast(getTranslator("composer")("members.roleUpdated")) },
+      onError: (error) => toastApiError(error, getTranslator("composer")("members.failedToUpdateRole"), assert),
     })
   }, [isMembersCurrentRead, serverId, setMemberRoleMut, source])
   const onKickMember = useCallback((memberId: string, caller?: ActiveViewGuard) => {
@@ -503,7 +505,7 @@ export function useChannelMemberViewModel({
     const assert = originalView(caller)
     assert()
     if (!isMembersCurrentRead()) throw new DOMException("Member roster changed", "AbortError")
-    return kickMemberMut.mutateAsync({ serverId, memberId, assertActive: assert }).then(() => { assert(); toast("Member kicked") })
+    return kickMemberMut.mutateAsync({ serverId, memberId, assertActive: assert }).then(() => { assert(); toast(getTranslator("composer")("members.memberKicked")) })
   }, [isMembersCurrentRead, kickMemberMut, originalView, serverId])
 
   const memberPanelProps = useMemo<ChannelMemberPanelProps>(() => ({
@@ -582,8 +584,8 @@ export function useChannelMemberViewModel({
       return (
         <AddMembersDialog
           scopeId={`${serverId}:${channelId}:notify`}
-          title={`Add participants to /${currentChannelMeta?.name ?? channelName}`}
-          subtitle="Added people are notified of new replies. Anyone with access can already read it."
+          title={t("members.addParticipantsTo", { channel: currentChannelMeta?.name ?? channelName })}
+          subtitle={t("members.addedPeopleNotified")}
           candidates={candidates}
           hiddenBotIds={hiddenBotIds}
           hasMore={Boolean(parentChannelMembersHook.hasMore)}
@@ -612,21 +614,21 @@ export function useChannelMemberViewModel({
       avatar: member.avatar,
       disabledReason:
         member.addRestrictedReason === "owner_not_in_channel"
-          ? "Owner not in channel"
+          ? t("members.ownerNotInChannel")
           : undefined,
     }))
     return (
       <>
         <AddMembersDialog
           scopeId={`${serverId}:${channelId}:access`}
-          title={`Add members to /${channelName}`}
-          subtitle="Added members can see and post here."
+          title={t("members.addMembersTo", { channel: channelName })}
+          subtitle={t("members.addedMembersSeeAndPostHere")}
           candidates={candidates}
           hiddenBotIds={hiddenBotIds}
           emptyDescription={
             canInviteToServer
-              ? "Invite teammates or add a bot to this server first, then bring them into this channel."
-              : "All members of this server are already in this channel."
+              ? t("members.inviteFirstChannel")
+              : t("members.allMembersAlreadyIn")
           }
           emptyAction={
             canInviteToServer ? (
@@ -641,7 +643,7 @@ export function useChannelMemberViewModel({
                 }}
               >
                 <UserPlus aria-hidden="true" className="size-4" />
-                Invite to server
+                {t("members.inviteToServer")}
               </Button>
             ) : undefined
           }
@@ -666,7 +668,7 @@ export function useChannelMemberViewModel({
         {inviteDialogNode}
       </>
     )
-  }, [manageMembersOpen, inviteDialogOpen, LoadedInviteDialog, closeInviteDialog, currentServer?.name, canInviteToServer, setInviteDialogChannelId, isNotifyUnit, addableMembers, serverId, channelId, channelName, addableMembersData, addableMembersLoading, addableMembersError, addableMembersFetching, participantMembersData, parentMembersData, currentChannelMeta?.name, participantCandidatesResolved, participantCandidatesLoading, participantCandidatesError, participantCandidatesRetrying, retryParticipantCandidates, currentUser.id, addThreadParticipantMut, originalView, setMemberUi, memberQuery, refetchAddableMembers, addChannelMemberMut, channelMembersHook, parentChannelMembersHook, addableChannelMembers, hiddenBotIds])
+  }, [manageMembersOpen, inviteDialogOpen, LoadedInviteDialog, closeInviteDialog, currentServer?.name, canInviteToServer, setInviteDialogChannelId, isNotifyUnit, addableMembers, serverId, channelId, channelName, addableMembersData, addableMembersLoading, addableMembersError, addableMembersFetching, participantMembersData, parentMembersData, currentChannelMeta?.name, participantCandidatesResolved, participantCandidatesLoading, participantCandidatesError, participantCandidatesRetrying, retryParticipantCandidates, currentUser.id, addThreadParticipantMut, originalView, setMemberUi, memberQuery, refetchAddableMembers, addChannelMemberMut, channelMembersHook, parentChannelMembersHook, addableChannelMembers, hiddenBotIds, t])
 
   const localResolveUserName = useMemoizedMemberNameResolver(
     useSharedMembers

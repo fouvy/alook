@@ -13,6 +13,7 @@ import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 import type { Attachment, FileAttachment, ImagePreview, RenderMsg } from "@/lib/community/models/message"
 import type { AlookPageOpenTarget } from "@/lib/community/media/open-artifact"
+import { getTranslator } from "@/hooks/use-locale"
 
 export function MessageEmbedList({
   message,
@@ -33,6 +34,7 @@ export function MessageEmbedList({
   onOpenPage?: (page: AlookPageOpenTarget) => void
   onImageLoad?: () => void
 }) {
+  const t = getTranslator("composer")
   const attachmentGroups = groupVisibleAttachments(visibleAttachments)
   const attachmentKeyPrefix = stableMessageAttachmentKey(message)
 
@@ -155,14 +157,14 @@ export function MessageEmbedList({
                 {embed.image && (
                   <RemoteContentImage
                     src={embed.image.url}
-                    alt="Embed image"
+                    alt={t("embed.imageAlt")}
                     width={embed.image.width}
                     height={embed.image.height}
                     loading="lazy"
                     frameClassName="w-full max-w-100 rounded-sm"
                     frameStyle={{ aspectRatio: embed.image.width && embed.image.height ? `${embed.image.width}/${embed.image.height}` : "40/21" }}
                     imageClassName="rounded-sm object-cover"
-                    errorLabel="Embed image failed to load"
+                    errorLabel={t("embed.imageFailed")}
                     onReady={onImageLoad ? () => onImageLoad() : undefined}
                   />
                 )}
@@ -187,11 +189,11 @@ export function MessageEmbedList({
               {embed.thumbnail && (
                 <RemoteContentImage
                   src={embed.thumbnail.url}
-                  alt="Embed thumbnail"
+                  alt={t("embed.thumbnailAlt")}
                   loading="lazy"
                   frameClassName="size-16 shrink-0 rounded-md"
                   imageClassName="rounded-md object-cover"
-                  errorLabel="Thumbnail failed to load"
+                  errorLabel={t("embed.thumbnailFailed")}
                 />
               )}
             </article>

@@ -8,46 +8,49 @@ import { useTransientState } from "@/hooks/use-transient-state"
 import { useUiHandlers } from "@/stores/community"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
+import { useTranslations, getTranslator } from "@/hooks/use-locale"
 
 const COPY_FEEDBACK_MS = 1800
 
 const KNOWN_ERROR_TITLES: Record<string, string> = {
-  abnormal_exit: "Session ended unexpectedly",
-  runtime_not_available: "Runtime unavailable",
-  incompatible_configuration: "Incompatible configuration",
-  handshake_timeout: "Connection timed out",
-  reset_required: "Session reset required",
-  provider_overloaded: "Provider overloaded",
-  server_overloaded: "Provider overloaded",
-  rate_limited: "Rate limited",
-  model_not_found: "Model not found",
-  usage_limit_exceeded: "Usage limit exceeded",
-  unauthorized: "Authentication required",
-  prompt_failed: "Prompt failed",
-  native_execution_failed: "Execution failed",
-  http_connection_failed: "Connection failed",
-  response_too_many_failed_attempts: "Too many failed attempts",
-  missing_outcome: "Incomplete response",
-  turn_completed_before_command_acceptance: "Turn ended before ack",
-  duplicate_conflict: "Duplicate delivery conflict",
-  enospc: "Disk space full",
-  exit: "Runtime exited",
-  failed_to_start: "Failed to start",
-  error: "Request failed",
+  abnormal_exit: "abnormal_exit",
+  runtime_not_available: "runtime_not_available",
+  incompatible_configuration: "incompatible_configuration",
+  handshake_timeout: "handshake_timeout",
+  reset_required: "reset_required",
+  provider_overloaded: "provider_overloaded",
+  server_overloaded: "provider_overloaded",
+  rate_limited: "rate_limited",
+  model_not_found: "model_not_found",
+  usage_limit_exceeded: "usage_limit_exceeded",
+  unauthorized: "unauthorized",
+  prompt_failed: "prompt_failed",
+  native_execution_failed: "native_execution_failed",
+  http_connection_failed: "http_connection_failed",
+  response_too_many_failed_attempts: "response_too_many_failed_attempts",
+  missing_outcome: "missing_outcome",
+  turn_completed_before_command_acceptance: "turn_completed_before_command_acceptance",
+  duplicate_conflict: "duplicate_conflict",
+  enospc: "enospc",
+  exit: "exit",
+  failed_to_start: "failed_to_start",
+  error: "error",
 }
 
 export function formatBotErrorTitle(code: string): string {
+  const t = getTranslator("composer")
+  const fallback = t("botError.titles.error")
   const trimmed = code.trim()
-  if (!trimmed) return "Request failed"
+  if (!trimmed) return fallback
   const lower = trimmed.toLowerCase()
   const direct = KNOWN_ERROR_TITLES[lower]
-  if (direct) return direct
+  if (direct) return t(`botError.titles.${direct}`)
   const dotIdx = lower.lastIndexOf(".")
   const tail = dotIdx >= 0 && dotIdx < lower.length - 1 ? lower.slice(dotIdx + 1) : lower
   const mapped = KNOWN_ERROR_TITLES[tail]
-  if (mapped) return mapped
+  if (mapped) return t(`botError.titles.${mapped}`)
   const words = tail.replace(/[_-]+/gu, " ").replace(/\s+/gu, " ").trim()
-  if (!words) return "Request failed"
+  if (!words) return fallback
   return `${words.slice(0, 1).toUpperCase()}${words.slice(1)}`
 }
 
@@ -78,6 +81,7 @@ export function BotErrorCard({
   onOpenActivity,
   className,
 }: BotErrorCardProps) {
+  const t = useTranslations("composer")
   const uiHandlers = useUiHandlers()
   const [copied, setCopied] = useTransientState<boolean>(COPY_FEEDBACK_MS)
   const href = botErrorActivityHref(card.botId)
@@ -123,7 +127,7 @@ export function BotErrorCard({
         <button
           type="button"
           data-testid={tid.botErrorCardOpen}
-          aria-label={`${card.code} — open Bot Activity`}
+          aria-label={t("botError.openBotActivity", { code: card.code })}
           onClick={handleOpen}
           className="absolute inset-0 z-0 cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         />
@@ -152,8 +156,8 @@ export function BotErrorCard({
                   size="icon-xs"
                   data-testid={tid.botErrorCardCopy}
                   data-copied={copied ? "true" : undefined}
-                  tooltip={copied ? "Copied" : "Copy fix prompt"}
-                  aria-label="Copy fix prompt"
+                  tooltip={copied ? t("common.copied") : t("botError.copyFixPrompt")}
+                  aria-label={t("botError.copyFixPrompt")}
                   onClick={() => void handleCopy()}
                   className="pointer-events-auto relative z-20 size-6 rounded-md text-muted-foreground/75 hover:bg-accent hover:text-foreground"
                 >
@@ -226,11 +230,14 @@ export const BotErrorFoldRow = memo(function BotErrorFoldRow({
   onToggle?: () => void
   onToggleGroup?: (groupId: string, memberIds?: readonly string[]) => void
 }) {
-  const noun = count === 1 ? "error" : "errors"
-  const qualifier = collapseAll ? "" : " earlier"
-  const label = expanded
-    ? `Hide ${count}${qualifier} ${noun}`
-    : `${count}${qualifier} ${noun}`
+  const t = getTranslator("composer")
+  const label = collapseAll
+    ? expanded
+      ? (count === 1 ? t("botError.hideAllErrorOne", { count }) : t("botError.hideAllErrorOther", { count }))
+      : (count === 1 ? t("botError.allErrorOne", { count }) : t("botError.allErrorOther", { count }))
+    : expanded
+      ? (count === 1 ? t("botError.hideErrorOne", { count }) : t("botError.hideErrorOther", { count }))
+      : (count === 1 ? t("botError.errorOne", { count }) : t("botError.errorOther", { count }))
 
   return (
     <div

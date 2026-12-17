@@ -32,6 +32,7 @@ import {
   shareImageErrorMessage,
   writeShareCardToClipboard,
 } from "@/lib/community/media/share-image-export"
+import { useTranslations, getTranslator } from "@/hooks/use-locale"
 
 export { shareCardRenderErrorMessage, writeShareCardToClipboard }
 
@@ -51,6 +52,7 @@ export function MessageShareDialog({ m, open, onClose }: {
   open: boolean
   onClose: () => void
 }) {
+  const t = useTranslations("composer")
   const [prevOpen, setPrevOpen] = useState(open)
   const [visible, setVisible] = useState(open)
   if (prevOpen !== open) {
@@ -126,7 +128,7 @@ export function MessageShareDialog({ m, open, onClose }: {
     : preparation.data
       ? { status: "ready", ...preparation.data }
       : preparation.isError
-        ? { status: "error", message: shareCardRenderErrorMessage(preparation.error) ?? "Couldn't prepare share image" }
+        ? { status: "error", message: shareCardRenderErrorMessage(preparation.error) ?? t("share.couldntPrepare") }
         : { status: "preparing" }
   const pngOptions = {
     queryKey: ["community", "share-image", scopeId, "png", prepareAttempt, captureRevision] as const,
@@ -199,15 +201,15 @@ export function MessageShareDialog({ m, open, onClose }: {
       try { intent.original() } catch { return }
       if (result.action === "copy") {
         setCopied(true)
-        toast.success("Image copied to clipboard")
+        toast.success(getTranslator("composer")("share.imageCopied"))
         copiedTimerRef.current = window.setTimeout(() => {
           try { intent.original() } catch { return }
           copiedTimerRef.current = null
           setCopied(false)
         }, 1600)
-      } else if (result.destination === "photos") toast.success("Saved to Photos")
-      else if (result.destination === "pictures") toast.success("Saved to Pictures/Alook")
-      else if (result.destination === "document") toast.success("Image saved")
+      } else if (result.destination === "photos") toast.success(getTranslator("composer")("share.savedToPhotos"))
+      else if (result.destination === "pictures") toast.success(getTranslator("composer")("share.savedToPictures"))
+      else if (result.destination === "document") toast.success(getTranslator("composer")("share.imageSaved"))
     },
     onError: (error, intent) => {
       try { intent.original() } catch { return }
@@ -284,7 +286,7 @@ export function MessageShareDialog({ m, open, onClose }: {
     <Dialog open={visible} onOpenChange={(o) => !o && close()} onOpenChangeComplete={(next) => { if (!next) onClose() }}>
       <DialogContent data-alook="stage-dialog" className="flex w-180 min-w-0 max-w-[calc(var(--app-safe-width)-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[calc(var(--app-safe-width)-2rem)]">
         <DialogHeader className="shrink-0 px-5 pt-5 pb-3">
-          <DialogTitle>{snapshot.messages.length > 1 ? `Share ${snapshot.messages.length} messages` : "Share message"}</DialogTitle>
+          <DialogTitle>{snapshot.messages.length > 1 ? t("share.shareMessagesTitle", { count: snapshot.messages.length }) : t("share.shareMessageTitle")}</DialogTitle>
         </DialogHeader>
 
         <ScrollArea
@@ -338,13 +340,13 @@ export function MessageShareDialog({ m, open, onClose }: {
                 <>
                   <span>{session.message}</span>
                   <Button size="sm" variant="outline" onClick={() => setPrepareAttempt((value) => value + 1)}>
-                    Retry
+                    {t("common.retry")}
                   </Button>
                 </>
               ) : (
                 <>
                   <Loader2 className="animate-spin" />
-                  <span>Preparing share image…</span>
+                  <span>{t("share.preparing")}</span>
                 </>
               )}
             </div>
@@ -370,7 +372,7 @@ export function MessageShareDialog({ m, open, onClose }: {
             {highlighted && (
               <Button variant="ghost" size="sm" onClick={resetHighlights} disabled={busy !== null}>
                 <Highlighter />
-                Reset highlight
+                {t("share.resetHighlight")}
               </Button>
             )}
           </div>
@@ -383,7 +385,7 @@ export function MessageShareDialog({ m, open, onClose }: {
               disabled={busy !== null || session.status !== "ready"}
             >
               {busy === "download" ? <Loader2 className="animate-spin" /> : <Download />}
-              {mobileNative ? "Save image" : "Download"}
+              {mobileNative ? t("share.saveImage") : t("common.download")}
             </Button>
             <Button
               size="sm"
@@ -392,7 +394,7 @@ export function MessageShareDialog({ m, open, onClose }: {
               disabled={busy !== null || session.status !== "ready"}
             >
               {busy === "copy" ? <Loader2 className="animate-spin" /> : copied ? <Check /> : <Copy />}
-              {copied ? "Copied" : "Copy image"}
+              {copied ? t("common.copied") : t("share.copyImage")}
             </Button>
           </div>
         </div>

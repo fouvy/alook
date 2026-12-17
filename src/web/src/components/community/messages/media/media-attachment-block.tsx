@@ -8,6 +8,7 @@ import { CircleCheck, Download, LoaderCircle, Pause, Play, RefreshCw, Square } f
 import { IconButton } from "@/components/ui/icon-button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { tid } from "@/lib/community/testids"
+import { getTranslator } from "@/hooks/use-locale"
 import type { FileAttachment } from "@/lib/community/models/message"
 import { AttachmentContextMenu } from "./attachment-context-menu"
 import {
@@ -27,6 +28,7 @@ export function MediaAttachmentBlock({
   mediaKind: MediaKind
   contextMenuDisabled?: boolean
 }) {
+  const t = getTranslator("composer")
   const [mounted, setMounted] = useAtom(useCreateAtom(false))
   const [status, setStatus] = useAtom(useCreateAtom<MediaStatus>("idle"))
   const [isPlaying, setIsPlaying] = useAtom(useCreateAtom(false))
@@ -151,7 +153,7 @@ export function MediaAttachmentBlock({
   }
 
   const canStop = mounted && status !== "idle" && status !== "error"
-  const playbackLabel = `${isPlaying ? "Pause" : status === "blocked" ? "Try playing" : "Play"} ${attachment.name}`
+  const playbackLabel = `${isPlaying ? t("media.pause") : status === "blocked" ? t("media.tryPlaying") : t("media.play")} ${attachment.name}`
   const audioLoading = mediaKind === "audio" && status === "loading"
 
   const card = (
@@ -170,10 +172,10 @@ export function MediaAttachmentBlock({
               type="button"
               onClick={status === "error" ? retryPlayer : togglePlayback}
               className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none"
-              aria-label={`${status === "error" ? "Retry" : "Play video"} ${attachment.name}`}
+              aria-label={`${status === "error" ? t("common.retry") : t("media.playVideo")} ${attachment.name}`}
             >
               {status === "error" ? <RefreshCw className="size-7" /> : <Play className="size-8" />}
-              <span className="text-xs font-medium">{status === "error" ? "Retry playback" : "Play video"}</span>
+              <span className="text-xs font-medium">{status === "error" ? t("media.retryPlayback") : t("media.playVideo")}</span>
             </button>
           )}
           {mounted && status === "loading" && (
@@ -184,7 +186,7 @@ export function MediaAttachmentBlock({
                 role="status"
                 className="sr-only"
               >
-                Loading media…
+                {t("media.loadingMedia")}
               </span>
             </div>
           )}
@@ -196,7 +198,7 @@ export function MediaAttachmentBlock({
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="truncate text-sm font-medium text-foreground">{attachment.name}</div>
           <div className="text-xs text-muted-foreground">
-            {[mediaKind === "video" ? "Video" : "Audio", attachment.size].filter(Boolean).join(" · ")}
+            {[mediaKind === "video" ? t("common.video") : t("common.audio"), attachment.size].filter(Boolean).join(" · ")}
           </div>
           {downloadStatusText && (
             <p
@@ -208,12 +210,12 @@ export function MediaAttachmentBlock({
           )}
           {status === "error" && (
             <p data-testid={tid.mediaStatus(attachment.name)} role="alert" className="text-xs text-muted-foreground">
-              Couldn’t play this file
+              {t("media.couldntPlayFile")}
             </p>
           )}
           {status === "blocked" && (
             <p data-testid={tid.mediaStatus(attachment.name)} role="alert" className="text-xs text-muted-foreground">
-              Playback was blocked — try again
+              {t("media.playbackBlocked")}
             </p>
           )}
         </div>
@@ -225,8 +227,8 @@ export function MediaAttachmentBlock({
             size="icon-sm"
             className="size-11 text-muted-foreground hover:text-foreground focus-visible:text-foreground sm:size-8"
             onClick={togglePlayback}
-            tooltip={audioLoading ? "Loading" : isPlaying ? "Pause" : "Play"}
-            aria-label={audioLoading ? `Loading ${attachment.name}` : playbackLabel}
+            tooltip={audioLoading ? t("media.loading") : isPlaying ? t("media.pause") : t("media.play")}
+            aria-label={audioLoading ? t("media.loadingNamed", { name: attachment.name }) : playbackLabel}
             aria-busy={audioLoading}
             disabled={audioLoading}
           >
@@ -234,7 +236,7 @@ export function MediaAttachmentBlock({
               <>
                 <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
                 <span data-testid={tid.mediaStatus(attachment.name)} role="status" className="sr-only">
-                  Loading media…
+                  {t("media.loadingMedia")}
                 </span>
               </>
             ) : isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
@@ -248,8 +250,8 @@ export function MediaAttachmentBlock({
             size="icon-sm"
             className="size-11 text-muted-foreground hover:text-foreground focus-visible:text-foreground sm:size-8"
             onClick={retryPlayer}
-            tooltip="Retry"
-            aria-label={`Retry ${attachment.name}`}
+            tooltip={t("common.retry")}
+            aria-label={t("media.retryNamed", { name: attachment.name })}
           >
             <RefreshCw className="size-4" />
           </IconButton>
@@ -262,8 +264,8 @@ export function MediaAttachmentBlock({
           className="size-11 text-muted-foreground hover:text-foreground focus-visible:text-foreground sm:size-8"
           onClick={stopPlayer}
           disabled={!canStop}
-          tooltip="Stop"
-          aria-label={`Stop playback ${attachment.name}`}
+          tooltip={t("media.stop")}
+          aria-label={t("media.stopPlaybackNamed", { name: attachment.name })}
         >
           <Square className="size-4" />
         </IconButton>
@@ -275,15 +277,15 @@ export function MediaAttachmentBlock({
           className="size-11 text-muted-foreground hover:text-foreground focus-visible:text-foreground sm:size-8"
           onClick={handleDownload}
           tooltip={attachmentDownload.state.status === "downloading"
-            ? "Cancel download"
+            ? t("common.cancelDownload")
             : attachmentDownload.state.status === "error"
-              ? "Retry download"
-              : "Download"}
+              ? t("common.retryDownload")
+              : t("common.download")}
           aria-label={`${attachmentDownload.state.status === "downloading"
-            ? "Cancel download"
+            ? t("common.cancelDownload")
             : attachmentDownload.state.status === "error"
-              ? "Retry download"
-              : "Download"} ${attachment.name}`}
+              ? t("common.retryDownload")
+              : t("common.download")} ${attachment.name}`}
           aria-busy={attachmentDownload.state.status === "downloading"}
         >
           <DownloadIcon className={`size-4 ${attachmentDownload.state.status === "downloading" ? "animate-spin motion-reduce:animate-none" : ""}`} />

@@ -43,6 +43,7 @@ import {
 } from "../message-overlay-host"
 import { MessageUpdateMotionContext, useMessageArrivalMotion } from "./message-update-motion"
 import { ConversationPresentationContext, useConversationActivity } from "@/contexts/view-activity"
+import { getTranslator } from "@/hooks/use-locale"
 
 export function MessageList({
   variant = "channel",
@@ -271,6 +272,7 @@ function MessageListOwner({ variant, initialScrollReady, ...props }: MessageList
   const resolveUserName = props.resolveUserName
   const resolveExtraQuotableMessage = props.resolveExtraQuotableMessage
   const resolveQuotableMessage = useCallback((messageId: string) => {
+    const t = getTranslator("composer")
     const message = visibleMessages.find((item) => item.id === messageId)
     if (!message) return resolveExtraQuotableMessage?.(messageId) ?? null
     if (message.failed) return null
@@ -279,10 +281,10 @@ function MessageListOwner({ variant, initialScrollReady, ...props }: MessageList
     const authorName = runtime
       ? compactRuntimeLabel(runtime)
       : isWorkAgentCard
-        ? "Work Agent"
+        ? t("common.workAgent")
         : message.authorName
           || (message.authorId ? resolveUserName?.(message.authorId) : undefined)
-          || "Deleted user"
+          || t("common.deletedUser")
     return {
       id: message.id,
       ...(!message.workTurn && !isWorkAgentCard && message.authorId ? { authorId: message.authorId } : {}),

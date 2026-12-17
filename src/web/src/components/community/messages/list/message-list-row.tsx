@@ -8,8 +8,10 @@ import { MutedSystemEventFoldRow, MutedSystemEventRow } from "../muted-system-ev
 import { MESSAGE_ROW_VERTICAL_PADDING_PX, type FlatItem } from "@/lib/community/messages/message-list-items"
 import type { MessageListController } from "./message-list-controller"
 import type { ResolvedMessageListProps } from "./message-list-types"
+import { getTranslator } from "@/hooks/use-locale"
 
 export function renderMessageListHero(props: ResolvedMessageListProps) {
+  const t = getTranslator("composer")
   return props.hero ?? (
     <>
       <div data-slot="message-list-hero-icon" className="mt-4 mb-2 grid size-12 place-items-center rounded-full bg-muted/60">
@@ -20,7 +22,7 @@ export function renderMessageListHero(props: ResolvedMessageListProps) {
       </div>
       <h2 className="text-2xl font-semibold leading-tight">{props.channel}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Beginning of the channel. Say hello, share what you&apos;re working on, or drop a link.
+        {t("message.heroDescription")}
       </p>
     </>
   )
@@ -31,6 +33,7 @@ export function renderMessageListRow(
   props: ResolvedMessageListProps,
   controller: MessageListController,
 ) {
+  const t = getTranslator("composer")
   if (item.kind === "leading") {
     if (item.hidden) return null
     return (
@@ -38,10 +41,10 @@ export function renderMessageListRow(
         <div className="flex flex-col gap-2 py-4">
           {!props.historyStartKnown ? (
             <div className="flex h-8 items-center justify-center text-xs text-muted-foreground">
-              {props.isFetchingOlder ? <span role="status">Loading older messages…</span> : props.olderLoadError ? (
+              {props.isFetchingOlder ? <span role="status">{t("message.loadingOlder")}</span> : props.olderLoadError ? (
                 <div role="alert" className="flex items-center gap-2">
-                  <span>Could not load older messages.</span>
-                  <Button variant="outline" size="sm" onClick={controller.retryOlder}>Retry</Button>
+                  <span>{t("message.couldNotLoadOlder")}</span>
+                  <Button variant="outline" size="sm" onClick={controller.retryOlder}>{t("common.retry")}</Button>
                 </div>
               ) : null}
             </div>
@@ -54,10 +57,10 @@ export function renderMessageListRow(
     return (
       <div className="flow-root py-4" data-message-row-key={item.key}>
         <div className="flex h-8 items-center justify-center text-xs text-muted-foreground">
-          {props.isFetchingNewer ? <span role="status">Loading newer messages…</span> : props.newerLoadError ? (
+          {props.isFetchingNewer ? <span role="status">{t("message.loadingNewer")}</span> : props.newerLoadError ? (
             <div role="alert" className="flex items-center gap-2">
-              <span>Could not load newer messages.</span>
-              <Button variant="outline" size="sm" onClick={controller.retryNewer}>Retry</Button>
+              <span>{t("message.couldNotLoadNewer")}</span>
+              <Button variant="outline" size="sm" onClick={controller.retryNewer}>{t("common.retry")}</Button>
             </div>
           ) : null}
         </div>

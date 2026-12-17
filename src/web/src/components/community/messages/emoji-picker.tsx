@@ -5,6 +5,7 @@ import { useAtom, useCreateAtom } from "@tanstack/react-store"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useCommunityPreviewNavigation } from "@/components/community/shell/community-preview-navigation"
+import { useTranslations } from "@/hooks/use-locale"
 
 const EmojiPicker = lazy(() => import("./emoji-picker-interactive"))
 
@@ -38,14 +39,15 @@ export function EmojiPickerPopover(props: {
 }
 
 function EmojiPickerSkeleton() {
+  const t = useTranslations("composer")
   return (
     <div
       role="status"
-      aria-label="Loading emoji"
+      aria-label={t("emoji.loading")}
       aria-busy="true"
       className="w-80 rounded-xl border border-border bg-popover p-3 shadow-(--e2)"
     >
-      <span className="sr-only">Loading emoji…</span>
+      <span className="sr-only">{t("emoji.loadingEllipsis")}</span>
       <div aria-hidden="true" className="space-y-3">
         <Skeleton className="h-9 w-full rounded-lg" />
         <div className="flex items-center justify-between gap-1.5 px-1">

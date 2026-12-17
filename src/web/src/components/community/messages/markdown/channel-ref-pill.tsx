@@ -8,12 +8,13 @@ import { navigateToChannelRefTarget } from "@/lib/community/messages/channel-ref
 import { useCommunityStore, useUiHandlers } from "@/stores/community"
 import { tid } from "@/lib/community/testids"
 import { useMessagePaneNavigation } from "../message-pane-navigation"
+import { getTranslator } from "@/hooks/use-locale"
 
-const STATUS_LABELS: Record<Exclude<ChannelRefTargetState, "ready">, string> = {
-  loading: "Loading link…",
-  missing: "Link unavailable",
-  forbidden: "No access to this channel",
-  error: "Couldn’t load link. Click to retry",
+function statusLabel(t: ReturnType<typeof getTranslator>, state: Exclude<ChannelRefTargetState, "ready">): string {
+  if (state === "loading") return t("markdown.loadingLink")
+  if (state === "missing") return t("markdown.linkUnavailable")
+  if (state === "forbidden") return t("markdown.noAccessToChannel")
+  return t("markdown.couldntLoadLinkRetry")
 }
 
 export function ChannelRefPill({ children }: { children?: React.ReactNode }) {
@@ -26,7 +27,7 @@ export function ChannelRefPill({ children }: { children?: React.ReactNode }) {
   const resolution = useChannelRefTarget(ref)
   const { target, state, messageSeq } = resolution
   if (!target || state !== "ready") return (
-    <ChannelPill muted showIcon={false} state={state} statusLabel={STATUS_LABELS[state === "ready" ? "loading" : state]}
+    <ChannelPill muted showIcon={false} state={state} statusLabel={statusLabel(getTranslator("composer"), state === "ready" ? "loading" : state)}
       canonicalText={ref}
       onClick={!shareMode && state === "error" ? () => { void resolution.retry() } : undefined}>
       {ref}

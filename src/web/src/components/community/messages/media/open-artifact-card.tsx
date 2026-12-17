@@ -20,6 +20,7 @@ import { preloadAlookDocSheetSurface } from "@/components/community/pages/alook-
 import { preloadAlookSlidesSheetSurface } from "@/components/community/pages/alook-slides-sheet-lazy"
 import { preloadOpenArtifactSheet } from "./open-artifact-lazy"
 import styles from "./open-artifact-card.module.css"
+import { useTranslations } from "@/hooks/use-locale"
 
 function PageFallbackSvg() {
   return (
@@ -107,6 +108,7 @@ export function OpenArtifactCard({
   onPrefetch?: () => void
   disabled?: boolean
 }) {
+  const t = useTranslations("composer")
   const typeInfo = describePageType(page.type)
   const isDoc = typeInfo.kind === "docs"
   const isSlides = typeInfo.kind === "slides"
@@ -206,7 +208,7 @@ export function OpenArtifactCard({
           </span>
           {" "}
           <span className={styles.openCue}>
-            <span>Open</span>
+            <span>{t("common.open")}</span>
             <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
           </span>
         </span>

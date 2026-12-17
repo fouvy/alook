@@ -22,6 +22,7 @@ import {
 import { useRemoteImageAttempt } from "@/components/remote-image/remote-image-attempt"
 import { useImageLightboxZoom } from "./image-lightbox-zoom"
 import { useLightboxFlight, type LightboxCloseRunner, type LightboxTransitionKind } from "@/hooks/use-lightbox-flight"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 
 function PreviewFrame({ image, onClose, onNavigate, focusOnMount, registerCloseRunner, closing, transitionKind }: {
   image: ImagePreview
@@ -32,6 +33,7 @@ function PreviewFrame({ image, onClose, onNavigate, focusOnMount, registerCloseR
   closing?: boolean
   transitionKind?: LightboxTransitionKind
 }) {
+  const t = getTranslator("composer")
   const knownDimensions = useMemo(
     () => validImageDimensions(image.width, image.height),
     [image.height, image.width],
@@ -211,20 +213,20 @@ function PreviewFrame({ image, onClose, onNavigate, focusOnMount, registerCloseR
     >
       <div
         role="toolbar"
-        aria-label="Image controls"
+        aria-label={t("media.imageControls")}
         data-closing={closing ? "true" : undefined}
         className="alook-lightbox-chrome relative z-20 flex shrink-0 items-center gap-1 self-center rounded-lg border border-border bg-background p-1"
       >
-        <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" tooltip="Zoom out" disabled={!originalReady} onClick={zoomOut}><MinusIcon /></IconButton>
-        <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" tooltip="Fit image" disabled={!originalReady || (view.scale === 1 && view.x === 0 && view.y === 0)} onClick={reset}><RotateCcwIcon /></IconButton>
-        <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" tooltip="Zoom in" disabled={!originalReady} onClick={zoomIn}><PlusIcon /></IconButton>
+        <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" tooltip={t("common.zoomOut")} disabled={!originalReady} onClick={zoomOut}><MinusIcon /></IconButton>
+        <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" tooltip={t("common.fitImage")} disabled={!originalReady || (view.scale === 1 && view.x === 0 && view.y === 0)} onClick={reset}><RotateCcwIcon /></IconButton>
+        <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" tooltip={t("common.zoomIn")} disabled={!originalReady} onClick={zoomIn}><PlusIcon /></IconButton>
         <Separator orientation="vertical" aria-hidden className="mx-0.5 h-5 data-vertical:self-auto" />
         {saveMeme.canSave && (
           <IconButton
             variant="ghost" size="icon" data-testid={tid.lightboxSaveMeme} data-saved={saveMeme.saved ? "true" : "false"}
             className="size-11 sm:size-9" disabled={saveMeme.saving || saveMeme.saved} aria-busy={saveMeme.saving}
-            aria-label={saveMeme.saved ? `Saved ${image.name} to Memes` : `Save ${image.name} to Memes`}
-            tooltip={saveMeme.saved ? "Saved to Memes" : saveMeme.saving ? "Saving…" : "Save to Memes"}
+            aria-label={saveMeme.saved ? t("common.savedImageToMemes", { name: image.name }) : t("common.saveImageToMemes", { name: image.name })}
+            tooltip={saveMeme.saved ? t("common.savedToMemes") : saveMeme.saving ? t("common.saving") : t("common.saveToMemes")}
             onClick={saveMeme.save}
           >
             {saveMeme.saving ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : saveMeme.saved ? <Check /> : <Heart />}
@@ -234,9 +236,9 @@ function PreviewFrame({ image, onClose, onNavigate, focusOnMount, registerCloseR
           variant="ghost"
           size="icon"
           className="size-11 sm:size-9"
-          aria-label={downloading ? `Cancel download ${image.name}` : `Download ${image.name}`}
+          aria-label={downloading ? t("media.cancelDownloadNamed", { name: image.name }) : t("media.downloadNamed", { name: image.name })}
           aria-busy={downloading}
-          tooltip={downloading ? "Cancel download" : downloadStatus ?? "Download"}
+          tooltip={downloading ? t("common.cancelDownload") : downloadStatus ?? t("common.download")}
           onClick={() => {
             if (downloading) {
               download.cancel()
@@ -256,7 +258,7 @@ function PreviewFrame({ image, onClose, onNavigate, focusOnMount, registerCloseR
                 : <Download />}
         </IconButton>
         <span role="status" className="sr-only">{downloadStatus}</span>
-        <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" aria-label="Close image preview" tooltip="Close" onClick={onClose}><XIcon /></IconButton>
+        <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" aria-label={t("common.closeImagePreview")} tooltip={t("common.close")} onClick={onClose}><XIcon /></IconButton>
       </div>
       <div
         ref={frameRef}
@@ -266,7 +268,7 @@ function PreviewFrame({ image, onClose, onNavigate, focusOnMount, registerCloseR
         data-zoom-scale={view.scale}
         data-native-context-menu="true"
         role="region"
-        aria-label={onNavigate ? "Image preview. Use left and right arrows to change image when fitted, plus and minus to zoom, arrow keys to pan when zoomed, and zero to fit." : "Image preview. Use plus and minus to zoom, arrow keys to pan, and zero to fit."}
+        aria-label={onNavigate ? t("media.imagePreviewLongAria") : t("media.imagePreviewShortAria")}
         tabIndex={originalReady || onNavigate ? 0 : -1}
         className={`relative z-0 min-h-0 w-full flex-1 select-none overflow-visible ${originalReady ? "cursor-grab active:cursor-grabbing" : "cursor-default"}`}
         style={{ touchAction: originalReady ? "none" : undefined }}
@@ -324,7 +326,7 @@ function PreviewFrame({ image, onClose, onNavigate, focusOnMount, registerCloseR
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
           >
             <Skeleton aria-hidden className="h-44 w-64 rounded-lg bg-muted/80" />
-            <span className="sr-only">Loading original image</span>
+            <span className="sr-only">{t("media.loadingOriginalImage")}</span>
           </div>
         )}
       </div>
@@ -334,14 +336,14 @@ function PreviewFrame({ image, onClose, onNavigate, focusOnMount, registerCloseR
           role="status"
           className="absolute bottom-3 left-1/2 z-10 flex min-h-11 w-max max-w-full -translate-x-1/2 items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm shadow-sm"
         >
-          <span>Failed to load original image</span>
+          <span>{t("media.failedToLoadOriginalImage")}</span>
           <Button variant="ghost" size="sm"
             type="button"
             data-testid={tid.imageLightboxRetry}
             onClick={retryOriginal}
             className="h-12 min-w-12 rounded-md px-3 font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:min-w-0"
           >
-            Retry
+            {t("common.retry")}
           </Button>
         </div>
       )}
@@ -355,6 +357,7 @@ function PreviewGallery({ image, onClose, registerCloseRunner, closing }: {
   registerCloseRunner?: (runner: LightboxCloseRunner | null) => void
   closing?: boolean
 }) {
+  const t = getTranslator("composer")
   const images = image.images?.length ? image.images : [image]
   const initial = Math.max(0, images.findIndex(item => image.key ? item.key === image.key : item.originalUrl === image.originalUrl))
   const [index, setIndex] = useState(initial)
@@ -387,10 +390,10 @@ function PreviewGallery({ image, onClose, registerCloseRunner, closing }: {
         transitionKind={transitionKind}
       />
     </div>
-    {images.length > 1 && <div role="toolbar" aria-label="Image navigation" data-closing={closing ? "true" : undefined} className="alook-lightbox-chrome relative z-20 flex shrink-0 items-center gap-2 self-center rounded-lg border border-border bg-background p-1">
-      <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" tooltip="Previous image" disabled={index === 0} onClick={() => navigate(-1)}><ChevronLeftIcon /></IconButton>
-      <span role="status" aria-live="polite" aria-atomic="true" className="min-w-12 text-center text-sm tabular-nums" aria-label={`Image ${index + 1} of ${images.length}`}>{index + 1} / {images.length}</span>
-      <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" tooltip="Next image" disabled={index === images.length - 1} onClick={() => navigate(1)}><ChevronRightIcon /></IconButton>
+    {images.length > 1 && <div role="toolbar" aria-label={t("media.imageNavigation")} data-closing={closing ? "true" : undefined} className="alook-lightbox-chrome relative z-20 flex shrink-0 items-center gap-2 self-center rounded-lg border border-border bg-background p-1">
+      <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" tooltip={t("media.previousImage")} disabled={index === 0} onClick={() => navigate(-1)}><ChevronLeftIcon /></IconButton>
+      <span role="status" aria-live="polite" aria-atomic="true" className="min-w-12 text-center text-sm tabular-nums" aria-label={t("media.imageOf", { index: index + 1, total: images.length })}>{index + 1} / {images.length}</span>
+      <IconButton variant="ghost" size="icon" className="size-11 sm:size-9" tooltip={t("media.nextImage")} disabled={index === images.length - 1} onClick={() => navigate(1)}><ChevronRightIcon /></IconButton>
     </div>}
   </>
 }
@@ -402,6 +405,7 @@ export function ImageLightbox({ image, onClose }: { image: ImagePreview | null; 
   const [retained, setRetained] = useState(image)
   const [closingFor, setClosingFor] = useState<ImagePreview | null>(null)
   if (image && retained !== image) setRetained(image)
+  const t = useTranslations("composer")
   const displayed = image ?? retained
   const closing = image === null || (closingFor !== null && closingFor === displayed)
 
@@ -434,7 +438,7 @@ export function ImageLightbox({ image, onClose }: { image: ImagePreview | null; 
         disableContentAnimation
         overlayClassName={closing ? "alook-lightbox-overlay-closing" : "alook-lightbox-overlay"}
         initialFocus={displayed.images && displayed.images.length > 1 ? () => popupRef.current?.querySelector<HTMLElement>(`[data-testid="${tid.imageLightbox}"]`) ?? false : undefined}
-        aria-label={displayed.images && displayed.images.length > 1 ? "Image preview" : displayed.name}
+        aria-label={displayed.images && displayed.images.length > 1 ? t("media.imagePreview") : displayed.name}
         className="top-4 right-4 left-4 flex flex-col gap-2 h-[calc(100%-2rem)] w-auto max-w-none translate-x-0 translate-y-0 overflow-visible border-none bg-transparent p-0 shadow-none ring-0 sm:max-w-none"
         showCloseButton={false}
       >

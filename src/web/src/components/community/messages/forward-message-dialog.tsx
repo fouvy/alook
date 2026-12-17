@@ -43,6 +43,7 @@ import { toastApiError } from "@/lib/api/client"
 import type { RenderMsg } from "@/lib/community/models/message"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
+import { useTranslations, getTranslator } from "@/hooks/use-locale"
 import { toast } from "sonner"
 import {
   ChannelPickerRow,
@@ -90,9 +91,10 @@ function targetToastLabel(target: ForwardTarget): string {
 
 function summarizeSourceMessages(messages: readonly RenderMsg[]): string {
   if (messages.length === 0) return ""
+  const t = getTranslator("composer")
   return messages.length === 1
-    ? "1 message selected"
-    : `${messages.length} messages selected`
+    ? t("forward.selectedOne")
+    : t("forward.selectedMany", { count: messages.length })
 }
 
 function ForwardRailActiveTab({ geometry }: { geometry: RailActiveTabGeometry }) {
@@ -177,7 +179,7 @@ function PreviewForwardMessageDialog({
       onActiveScopeChange={setActiveScope}
       submitting={false}
       onSubmitTarget={async (target) => {
-        toast.success(`Forwarded to ${targetToastLabel(target)}`)
+        toast.success(getTranslator("composer")("forward.forwardedTo", { target: targetToastLabel(target) }))
         onForwarded?.(target)
         return true
       }}
@@ -220,11 +222,11 @@ function LiveForwardMessageDialog({
             messageIds: messages.map((m) => m.id),
             comment,
           })
-          toast.success(`Forwarded to ${targetToastLabel(target)}`)
+          toast.success(getTranslator("composer")("forward.forwardedTo", { target: targetToastLabel(target) }))
           onForwarded?.(target)
           return true
         } catch (error) {
-          toastApiError(error, "Failed to forward message")
+          toastApiError(error, getTranslator("composer")("forward.failed"))
           return false
         }
       }}
@@ -255,6 +257,7 @@ function ForwardMessageDialogView({
   submitting: boolean
   onSubmitTarget: (target: ForwardTarget, comment?: string) => Promise<boolean>
 }) {
+  const t = useTranslations("composer")
   const [selectedTarget, setSelectedTarget] = useState<ForwardTarget | null>(null)
   const [note, setNote] = useState("")
   const [railNavNode, setRailNavNode] = useState<HTMLElement | null>(null)
@@ -287,8 +290,8 @@ function ForwardMessageDialogView({
   }
 
   const titleText = messages.length > 1
-    ? "Forward messages"
-    : "Forward message"
+    ? t("forward.titleMany")
+    : t("forward.titleOne")
   const summaryText = summarizeSourceMessages(messages)
 
   const handleSubmit = async () => {
@@ -324,16 +327,16 @@ function ForwardMessageDialogView({
               data-testid={tid.forwardSearchInput}
               value={query}
               onChange={(event) => onQueryChange(event.target.value)}
-              placeholder="Search DMs, groups, or channels"
+              placeholder={t("forward.searchPlaceholder")}
               className="h-10 rounded-xl pr-9 pl-9.5 text-sm"
-              aria-label="Search destinations"
+              aria-label={t("forward.searchDestinationsAria")}
             />
             {query && (
               <IconButton
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                tooltip="Clear search"
+                tooltip={t("forward.clearSearch")}
                 onClick={() => onQueryChange("")}
                 className="absolute right-2 size-6 rounded-md text-muted-foreground hover:text-foreground"
               >
@@ -345,7 +348,7 @@ function ForwardMessageDialogView({
           {!picker.isSearching && picker.quickPickTargets.length > 0 && (
             <div data-slot="forward-quick-pick" className="flex flex-col gap-1.5">
               <div className="text-xs font-medium text-muted-foreground">
-                Recent
+                {t("forward.recent")}
               </div>
               <div
                 data-slot="forward-quick-pick-rail"
@@ -373,7 +376,7 @@ function ForwardMessageDialogView({
               <nav
                 ref={attachNavRef}
                 data-alook="server-rail"
-                aria-label="Destination servers"
+                aria-label={t("forward.destinationServers")}
                 data-slot="forward-server-rail"
                 className="group/rail isolate relative flex min-h-0 w-14 shrink-0 flex-col items-center overflow-visible pt-3"
               >
@@ -390,7 +393,7 @@ function ForwardMessageDialogView({
                           <RailIndicator active={activeScope === "dms"} />
                           <button
                             type="button"
-                            aria-label="Direct Messages"
+                            aria-label={t("common.directMessages")}
                             aria-pressed={activeScope === "dms"}
                             data-testid="forward-rail-dms"
                             onClick={() => onActiveScopeChange("dms")}
@@ -406,7 +409,7 @@ function ForwardMessageDialogView({
                         </div>
                       )}
                     />
-                    <TooltipContent side="right" sideOffset={8}>Home · Direct Messages</TooltipContent>
+                    <TooltipContent side="right" sideOffset={8}>{t("forward.homeDm")}</TooltipContent>
                   </Tooltip>
 
                   {picker.servers.length > 0 && (
@@ -497,7 +500,7 @@ function ForwardMessageDialogView({
                     />
                   )}
                   <span className="truncate text-sm font-semibold text-foreground">
-                    {picker.activeServer?.name ?? "Channels"}
+                    {picker.activeServer?.name ?? t("forward.channels")}
                   </span>
                 </div>
               )}
@@ -510,7 +513,7 @@ function ForwardMessageDialogView({
                 {picker.isSearching ? (
                   picker.searchResults.length === 0 ? (
                     <div className="py-10 text-center text-sm text-muted-foreground">
-                      No matching DMs or channels.
+                      {t("forward.noMatchingTargets")}
                     </div>
                   ) : (
                     picker.searchResults.map((target) => (
@@ -526,7 +529,7 @@ function ForwardMessageDialogView({
                 ) : activeScope === "dms" ? (
                   picker.dmTargets.length === 0 ? (
                     <div className="py-10 text-center text-sm text-muted-foreground">
-                      No direct messages yet.
+                      {t("forward.noDmsYet")}
                     </div>
                   ) : (
                     <div className="flex flex-col gap-0.5">
@@ -534,7 +537,7 @@ function ForwardMessageDialogView({
                         data-slot="forward-category-header"
                         className="flex items-center px-2 py-1 text-xs font-semibold text-muted-foreground select-none"
                       >
-                        Direct Messages
+                        {t("common.directMessages")}
                       </div>
                       {orderedDms.map((target) => (
                         <DmPickerRow
@@ -549,11 +552,11 @@ function ForwardMessageDialogView({
                 ) : picker.loading ? (
                   <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
                     <Loader2 className="size-4 animate-spin" />
-                    <span>Loading channels…</span>
+                    <span>{t("suggestions.loadingChannels")}</span>
                   </div>
                 ) : picker.activeChannelGroups.length === 0 ? (
                   <div className="py-10 text-center text-sm text-muted-foreground">
-                    No channels available in {picker.activeServer?.name ?? "this server"}.
+                    {t("forward.noChannelsAvailable", { server: picker.activeServer?.name ?? t("forward.thisServer") })}
                   </div>
                 ) : (
                   <div className="flex flex-col gap-3">
@@ -611,9 +614,9 @@ function ForwardMessageDialogView({
             data-testid={tid.forwardNoteInput}
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            placeholder="Add a note (optional)"
+            placeholder={t("forward.notePlaceholder")}
             maxLength={500}
-            aria-label="Optional note"
+            aria-label={t("forward.optionalNoteAria")}
             className="h-9 rounded-xl text-sm"
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && selectedTarget?.canWrite) {
@@ -627,7 +630,7 @@ function ForwardMessageDialogView({
             <div className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
               {selectedTarget ? (
                 <span>
-                  To{" "}
+                  {t("forward.toLabel")}{" "}
                   <span className="font-semibold text-foreground">
                     {targetToastLabel(selectedTarget)}
                   </span>
@@ -638,7 +641,7 @@ function ForwardMessageDialogView({
                       : ""}
                 </span>
               ) : (
-                <span>Select a DM or channel</span>
+                <span>{t("forward.selectTarget")}</span>
               )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -648,7 +651,7 @@ function ForwardMessageDialogView({
                 onClick={() => handleOpenChange(false)}
                 disabled={submitting}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button
                 type="button"
@@ -662,7 +665,7 @@ function ForwardMessageDialogView({
                 ) : (
                   <Forward className="size-4" />
                 )}
-                <span>Forward</span>
+                <span>{t("rail.forward")}</span>
               </Button>
             </div>
           </DialogFooter>

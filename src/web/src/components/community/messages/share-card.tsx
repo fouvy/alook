@@ -4,6 +4,7 @@ import { memo, useRef } from "react"
 import { Film } from "lucide-react"
 import { Code2Icon, FileText, Globe, Volume2 } from "@/components/icons/lucide"
 import { Avatar } from "../community-avatar"
+import { useTranslations } from "@/hooks/use-locale"
 import {
   ShareImagePreparationContext,
   ShareImageRenderContext,
@@ -27,16 +28,18 @@ import { ProviderLogo } from "@/components/brand/provider-logo"
 import { compactRuntimeLabel, formatWorkTurnMetadata } from "@/lib/community/bots/runtime-label"
 import { formatWorkTurnFallbackText } from "@/lib/community/messages/format-selected-messages"
 import { formatWorkTurnCopyText } from "@/lib/community/work/work-turn-presentation"
+import { getTranslator } from "@/hooks/use-locale"
 
 function shareFileKindMeta(attachment: FileAttachment): {
   label: string
   icon: "video" | "audio" | "html" | "file"
 } {
+  const t = getTranslator("composer")
   const mime = attachment.contentType?.toLowerCase() ?? ""
-  if (mime.startsWith("video/")) return { label: "Video", icon: "video" }
-  if (mime.startsWith("audio/")) return { label: "Audio", icon: "audio" }
-  if (mime === "text/html" || /\.html?$/i.test(attachment.name)) return { label: "HTML preview", icon: "html" }
-  return { label: "File", icon: "file" }
+  if (mime.startsWith("video/")) return { label: t("common.video"), icon: "video" }
+  if (mime.startsWith("audio/")) return { label: t("common.audio"), icon: "audio" }
+  if (mime === "text/html" || /\.html?$/i.test(attachment.name)) return { label: t("share.htmlPreview"), icon: "html" }
+  return { label: t("common.file"), icon: "file" }
 }
 
 function ShareFileIcon({ kind }: { kind: "video" | "audio" | "html" | "file" }) {
@@ -65,6 +68,7 @@ export const ShareCard = memo(function ShareCard({
   resolvedAssets = null,
   cardRef,
 }: ShareCardProps) {
+  const t = useTranslations("composer")
   const internalRef = useRef<HTMLDivElement | null>(null)
   const setRefs = (node: HTMLDivElement | null) => {
     internalRef.current = node
@@ -138,9 +142,9 @@ export const ShareCard = memo(function ShareCard({
                       >
                         <div className="h-2 w-4 shrink-0 rounded-tl-md border-t-2 border-l-2 border-border" />
                         {msg.replyTo.deleted ? (
-                          <span className="italic">Original message was deleted</span>
+                          <span className="italic">{t("common.originalMessageWasDeleted")}</span>
                         ) : msg.replyTo.loading || (!replyAuthorName && !msg.replyTo.text) ? (
-                          <span className="italic">Replying to an earlier message</span>
+                          <span className="italic">{t("common.replyingEarlier")}</span>
                         ) : (
                           <>
                             <span className="shrink-0 font-medium text-foreground/80">
@@ -166,7 +170,7 @@ export const ShareCard = memo(function ShareCard({
                           : (
                             <div data-share-identity-id={msg.authorId} className="size-10 shrink-0">
                               <Avatar
-                                label={author?.name ?? msg.authorName ?? "Deleted user"}
+                                label={author?.name ?? msg.authorName ?? t("common.deletedUser")}
                                 src={author?.avatar}
                                 seed={msg.authorId}
                                 size={40}

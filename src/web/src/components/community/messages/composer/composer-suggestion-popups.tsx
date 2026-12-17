@@ -35,6 +35,7 @@ import type {
 } from "@/lib/community/messages/mention-extension"
 
 import type { MentionCandidateSource } from "./composer-types"
+import { useTranslations, getTranslator } from "@/hooks/use-locale"
 
 const POPUP_WIDTH = 256
 const POPUP_MAX_HEIGHT = 240
@@ -92,6 +93,7 @@ export function CommunityMentionList({
   pagination?: MentionCandidateSource
   hiddenBotIds?: ReadonlySet<string>
 }) {
+  const t = useTranslations("composer")
   const listRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const portalContainer = usePortalContainer()
@@ -201,7 +203,7 @@ export function CommunityMentionList({
         {pagination?.hasMore && <div ref={sentinelRef} aria-hidden="true" className="h-px" />}
         {pagination?.failed && pagination.retry && (
           <Button variant="ghost" size="sm" type="button" className="h-11 w-full text-sm sm:h-9"
-            onMouseDown={event => event.preventDefault()} onClick={pagination.retry}>Retry</Button>
+            onMouseDown={event => event.preventDefault()} onClick={pagination.retry}>{t("common.retry")}</Button>
         )}
         {presentation.status !== "ready" && (
           <MentionStatus status={presentation.status} hasItems={items.length > 0} />
@@ -219,6 +221,7 @@ function MentionStatus({
   status: Exclude<MentionCandidatePresentation["status"], "ready">
   hasItems: boolean
 }) {
+  const t = getTranslator("composer")
   if (status === "error" || status === "empty") {
     return (
       <div
@@ -226,11 +229,11 @@ function MentionStatus({
         data-state={status}
         className="px-2 py-2 text-xs text-muted-foreground"
       >
-        {status === "error" ? "Couldn’t load members" : "No matching members"}
+        {status === "error" ? t("suggestions.couldntLoadMembers") : t("suggestions.noMatchingMembers")}
       </div>
     )
   }
-  const label = status === "loading-more" && hasItems ? "Loading more…" : "Loading members…"
+  const label = status === "loading-more" && hasItems ? t("suggestions.loadingMore") : t("suggestions.loadingMembers")
   const widths = status === "loading-more" && hasItems ? ["w-24"] : ["w-28", "w-24", "w-20"]
   return (
     <div
@@ -363,6 +366,7 @@ function ChannelRefStatus({
 }: {
   status: Exclude<ChannelRefCandidatePresentation["status"], "ready">
 }) {
+  const t = getTranslator("composer")
   if (status === "error" || status === "empty") {
     return (
       <div
@@ -370,7 +374,7 @@ function ChannelRefStatus({
         data-state={status}
         className="px-2 py-2 text-xs text-muted-foreground"
       >
-        {status === "error" ? "Couldn’t load channels" : "No matching channels"}
+        {status === "error" ? t("suggestions.couldntLoadChannels") : t("suggestions.noMatchingChannels")}
       </div>
     )
   }
@@ -379,11 +383,11 @@ function ChannelRefStatus({
       data-testid={tid.channelRefStatus}
       data-state={status}
       role="status"
-      aria-label="Loading channels"
+      aria-label={t("suggestions.loadingChannelsAria")}
       aria-busy="true"
       className="space-y-1 px-1.5 py-1"
     >
-      <span className="sr-only">Loading channels…</span>
+      <span className="sr-only">{t("suggestions.loadingChannels")}</span>
       {["w-28", "w-24", "w-20"].map((width, index) => (
         <div key={index} aria-hidden="true" className="flex items-center gap-2 rounded-md px-1.5 py-1.5">
           <Skeleton className="size-4 shrink-0 rounded" />
@@ -450,12 +454,13 @@ export const MentionRow = memo(function MentionRow({
   showMembersHeader: boolean
   onSelect: (item: MentionItem) => void
 }) {
+  const t = getTranslator("composer")
   const isOfflineMember = item.kind === "member" && item.status === "offline"
   return (
     <>
       {showMembersHeader && (
         <div className="-mx-1 mt-1 border-t border-border/60 px-2 pt-2 pb-1 text-xs font-semibold text-muted-foreground">
-          Members
+          {t("suggestions.members")}
         </div>
       )}
       <button
@@ -530,12 +535,12 @@ export const MentionRow = memo(function MentionRow({
                 : "ml-auto shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs font-medium leading-none text-muted-foreground"
             }
           >
-            Offline
+            {t("suggestions.offline")}
           </span>
         )}
         {item.kind !== "member" && (
           <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-            Notify everyone
+            {t("suggestions.notifyEveryone")}
           </span>
         )}
       </button>

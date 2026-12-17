@@ -24,6 +24,7 @@ import {
   type VideoPreviewOwner,
 } from "@/lib/community/media/video-preview-cache"
 import { attachmentImageFrameStyle } from "./attachment-layout"
+import { getTranslator } from "@/hooks/use-locale"
 import { AttachmentContextMenu } from "./attachment-context-menu"
 import "@videojs/react/video/neutral-skin.css"
 import "./video-attachment.css"
@@ -31,6 +32,7 @@ import "./video-attachment.css"
 function VideoControls({ attachment, download, expanded, onExpand }: {
   attachment: FileAttachment; download: ReturnType<typeof useFileDownload>; expanded: boolean; onExpand: () => void
 }) {
+  const t = getTranslator("composer")
   const requestControlsLock = usePlayer(state => state.requestControlsLock)
   const hoverCapable = useHoverCapable()
   const expandButton = useRef<HTMLButtonElement>(null)
@@ -59,7 +61,7 @@ function VideoControls({ attachment, download, expanded, onExpand }: {
   return <>
     <Controls.Root visibility={expanded ? "always" : "auto"}>
       {!expanded && <Controls.Backdrop className="video-controls-backdrop" />}
-      <Controls.Content className="video-controls video-controls-content video-controls-wrap" role="toolbar" aria-label="Video controls">
+      <Controls.Content className="video-controls video-controls-content video-controls-wrap" role="toolbar" aria-label={t("media.videoControls")}>
         <Controls.Group className="video-controls-start">
           <PlayButton className="media-button media-play-button" data-testid={tid.mediaPlay(attachment.name)}>
             <Play className="media-button-icon media-play-button-play-icon" />
@@ -98,27 +100,27 @@ function VideoControls({ attachment, download, expanded, onExpand }: {
         </Controls.Group>
         <Controls.Group className="video-controls-end">
           <Menu.Root side="top" align="end">
-            <Menu.Trigger className="media-button" aria-label="More"><MoreHorizontal className="media-button-icon" /></Menu.Trigger>
+            <Menu.Trigger className="media-button" aria-label={t("common.more")}><MoreHorizontal className="media-button-icon" /></Menu.Trigger>
             <Menu.Popup className="media-popup media-menu-popup media-popup-surface media-menu-resizable-popup"
               onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
-              <Menu.Content className="media-menu-content scrollbar-none" aria-label="More">
+              <Menu.Content className="media-menu-content scrollbar-none" aria-label={t("common.more")}>
                 <Menu.Item className="media-menu-trigger-item" data-testid={tid.mediaDownload(attachment.name)} onSelect={() => {
                   if (download.state.status === "downloading") download.cancel()
                   else void download.start()
                 }}>
                   <Download className="media-menu-trigger-item-icon" />
-                  <span>{download.state.status === "downloading" ? "Cancel download" : download.state.status === "error" ? "Retry download" : "Download"}</span>
+                  <span>{download.state.status === "downloading" ? t("common.cancelDownload") : download.state.status === "error" ? t("common.retryDownload") : t("common.download")}</span>
                 </Menu.Item>
                 <Menu.Root>
                   <PlaybackRateRadioGroup.Root>
                     <Menu.Trigger className="media-menu-trigger-item">
-                      <Gauge className="media-menu-trigger-item-icon" /><span>Speed</span>
+                      <Gauge className="media-menu-trigger-item-icon" /><span>{t("media.speed")}</span>
                       <span className="media-menu-hint"><PlaybackRateRadioGroup.Value className="media-menu-hint-label" /><ChevronRight className="media-menu-forward-chevron" /></span>
                     </Menu.Trigger>
-                    <Menu.Content className="media-menu-content scrollbar-none" aria-label="Playback speed">
-                      <Menu.Item className="media-menu-back-item" aria-label="Back to More"><ChevronLeft className="media-menu-back-chevron" /><span>Speed</span></Menu.Item>
+                    <Menu.Content className="media-menu-content scrollbar-none" aria-label={t("media.playbackSpeed")}>
+                      <Menu.Item className="media-menu-back-item" aria-label={t("media.backToMore")}><ChevronLeft className="media-menu-back-chevron" /><span>{t("media.speed")}</span></Menu.Item>
                       <Menu.Separator className="media-menu-separator" />
-                      <PlaybackRateRadioGroup.Options className="media-menu-radio-group" aria-label="Playback speed" renderItem={(props, state) => <Menu.RadioItem {...props} className="media-menu-radio-item">
+                      <PlaybackRateRadioGroup.Options className="media-menu-radio-group" aria-label={t("media.playbackSpeed")} renderItem={(props, state) => <Menu.RadioItem {...props} className="media-menu-radio-item">
                         <span>{state.label}</span>
                         <Menu.ItemIndicator forceMount className="media-menu-item-indicator"><Check className="media-menu-radio-item-icon" /></Menu.ItemIndicator>
                       </Menu.RadioItem>} />
@@ -129,7 +131,7 @@ function VideoControls({ attachment, download, expanded, onExpand }: {
             </Menu.Popup>
           </Menu.Root>
           {(() => {
-            const label = expanded ? "Shrink video" : "Expand video"
+            const label = expanded ? t("media.shrinkVideo") : t("media.expandVideo")
             const button = (
               <button ref={expandButton} type="button" className="media-button" aria-label={label} onClick={toggleMask}>
                 {expanded ? <Minimize className="media-button-icon" /> : <Maximize className="media-button-icon" />}
@@ -154,6 +156,7 @@ function VideoAttachmentSession({ attachment, registry, contextMenuDisabled }: {
   registry: CommunityDbRegistry | null
   contextMenuDisabled?: boolean
 }) {
+  const t = getTranslator("composer")
   const hydrated = useHydratedClient()
   const hoverCapable = useHoverCapable()
   const host = useMemo(() => {
@@ -295,7 +298,7 @@ function VideoAttachmentSession({ attachment, registry, contextMenuDisabled }: {
     const playing = video
     void playing.play().catch((reason: unknown) => {
       if (currentVideo.current !== playing) return
-      setError(reason instanceof DOMException && reason.name === "NotAllowedError" ? "Playback was blocked — try again" : "Couldn’t play this file")
+      setError(reason instanceof DOMException && reason.name === "NotAllowedError" ? t("media.playbackBlocked") : t("media.couldntPlayFile"))
     })
   }
 
@@ -313,7 +316,7 @@ function VideoAttachmentSession({ attachment, registry, contextMenuDisabled }: {
 
   const downloadError = download.state.status === "error" && <div className="alook-video-download-error" role="alert">
     <span>{fileDownloadStatusText(download.state)}</span>
-    <button type="button" onClick={() => { void download.start() }}>Retry download</button>
+    <button type="button" onClick={() => { void download.start() }}>{t("common.retryDownload")}</button>
   </div>
 
   const player = <VideoPlayer>
@@ -339,11 +342,11 @@ function VideoAttachmentSession({ attachment, registry, contextMenuDisabled }: {
         onSeeked={event => { setReady(true); void rememberPreview(event.currentTarget, true) }}
         onLoadedData={() => { if (activatedRef.current) setReady(true) }}
         onPlay={() => { activatedRef.current = true; setActivated(true); setError(null) }}
-        onError={() => setError("Couldn’t play this file")}
+        onError={() => setError(t("media.couldntPlayFile"))}
       />
       {!activated && !error && (() => {
         const startButton = (
-          <button type="button" className="alook-video-start" aria-label={`Play video ${attachment.name}`} onClick={play}>
+          <button type="button" className="alook-video-start" aria-label={t("media.playVideoNamed", { name: attachment.name })} onClick={play}>
             <span className="alook-video-start-badge"><Play /></span>
           </button>
         )
@@ -351,12 +354,12 @@ function VideoAttachmentSession({ attachment, registry, contextMenuDisabled }: {
         return (
           <Tooltip>
             <TooltipTrigger render={startButton} />
-            <TooltipContent>Play video</TooltipContent>
+            <TooltipContent>{t("media.playVideo")}</TooltipContent>
           </Tooltip>
         )
       })()}
-      {!ready && !error && <span className="sr-only" role="status">Loading media…</span>}
-      {error && <div className="alook-video-error"><p role="alert">{error}</p><button type="button" onClick={error.startsWith("Playback was blocked") ? play : retry} data-testid={tid.mediaRetry(attachment.name)}>{error.startsWith("Playback was blocked") ? "Try playing" : "Retry"} {attachment.name}</button></div>}
+      {!ready && !error && <span className="sr-only" role="status">{t("media.loadingMedia")}</span>}
+      {error && <div className="alook-video-error"><p role="alert">{error}</p><button type="button" onClick={error.startsWith("Playback was blocked") ? play : retry} data-testid={tid.mediaRetry(attachment.name)}>{error.startsWith("Playback was blocked") ? t("media.tryPlaying") : t("common.retry")} {attachment.name}</button></div>}
       </div>
       {(activated || expanded) && <VideoControls attachment={attachment} download={download} expanded={expanded} onExpand={() => setExpanded(value => !value)} />}
       {expanded && downloadError}
@@ -390,12 +393,12 @@ function VideoAttachmentSession({ attachment, registry, contextMenuDisabled }: {
       setExpanded(next)
     }}>
       <DialogContent className="alook-video-mask top-4 right-4 left-4 flex h-[calc(100%-2rem)] w-auto max-w-none translate-x-0 translate-y-0 flex-col gap-2 overflow-visible border-none bg-transparent p-0 shadow-none ring-0 sm:max-w-none" aria-label={attachment.name} showCloseButton={false}
-        initialFocus={() => host?.querySelector<HTMLButtonElement>('[aria-label="Shrink video"]') ?? false}
+        initialFocus={() => host?.querySelector<HTMLButtonElement>(`[aria-label="${t("media.shrinkVideo")}"]`) ?? false}
         finalFocus={() => {
           const focused = document.activeElement
           const mask = maskSlot?.closest('[role="dialog"]')
           if (focused && focused !== document.body && focused !== document.documentElement && !mask?.contains(focused)) return false
-          return host?.querySelector<HTMLButtonElement>('[aria-label="Expand video"]') ?? false
+          return host?.querySelector<HTMLButtonElement>(`[aria-label="${t("media.expandVideo")}"]`) ?? false
         }}>
         <div ref={setMaskSlot} className="alook-video-slot" data-base-ui-swipe-ignore="" />
       </DialogContent>

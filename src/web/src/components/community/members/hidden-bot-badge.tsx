@@ -5,8 +5,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
-
-const HIDDEN_BOT_TOOLTIP_COPY = "Hidden as human in this server. Only you see this."
+import { getTranslator } from "@/hooks/use-locale"
 
 export function HiddenBotBadge({
   userId,
@@ -15,6 +14,7 @@ export function HiddenBotBadge({
   userId: string
   className?: string
 }) {
+  const t = getTranslator("composer")
   return (
     <TooltipProvider delay={150}>
       <Tooltip>
@@ -32,10 +32,10 @@ export function HiddenBotBadge({
           }
         >
           <EyeOff aria-hidden="true" />
-          <span>Hidden</span>
+          <span>{t("members.hidden")}</span>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={6} className="text-xs">
-          {HIDDEN_BOT_TOOLTIP_COPY}
+          {t("members.hiddenTooltip")}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

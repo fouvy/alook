@@ -4,6 +4,7 @@ import { useState, type ReactElement } from "react"
 import { flushSync } from "react-dom"
 import { FolderOpen } from "lucide-react"
 import { Check, Download, Heart } from "@/components/icons/lucide"
+import { getTranslator } from "@/hooks/use-locale"
 import {
   ContextMenu,
   ContextMenuContent,
@@ -40,6 +41,7 @@ export function AttachmentContextMenu({
   allowTouchMenu?: boolean
   disabled?: boolean
 }) {
+  const t = getTranslator("composer")
   const [touchInput, setTouchInput] = useState(false)
   if (!onDownload && !onSaveToMemes) return trigger
   const menuDisabled = disabled || (!allowTouchMenu && touchInput)
@@ -80,23 +82,23 @@ export function AttachmentContextMenu({
           if (touchInput) flushSync(() => setTouchInput(false))
         }}
       />
-      {!menuDisabled && <ContextMenuContent aria-label={`Attachment actions for ${attachmentName}`}>
+      {!menuDisabled && <ContextMenuContent aria-label={t("media.attachmentActionsAria", { name: attachmentName })}>
         {onDownload && (
           <>
             <ContextMenuItem disabled={!onOpen} onClick={onOpen}>
               <FolderOpen aria-hidden className="size-4" />
-              Open
+              {t("common.open")}
             </ContextMenuItem>
             <ContextMenuItem disabled={downloading} onClick={onDownload}>
               <Download aria-hidden className="size-4" />
-              Download
+              {t("common.download")}
             </ContextMenuItem>
           </>
         )}
         {onSaveToMemes && (
           <ContextMenuItem disabled={savingToMemes || savedToMemes} onClick={onSaveToMemes}>
             {savedToMemes ? <Check aria-hidden className="size-4" /> : <Heart aria-hidden className="size-4" />}
-            {savedToMemes ? "Saved to Memes" : "Save to Memes"}
+            {savedToMemes ? t("common.savedToMemes") : t("common.saveToMemes")}
           </ContextMenuItem>
         )}
       </ContextMenuContent>}

@@ -68,6 +68,7 @@ import { isWorkAgentApprovalCardMessage, type FileAttachment, type ImagePreview,
 import type { AlookPageOpenTarget } from "@/lib/community/media/open-artifact"
 import type { OpenProfile } from "@/components/community/social/profile-types"
 import { useCanonicalCommunityIdentity } from "@/lib/community-db/projections"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 
 export {
   createMessageMenuPointAnchor,
@@ -92,6 +93,7 @@ function InlineReactionAddControl({
   onReact: (emoji: string) => void
   onOpenChange: (open: boolean) => void
 }) {
+  const t = useTranslations("composer")
   const preview = useCommunityPreviewNavigation()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const [open, setOpen] = useState(false)
@@ -117,7 +119,7 @@ function InlineReactionAddControl({
       variant="secondary"
       size="icon-xs"
       className="h-6 w-7 rounded-md text-muted-foreground hover:text-foreground"
-      aria-label="Add reaction"
+      aria-label={t("message.addReaction")}
       onClick={!mounted && !preview ? () => handleOpenChange(true) : undefined}
       onBlur={!open && pickerMounted ? () => setPickerMounted(false) : undefined}
     >
@@ -147,7 +149,7 @@ function InlineReactionAddControl({
   return (
     <Tooltip>
       {reactionAddPicker}
-      <TooltipContent>Add reaction</TooltipContent>
+      <TooltipContent>{t("message.addReaction")}</TooltipContent>
     </Tooltip>
   )
 }
@@ -187,18 +189,19 @@ function MessageHoverToolbar({
   onShareSingle?: () => void
   menuHandlers: Omit<Parameters<typeof MessageDropdownItemsWithMark>[0], "messageId">
 }) {
+  const t = useTranslations("composer")
   const reactButton = (
-    <Button variant="ghost" size="icon-sm" data-testid={tid.reactionAdd(messageId)} className="grid size-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-expanded:text-foreground" aria-label="Add reaction">
+    <Button variant="ghost" size="icon-sm" data-testid={tid.reactionAdd(messageId)} className="grid size-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-expanded:text-foreground" aria-label={t("message.addReaction")}>
       <SmilePlus className="size-4" />
     </Button>
   )
   const moreButton = (
-    <Button variant="ghost" size="icon-sm" aria-label="More actions" className="grid size-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-expanded:text-foreground" />
+    <Button variant="ghost" size="icon-sm" aria-label={t("message.moreActions")} className="grid size-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-expanded:text-foreground" />
   )
   return (
     <div data-message-controls="" className={`absolute right-2 z-20 flex items-center gap-1 rounded-lg border border-border/60 bg-card px-2 py-1 shadow-(--e1) transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none ${insetToolbar ? "top-1" : grouped ? "bottom-full" : hasReplyTo ? "top-5" : "-top-2"} ${toolbarOpen ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-0.5 opacity-0 delay-100 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-hover:delay-0 focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100 focus-within:delay-0"}`}>
       {seq != null && seq > 0 && (
-        <span className="mr-0.5 select-none font-mono text-xs text-muted-foreground" aria-label={`Message ${seq}`}>
+        <span className="mr-0.5 select-none font-mono text-xs text-muted-foreground" aria-label={t("message.messageSeq", { seq: seq ?? 0 })}>
           <span className="opacity-60">#</span>{seq}
         </span>
       )}
@@ -208,7 +211,7 @@ function MessageHoverToolbar({
             <EmojiPickerPopover side="bottom" align="end" onPick={(e) => onReact(e)} onOpenChange={setToolbarOpen}>
               <TooltipTrigger render={reactButton} />
             </EmojiPickerPopover>
-            <TooltipContent>Add reaction</TooltipContent>
+            <TooltipContent>{t("message.addReaction")}</TooltipContent>
           </Tooltip>
         ) : (
           <EmojiPickerPopover side="bottom" align="end" onPick={(e) => onReact(e)} onOpenChange={setToolbarOpen}>
@@ -217,17 +220,17 @@ function MessageHoverToolbar({
         )
       )}
       {onReply && (
-        <IconButton variant="ghost" size="icon-sm" onClick={onReply} className="grid size-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" tooltip="Reply">
+        <IconButton variant="ghost" size="icon-sm" onClick={onReply} className="grid size-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" tooltip={t("message.reply")}>
           <Reply className="size-4" />
         </IconButton>
       )}
       {showQuickCopy && onCopy && (
-        <IconButton variant="ghost" size="icon-sm" onClick={() => onCopy()} className="grid size-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" tooltip="Copy text">
+        <IconButton variant="ghost" size="icon-sm" onClick={() => onCopy()} className="grid size-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" tooltip={t("message.copyText")}>
           <Copy className="size-4" />
         </IconButton>
       )}
       {canShare && (onEnterSelect || onShareSingle) && (
-        <IconButton variant="ghost" size="icon-sm" data-testid={tid.messageShare(messageId)} onClick={onEnterSelect ?? onShareSingle} className="grid size-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" tooltip="Share messages">
+        <IconButton variant="ghost" size="icon-sm" data-testid={tid.messageShare(messageId)} onClick={onEnterSelect ?? onShareSingle} className="grid size-7 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" tooltip={t("message.shareMessages")}>
           <Share className="size-4" />
         </IconButton>
       )}
@@ -237,7 +240,7 @@ function MessageHoverToolbar({
             <DropdownMenuTrigger render={<TooltipTrigger render={moreButton} />}>
               <MoreHorizontal className="size-4" />
             </DropdownMenuTrigger>
-            <TooltipContent>More actions</TooltipContent>
+            <TooltipContent>{t("message.moreActions")}</TooltipContent>
           </Tooltip>
         ) : (
           <DropdownMenuTrigger render={moreButton}>
@@ -318,24 +321,25 @@ function useMessageRowView({
     disableSwipeReply = false, insetToolbar = false, showQuickCopy = false, workspaceCwd, workAgentRuntime,
   } = props
 
+  const t = useTranslations("composer")
   const isWorkAgentApprovalCard = isWorkAgentApprovalCardMessage(m)
   const isWorkAgentRow = Boolean(m.workTurn || isWorkAgentApprovalCard)
   const resolvedWorkAgentRuntime = m.workTurn?.runtime ?? (isWorkAgentApprovalCard ? (workAgentRuntime ?? null) : null)
   const workAgentDisplayName = resolvedWorkAgentRuntime
     ? compactRuntimeLabel(resolvedWorkAgentRuntime)
-    : "Work Agent"
+    : t("common.workAgent")
 
   const authorProfile = useCanonicalCommunityIdentity(m.authorId)
   const replyAuthorProfile = useCanonicalCommunityIdentity(m.replyTo?.authorId)
   const authorName = m.authorId
-    ? (authorProfile?.name ?? "Deleted user")
-    : (m.authorName ?? "Deleted user")
+    ? (authorProfile?.name ?? t("common.deletedUser"))
+    : (m.authorName ?? t("common.deletedUser"))
   const authorAvatar = m.authorId
     ? (authorProfile?.avatar ?? avatarInitial(authorName))
     : (m.authorAvatar ?? avatarInitial(authorName))
   const replyAuthorName = m.replyTo?.authorId
-    ? (replyAuthorProfile?.name ?? "Deleted user")
-    : (m.replyTo?.authorName ?? "Deleted user")
+    ? (replyAuthorProfile?.name ?? t("common.deletedUser"))
+    : (m.replyTo?.authorName ?? t("common.deletedUser"))
   const visibleContent = m.content ?? ""
   const workTurnVisibleFinalText = m.workTurn ? extractVisibleFinalText(m.workTurn.blocks) : ""
   const htmlPreviewSource = m.approval || m.botCreation || m.serverSetup || m.botTrigger || m.decisionCard || m.botError
@@ -541,8 +545,8 @@ function useMessageRowView({
                 {...avatarMention}
                 className="shrink-0 self-start rounded-full outline-none select-none [-webkit-touch-callout:none] [-webkit-user-drag:none] focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={onMentionAuthor
-                  ? `Open ${authorName} profile; long press to mention`
-                  : `Open ${authorName} profile`}
+                  ? t("message.openProfileMention", { name: authorName })
+                  : t("message.openProfile", { name: authorName })}
               >
                 <Avatar label={authorAvatar} seed={m.authorId ?? m.avatarSeed} size={avatarSize} />
               </button>
@@ -715,7 +719,7 @@ function useMessageRowView({
                 >
                   <MessagesSquare className="size-3.5 shrink-0 text-primary" />
                   <span className="shrink-0 whitespace-nowrap font-medium text-primary">
-                    {m.thread.messageCount} {m.thread.messageCount === 1 ? "reply" : "replies"}
+                    {m.thread.messageCount === 1 ? t("message.replyCountOne", { count: m.thread.messageCount }) : t("message.replyCountOther", { count: m.thread.messageCount })}
                   </span>
                   <span className="inline-grid min-w-0 grid-cols-[minmax(0,auto)] items-center">
                     {m.thread.lastReplyAt ? (
@@ -725,14 +729,14 @@ function useMessageRowView({
                           className="col-start-1 row-start-1 min-w-0 truncate text-muted-foreground transition-opacity duration-100 motion-reduce:transition-none group-hover/thread:opacity-0"
                           suppressHydrationWarning
                         >
-                          · Last reply {formatMessageTime(m.thread.lastReplyAt)}
+                          {t("message.lastReply", { time: formatMessageTime(m.thread.lastReplyAt) })}
                         </span>
                         <span
                           aria-hidden="true"
                           data-thread-pill-cta=""
                           className="col-start-1 row-start-1 min-w-0 truncate whitespace-nowrap text-muted-foreground opacity-0 transition-opacity duration-100 motion-reduce:transition-none group-hover/thread:opacity-100"
                         >
-                          · View thread
+                          {t("message.viewThread")}
                         </span>
                       </>
                     ) : (
@@ -740,14 +744,14 @@ function useMessageRowView({
                         data-thread-pill-cta=""
                         className="col-start-1 row-start-1 min-w-0 truncate whitespace-nowrap text-muted-foreground"
                       >
-                        · View thread
+                        {t("message.viewThread")}
                       </span>
                     )}
                   </span>
                   {m.thread.pinnedAt && (
                     <Pin
                       data-testid={tid.messageThreadPinnedBadge(m.thread.id)}
-                      aria-label="Pinned"
+                      aria-label={t("common.pinned")}
                       className="size-3 shrink-0 text-primary"
                     />
                   )}
@@ -762,11 +766,11 @@ function useMessageRowView({
             {m.failed && (
               <div className="flex flex-wrap items-center gap-2 text-xs text-destructive">
                 <Button variant="ghost" size="sm" onClick={onRetry} className="h-auto min-h-11 items-center gap-2 p-2 text-xs whitespace-normal sm:min-h-0">
-                  <X className="size-3.5" /> Message failed to send. Click to retry.
+                  <X className="size-3.5" /> {t("message.failedToSend")}
                 </Button>
                 {onDismiss && (
                   <Button variant="ghost" size="sm" onClick={onDismiss} className="h-auto min-h-11 p-2 text-xs text-muted-foreground sm:min-h-0">
-                    Dismiss
+                    {t("message.dismiss")}
                   </Button>
                 )}
               </div>
@@ -855,6 +859,7 @@ function DeletedMessageRow({
   hideAvatar = false,
   onOpenThread,
 }: Pick<MessageProps, "m" | "compact" | "avatarSize" | "hideAvatar" | "onOpenThread">) {
+  const t = getTranslator("composer")
   return (
     <div
       data-msg-deleted="true"
@@ -869,7 +874,7 @@ function DeletedMessageRow({
         />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <p className="text-sm italic text-muted-foreground">This message was deleted</p>
+        <p className="text-sm italic text-muted-foreground">{t("message.thisMessageWasDeleted")}</p>
         {m.thread && !compact && onOpenThread && (
           <div className="flex w-full min-w-0 items-start gap-1">
             <span
@@ -884,13 +889,13 @@ function DeletedMessageRow({
             >
               <MessagesSquare className="size-3.5 shrink-0 text-primary" />
               <span className="shrink-0 whitespace-nowrap font-medium text-primary">
-                {m.thread.messageCount} {m.thread.messageCount === 1 ? "reply" : "replies"}
+                {m.thread.messageCount === 1 ? t("message.replyCountOne", { count: m.thread.messageCount }) : t("message.replyCountOther", { count: m.thread.messageCount })}
               </span>
               <span className="text-muted-foreground">View thread</span>
               {m.thread.pinnedAt && (
                 <Pin
                   data-testid={tid.messageThreadPinnedBadge(m.thread.id)}
-                  aria-label="Pinned"
+                  aria-label={t("common.pinned")}
                   className="size-3 shrink-0 text-primary"
                 />
               )}

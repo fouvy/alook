@@ -16,6 +16,7 @@ import type { MessageSelectionQuoteHost, ResolvedMessageSelectionQuote } from "@
 import { createPreloadableLazy } from "@/lib/preloadable-lazy"
 import type { MessageListController } from "./message-list-controller"
 import type { ResolvedMessageListProps } from "./message-list-types"
+import { getTranslator } from "@/hooks/use-locale"
 
 const loadShellOverlaysBundle = () => import("../../shell/shell-overlays-bundle")
 
@@ -42,6 +43,7 @@ export function renderMessageListView(
   selectionQuoteState?: SelectionQuoteViewState,
   suppressSkeleton = false,
 ) {
+  const t = getTranslator("composer")
   const showError = props.messages.length === 0 && !!props.initialLoadError
   const showSkeleton = controller.initialPosition.showSkeleton && !showError
   const isEmpty = (props.messages.length === 0 && !(props.privateEvents?.length)) || controller.items.length === 0
@@ -134,13 +136,13 @@ export function renderMessageListView(
           alert
           open
           onOpenChange={(open) => { if (!open) controller.closeDeleteDialog() }}
-          title={controller.deletingMessageHasThread ? "Delete message and thread?" : "Delete message?"}
+          title={controller.deletingMessageHasThread ? t("message.deleteAndThreadTitle") : t("message.deleteTitle")}
           description={controller.deletingMessageHasThread
-            ? "This will permanently delete this message and its entire side thread, including all replies inside it. This action cannot be undone."
-            : "This permanently deletes the message for everyone in this conversation."}
+            ? t("message.deleteAndThreadDesc")
+            : t("message.deleteDesc")}
           error={controller.deletingError}
-          confirmLabel={controller.deletingMessageHasThread ? "Delete message & thread" : "Delete message"}
-          loadingLabel="Deleting…"
+          confirmLabel={controller.deletingMessageHasThread ? t("message.deleteAndThreadConfirm") : t("message.deleteConfirm")}
+          loadingLabel={t("message.deleting")}
           loading={controller.deletingPending}
           onConfirm={controller.confirmDeleteMessage}
         />
@@ -183,7 +185,7 @@ export function renderMessageListView(
                       <div className="mt-auto flex flex-col">
                         {!props.historyStartKnown && props.isFetchingOlder ? (
                           <div className="flex h-8 items-center justify-center text-xs text-muted-foreground">
-                            <span role="status">Loading older messages…</span>
+                            <span role="status">{t("message.loadingOlder")}</span>
                           </div>
                         ) : props.historyStartKnown ? <div className="mb-6">{renderMessageListHero(props)}</div> : null}
                       </div>

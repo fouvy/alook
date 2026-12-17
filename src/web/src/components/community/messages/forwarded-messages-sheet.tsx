@@ -27,6 +27,7 @@ import type { ForwardedMessagesPreviewTarget } from "@/stores/community"
 import { ForwardedSourceLink } from "./forwarded-message-source"
 import { withImageGallery } from "./media/image-preview-gallery"
 import { MessageRow } from "./message-row"
+import { useTranslations, getTranslator } from "@/hooks/use-locale"
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000
 
@@ -81,6 +82,7 @@ export function ForwardedMessagesSheet({
   onPreviewAttachment?: (attachment: FileAttachment) => void
   onOpenPage?: (page: AlookPageOpenTarget) => void
 }) {
+  const t = useTranslations("composer")
   const [lastTarget, setLastTarget] = useState<ForwardedMessagesPreviewTarget | null>(target)
   if (target && target !== lastTarget) {
     setLastTarget(target)
@@ -129,7 +131,7 @@ export function ForwardedMessagesSheet({
     const text = row ? (selectedText ?? row.content ?? "") : ""
     if (text) {
       void navigator.clipboard?.writeText(text)
-      toast("Copied to clipboard")
+      toast(getTranslator("composer")("common.copiedToClipboard"))
     }
   }, [rows])
 
@@ -139,7 +141,7 @@ export function ForwardedMessagesSheet({
 
   const card = activeTarget?.card
   const isBundle = (card?.items.length ?? 0) > 1
-  const countText = isBundle ? `${card?.items.length ?? 0} messages` : "1 message"
+  const countText = isBundle ? t("forwarded.countMessages", { count: card?.items.length ?? 0 }) : t("forwarded.oneMessage")
 
   return (
     <CommunitySheet
@@ -151,7 +153,7 @@ export function ForwardedMessagesSheet({
         <span className="flex w-full min-w-0 items-center gap-2">
           <Forward className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="min-w-0 truncate">
-            {isBundle ? "Forwarded messages" : "Forwarded message"}
+            {isBundle ? t("forwarded.forwardedMessages") : t("forwarded.forwardedMessage")}
           </span>
         </span>
       }

@@ -9,13 +9,15 @@ import {
 } from "@/lib/community/messages/channel-ref"
 import { useCommunityStore, useUiHandlers } from "@/stores/community"
 import { useMessagePaneNavigation } from "./message-pane-navigation"
+import { getTranslator } from "@/hooks/use-locale"
 
 function sourceContextLabel(card: ForwardedMessageEmbed): string {
   if (card.sourceLabel) return card.sourceLabel
-  if (card.sourceKind === "dm") return "Direct Message"
-  if (card.sourceKind === "group_dm") return "Group Chat"
-  if (card.sourceKind === "thread") return "Thread"
-  return "Channel"
+  const t = getTranslator("composer")
+  if (card.sourceKind === "dm") return t("common.directMessage")
+  if (card.sourceKind === "group_dm") return t("common.groupChat")
+  if (card.sourceKind === "thread") return t("common.thread")
+  return t("common.channel")
 }
 
 function ConnectedForwardedSourceLink({

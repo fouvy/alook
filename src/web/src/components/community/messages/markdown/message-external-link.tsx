@@ -3,6 +3,7 @@
 import type { ComponentPropsWithoutRef, MouseEvent } from "react"
 import { isTauri } from "@alook/shared/mode"
 import { toast } from "sonner"
+import { getTranslator } from "@/hooks/use-locale"
 import {
   EXTERNAL_LINK_OPEN_ERROR,
   isAllowedExternalLinkUrl,
@@ -50,8 +51,8 @@ export async function copyMessageExternalLink(
     onError?: () => void
   } = {},
 ): Promise<boolean> {
-  const onSuccess = options.onSuccess ?? (() => toast(MESSAGE_EXTERNAL_LINK_COPY_SUCCESS))
-  const onError = options.onError ?? (() => toast.error(MESSAGE_EXTERNAL_LINK_COPY_ERROR))
+  const onSuccess = options.onSuccess ?? (() => toast(getTranslator("composer")("common.copiedToClipboard")))
+  const onError = options.onError ?? (() => toast.error(getTranslator("composer")("common.couldntCopyLink")))
   const writeText = options.writeText === undefined
     ? typeof navigator === "undefined"
       ? null

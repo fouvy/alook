@@ -2,13 +2,14 @@ import type { ComponentProps, MouseEventHandler } from "react"
 import { LoaderCircle } from "@/components/icons/lucide"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "@/hooks/use-locale"
 import { SendStrokeRoundedIcon } from "../../../icons/send-stroke-rounded-icon"
 
 export function ComposerSendButton({
   type = "button",
   size = "default",
   testId,
-  ariaLabel = "Send message",
+  ariaLabel,
   disabled = false,
   sending = false,
   className,
@@ -24,6 +25,8 @@ export function ComposerSendButton({
   className?: string
   onClick?: MouseEventHandler<HTMLButtonElement>
 } & Omit<ComponentProps<typeof Button>, "size" | "type" | "children" | "onClick" | "disabled" | "className">) {
+  const t = useTranslations("composer")
+  const resolvedAriaLabel = ariaLabel ?? t("composer.sendMessage")
   const isSmall = size === "sm"
   return (
     <Button
@@ -37,7 +40,7 @@ export function ComposerSendButton({
         isSmall ? "absolute inset-y-0 right-1 my-auto size-7" : "absolute right-2 bottom-2 size-8",
         className,
       )}
-      aria-label={ariaLabel}
+      aria-label={resolvedAriaLabel}
       disabled={disabled}
       onClick={onClick}
     >

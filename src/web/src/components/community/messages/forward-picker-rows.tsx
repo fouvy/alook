@@ -13,12 +13,13 @@ import { ServerIcon } from "@/components/community/server-icon"
 import { Badge } from "@/components/ui/badge"
 import type { ForwardTarget } from "@/hooks/community/use-forward-picker"
 import { cn } from "@/lib/utils"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 
-const KIND_LABELS: Record<ForwardTarget["kind"], string> = {
-  dm: "DM",
-  group_dm: "Group",
-  channel: "Channel",
-  thread: "Thread",
+function kindLabel(t: ReturnType<typeof getTranslator>, kind: ForwardTarget["kind"]): string {
+  if (kind === "dm") return t("forward.kindDm")
+  if (kind === "group_dm") return t("forward.kindGroup")
+  if (kind === "channel") return t("forward.kindChannel")
+  return t("forward.kindThread")
 }
 
 export function QuickPickPill({
@@ -124,13 +125,14 @@ export function QuickPickRow({
   testId: string
   onSelect: (target: ForwardTarget) => void
 }) {
+  const t = useTranslations("composer")
   const disabled = !target.canWrite
   const isServerTarget = target.kind === "channel" || target.kind === "thread"
   const metaLabel = isServerTarget
     ? target.subtitle ?? target.serverName
     : target.kind === "group_dm"
-      ? `Group · ${target.subtitle ?? "Group chat"}`
-      : target.subtitle ?? "Direct message"
+      ? t("forward.groupMeta", { subtitle: target.subtitle ?? t("forward.groupChatSubtitle") })
+      : target.subtitle ?? t("forward.directMessageSubtitle")
 
   return (
     <button
@@ -179,13 +181,13 @@ export function QuickPickRow({
 
       {disabled ? (
         <Badge variant="secondary" className="h-5 shrink-0 px-1.5 text-xs font-normal text-muted-foreground">
-          {target.readOnlyReason ?? "Read-only"}
+          {target.readOnlyReason ?? t("forward.readOnly")}
         </Badge>
       ) : selected ? (
         <Check className="size-4 shrink-0 text-primary" aria-hidden />
       ) : (
         <span className="shrink-0 rounded-md bg-muted/60 px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
-          {KIND_LABELS[target.kind]}
+          {kindLabel(t, target.kind)}
         </span>
       )}
     </button>
@@ -264,6 +266,7 @@ export function ChannelPickerRow({
   selected: boolean
   onSelect: (target: ForwardTarget) => void
 }) {
+  const t = useTranslations("composer")
   const disabled = !target.canWrite
 
   return (
@@ -292,7 +295,7 @@ export function ChannelPickerRow({
       </span>
       {disabled ? (
         <Badge variant="secondary" className="h-5 shrink-0 px-1.5 text-xs font-normal text-muted-foreground">
-          {target.readOnlyReason ?? "Read-only"}
+          {target.readOnlyReason ?? t("forward.readOnly")}
         </Badge>
       ) : selected ? (
         <Check className="size-4 shrink-0 text-primary" aria-hidden />
@@ -327,6 +330,7 @@ export function ThreadPickerRow({
   selected: boolean
   onSelect: (target: ForwardTarget) => void
 }) {
+  const t = useTranslations("composer")
   const disabled = !target.canWrite
   const isPinned = Boolean(target.pinnedAt)
 
@@ -356,13 +360,13 @@ export function ThreadPickerRow({
         </span>
         {isPinned && (
           <Pin
-            aria-label="Pinned"
+            aria-label={t("forward.pinned")}
             className="size-3 shrink-0 text-primary/80"
           />
         )}
         {disabled ? (
           <Badge variant="secondary" className="h-4.5 shrink-0 px-1.5 text-xs font-normal text-muted-foreground">
-            {target.readOnlyReason ?? "Read-only"}
+            {target.readOnlyReason ?? t("forward.readOnly")}
           </Badge>
         ) : selected ? (
           <Check className="size-3.5 shrink-0 text-primary" aria-hidden />

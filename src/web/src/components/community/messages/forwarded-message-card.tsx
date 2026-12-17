@@ -11,6 +11,7 @@ import type { Attachment } from "@/lib/community/models/message"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 import { useUiHandlers, type ForwardedMessagesPreviewTarget } from "@/stores/community"
+import { useTranslations, getTranslator } from "@/hooks/use-locale"
 
 const PREVIEW_ITEM_LIMIT = 5
 
@@ -19,21 +20,23 @@ function collapseSingleLine(text: string): string {
 }
 
 function formatAttachmentFallbackText(item: ForwardedMessageItem): string {
+  const t = getTranslator("composer")
   const attachments = item.attachments
   if (!attachments || attachments.length === 0) return ""
   if (attachments.length === 1) {
-    return attachments[0]!.contentType.toLowerCase().startsWith("image/") ? "Image" : "Attachment"
+    return attachments[0]!.contentType.toLowerCase().startsWith("image/") ? t("common.image") : t("forwarded.attachment")
   }
-  return `${attachments.length} attachments`
+  return t("forwarded.attachmentsCount", { count: attachments.length })
 }
 
 function formatPageFallbackText(item: ForwardedMessageItem): string {
+  const t = getTranslator("composer")
   const pages = item.pages
   if (!pages || pages.length === 0) return ""
   if (pages.length === 1) {
     return describePageType(pages[0]!.type).label
   }
-  return `${pages.length} pages`
+  return t("forwarded.pagesCount", { count: pages.length })
 }
 
 function ForwardedCompactItemRow({ item }: { item: ForwardedMessageItem }) {
@@ -169,6 +172,7 @@ export function ForwardedMessageCard({
   onOpenForwarded?: (target: ForwardedMessagesPreviewTarget) => void
   className?: string
 }) {
+  const t = useTranslations("composer")
   const hasCommunityDb = useOptionalCommunityDbRegistry() !== null
   const isBundle = card.items.length > 1
   const hasOverflow = card.items.length > PREVIEW_ITEM_LIMIT
@@ -177,8 +181,8 @@ export function ForwardedMessageCard({
     : card.items
   const hiddenCount = card.items.length - visibleItems.length
   const ariaLabel = isBundle
-    ? `View ${card.items.length} forwarded messages`
-    : "View forwarded message"
+    ? t("forwarded.viewForwardedMessages", { count: card.items.length })
+    : t("forwarded.viewForwardedMessage")
 
   const previewTarget: ForwardedMessagesPreviewTarget = {
     ...(messageId ? { messageId } : {}),
@@ -198,7 +202,7 @@ export function ForwardedMessageCard({
       ))}
       {hiddenCount > 0 && (
         <p className="pt-0.5 text-xs font-medium text-muted-foreground">
-          +{hiddenCount} more messages
+          {t("forwarded.moreMessages", { count: hiddenCount })}
         </p>
       )}
     </div>

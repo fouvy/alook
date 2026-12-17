@@ -11,6 +11,7 @@ import { formatMessageTime } from "@/lib/community/format-time"
 import { parseChannelRefDestination } from "@/lib/community/messages/channel-ref"
 import type { PrivateEventItem, PrivateEventKind, SystemEventIconKind } from "@/lib/community/private-events"
 import { BOT_WEBHOOK_PROVIDERS, extractChannelRefsFromText, type BotWebhookProvider } from "@alook/shared"
+import { getTranslator } from "@/hooks/use-locale"
 
 function renderSystemSummaryWithRefs(summary: string): ReactNode {
   const refs = extractChannelRefsFromText(summary)
@@ -212,10 +213,10 @@ export const MutedSystemEventFoldRow = memo(function MutedSystemEventFoldRow({
   onToggle?: () => void
   onToggleGroup?: (groupId: string) => void
 }) {
-  const noun = count === 1 ? "event" : "events"
+  const t = getTranslator("composer")
   const label = expanded
-    ? `Hide ${count} earlier ${noun}`
-    : `${count} earlier ${noun}`
+    ? (count === 1 ? t("muted.hideEarlierEventOne", { count }) : t("muted.hideEarlierEventOther", { count }))
+    : (count === 1 ? t("muted.earlierEventOne", { count }) : t("muted.earlierEventOther", { count }))
 
   return (
     <div

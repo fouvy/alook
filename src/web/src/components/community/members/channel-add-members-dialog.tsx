@@ -8,6 +8,7 @@ import {
   useAddChannelMember,
 } from "@/hooks/community/use-channel-members"
 import { useHiddenOwnBotIds } from "@/hooks/community/use-hidden-own-bot-ids"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function ChannelAddMembersDialog({
   serverId,
@@ -22,6 +23,7 @@ export function ChannelAddMembersDialog({
   onInviteToServer?: () => void
   onClose: () => void
 }) {
+  const t = useTranslations("composer")
   const addableQuery = useAddableMembers(serverId, channelId)
   const hiddenBotIds = useHiddenOwnBotIds(serverId)
   const { members: addable } = addableQuery
@@ -33,20 +35,20 @@ export function ChannelAddMembersDialog({
     avatar: m.avatar,
     disabledReason:
       m.addRestrictedReason === "owner_not_in_channel"
-        ? "Owner not in channel"
+        ? t("members.ownerNotInChannel")
         : undefined,
   }))
 
   return (
     <AddMembersDialog
-      title={`Add members to /${channelName}`}
-      subtitle="Added members can see and post in this channel."
+      title={t("members.addMembersTo", { channel: channelName })}
+      subtitle={t("members.addedMembersSeeAndPost")}
       candidates={candidates}
       hiddenBotIds={hiddenBotIds.size > 0 ? hiddenBotIds : undefined}
       emptyDescription={
         onInviteToServer
-          ? "Invite teammates or add a bot to this server first, then bring them into this channel."
-          : "All members of this server are already in this channel."
+          ? t("members.inviteFirstChannel")
+          : t("members.allMembersAlreadyIn")
       }
       emptyAction={
         onInviteToServer ? (
@@ -58,7 +60,7 @@ export function ChannelAddMembersDialog({
             onClick={onInviteToServer}
           >
             <UserPlus aria-hidden="true" className="size-4" />
-            Invite to server
+            {t("members.inviteToServer")}
           </Button>
         ) : undefined
       }

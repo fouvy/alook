@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { AttachmentContextMenu } from "./attachment-context-menu"
 import { withImageGallery } from "./image-preview-gallery"
 import { useMessageOverlayHost } from "../message-overlay-host"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 import {
   IMAGE_STACK_MAX_VISIBLE_CARDS,
   IMAGE_STACK_REST_TRANSFORMS,
@@ -99,6 +100,7 @@ function StackCard({
   onOpen?: () => void
   onReady?: () => void
 }) {
+  const t = getTranslator("composer")
   const download = useFileDownload(item.attachment)
   const saveMeme = useSaveAttachmentToMemes(item.attachment.id, item.attachment.url)
   const rest = IMAGE_STACK_REST_TRANSFORMS[slot] ?? IMAGE_STACK_REST_TRANSFORMS[IMAGE_STACK_REST_TRANSFORMS.length - 1]
@@ -179,7 +181,7 @@ function StackCard({
             : "border-border shadow-sm hover:border-primary/40",
         )}
         imageClassName="block rounded-lg object-cover select-none"
-        errorLabel={<ImageOff role="img" aria-label="Image unavailable" className="size-7" />}
+        errorLabel={<ImageOff role="img" aria-label={t("common.imageUnavailable")} className="size-7" />}
         onReady={onReady}
         renderFrame={(frame) => (
           <AttachmentContextMenu
@@ -188,7 +190,7 @@ function StackCard({
             onOpen={onOpen}
             onDownload={() => {
               void download.start((receipt) => {
-                if (receipt.status === "error") toast.error("Couldn’t save this attachment")
+                if (receipt.status === "error") toast.error(t("common.couldntSaveAttachment"))
               })
             }}
             downloading={download.state.status === "downloading"}
@@ -202,7 +204,7 @@ function StackCard({
       {overflowCount > 0 && (
         <span
           data-stack-overflow-badge
-          aria-label={`${overflowCount} more images`}
+          aria-label={t("media.moreImages", { count: overflowCount })}
           className={cn(
             "pointer-events-none absolute inset-0 z-2 flex items-center justify-center rounded-lg bg-black/55 text-base font-semibold tracking-tight text-white tabular-nums transition-opacity duration-150 motion-reduce:transition-none",
             expanded ? "opacity-100" : "opacity-0",
@@ -230,6 +232,7 @@ export function MessageImageStack({
   onPreviewImage?: (image: ImagePreview) => void
   onImageLoad?: () => void
 }) {
+  const t = useTranslations("composer")
   const overlayHost = useMessageOverlayHost()
   const hoverCapable = useHoverCapable()
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -284,8 +287,8 @@ export function MessageImageStack({
     ? `${normalizedActiveIndex + 1} / ${items.length}`
     : String(items.length)
   const countPillAriaLabel = showingCycleCount
-    ? `Image ${normalizedActiveIndex + 1} of ${items.length}`
-    : `${items.length} images`
+    ? t("media.imageOf", { index: normalizedActiveIndex + 1, total: items.length })
+    : t("media.imageCount", { count: items.length })
 
   const thrownExtraItem =
     thrownCard?.phase === "throw" && !visibleSlots.some((entry) => entry.item.index === thrownCard.itemIndex)
@@ -585,7 +588,7 @@ export function MessageImageStack({
     >
       <div
         role="group"
-        aria-label={`${items.length} attached images`}
+        aria-label={t("media.attachedImages", { count: items.length })}
         data-base-ui-swipe-ignore={selectMode ? undefined : ""}
         data-testid={tid.messageImageStack(message.id, firstItem.index)}
         data-stack-state={expanded ? "expanded" : "stacked"}
