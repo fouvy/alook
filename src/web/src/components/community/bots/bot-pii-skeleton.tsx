@@ -5,19 +5,22 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { SkeletonGroup } from "@/components/ui/skeleton-group"
 import { HomeMobileHeader } from "../home-mobile-header"
 import { HOME_TAB_COLUMN_CLASS } from "../home-tab-layout"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function BotPiiSkeleton({
   reserveBackSlot = false,
   includeHeader = true,
-  label = "Loading privacy",
+  label,
 }: {
   reserveBackSlot?: boolean
   includeHeader?: boolean
   label?: string
 } = {}) {
+  const t = useTranslations("privacy")
+  const ariaLabel = label ?? t("loadingPrivacy")
   return (
-    <div role="status" aria-busy="true" aria-label={label} className="flex min-h-0 flex-1 flex-col">
-      {includeHeader && <HomeMobileHeader title="Privacy" reserveBackSlot={reserveBackSlot} />}
+    <div role="status" aria-busy="true" aria-label={ariaLabel} className="flex min-h-0 flex-1 flex-col">
+      {includeHeader && <HomeMobileHeader title={t("privacyHeading")} reserveBackSlot={reserveBackSlot} />}
       <ScrollArea className="min-h-0 flex-1" viewportClassName="min-h-0 flex-1 scroll-fade-y scroll-fade-4" contentClassName="flex min-h-full flex-col p-4 sm:p-8">
         <SkeletonGroup data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex flex-1 flex-col gap-6 sm:gap-8`}>
           <Skeleton className="hidden h-7 w-24 rounded sm:block" />

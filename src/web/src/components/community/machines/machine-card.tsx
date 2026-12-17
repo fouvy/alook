@@ -27,6 +27,7 @@ import {
   type RuntimeUpdateTarget,
 } from "@/lib/community/bots/runtime-updates"
 import { MachineRuntimes } from "./machine-runtimes"
+import { useTranslations } from "@/hooks/use-locale"
 
 function MachineCardFrame({ children }: { children: ReactNode }) {
   return <Card data-shell="jewel-case" className="flex flex-col gap-3 p-4">{children}</Card>
@@ -63,6 +64,7 @@ export function MachineCard({
   onTriggerRuntimeUpdate?: (input: RuntimeUpdateTarget) => unknown | Promise<unknown>
   onTriggerMachineRuntimeUpdates?: (machineId: string, runtimeIds: readonly string[]) => unknown | Promise<unknown>
 }) {
+  const t = useTranslations("machinesExtra")
   const [copiedFixPrompt, setCopiedFixPrompt] = useState(false)
   const [updatingClis, setUpdatingClis] = useState(false)
   const isOnline = isPresenceOnline(machine.status)
@@ -72,10 +74,10 @@ export function MachineCard({
   )
   const showUpdateClisButton = upgradableRuntimeIds.length > 0 && Boolean(onTriggerMachineRuntimeUpdates)
   const updateClisLabel = updatingClis
-    ? "Updating…"
+    ? t("updating")
     : upgradableRuntimeIds.length === 1
-      ? "Update agent"
-      : `Update ${upgradableRuntimeIds.length} agents`
+      ? t("updateAgent")
+      : t("updateAgents", { count: upgradableRuntimeIds.length })
   const handleUpdateClis = async () => {
     if (!onTriggerMachineRuntimeUpdates || upgradableRuntimeIds.length === 0 || updatingClis) return
     setUpdatingClis(true)
@@ -86,27 +88,30 @@ export function MachineCard({
     }
   }
   const lastSeenLabel = useMemo(
-    () => machine.lastSeenAt === undefined ? "Checking last seen…" : machine.lastSeenAt ? `Last seen · ${timeAgo(machine.lastSeenAt)}` : "Not connected yet",
-    [machine.lastSeenAt]
+    () => machine.lastSeenAt === undefined ? t("checkingLastSeen") : machine.lastSeenAt ? t("lastSeen", { time: timeAgo(machine.lastSeenAt) }) : t("notConnectedYet"),
+    [machine.lastSeenAt, t]
   )
   const platformLabel = formatMachinePlatform(machine.platform, machine.arch)
   const displayName = machineName(machine)
   const copyLastRuntimeErrorPrompt = async () => {
     const requested = machine.lastRuntimeError?.requested?.trim() || null
     const prompt = buildRuntimeFixPrompt({
-      runtimeLabel: requested ? runtimeLabel(requested) : "your AI agent",
+      runtimeLabel: requested ? runtimeLabel(requested) : t("yourAiAgent"),
       runtimeId: requested,
       machineName: displayName,
       error: machine.lastRuntimeError
-        ? `Needed ${requested ?? "an AI agent"}, found: ${machine.lastRuntimeError.available.length > 0 ? machine.lastRuntimeError.available.join(", ") : "none"}`
+        ? t("neededFound", {
+            requested: requested ?? t("anAiAgent"),
+            available: machine.lastRuntimeError.available.length > 0 ? machine.lastRuntimeError.available.join(", ") : t("none"),
+          })
         : null,
     })
     try {
       await copyTextToClipboard(prompt)
       setCopiedFixPrompt(true)
-      toast.success("Fix prompt copied")
+      toast.success(t("fixPromptCopied"))
     } catch {
-      toast.error("Copy failed")
+      toast.error(t("copyFailed"))
     }
   }
   const hoverCapable = useHoverCapable()
@@ -114,7 +119,7 @@ export function MachineCard({
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Machine actions"
+      aria-label={t("machineActions")}
       data-testid={tid.machineActions(machine.id)}
       className="grid size-11 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8"
     >
@@ -139,7 +144,7 @@ export function MachineCard({
               <span className="truncate text-[15px] font-medium text-foreground">
                 {machineName(machine)}
               </span>
-              <PresenceStatus online={isOnline} known={machine.status !== undefined} label={machine.status === undefined ? "Checking…" : isOnline ? "Online" : "Offline"} />
+              <PresenceStatus online={isOnline} known={machine.status !== undefined} label={machine.status === undefined ? t("checking") : isOnline ? t("online") : t("offline")} />
             </div>
             <span className="truncate text-xs text-muted-foreground">
               {platformLabel}
@@ -169,12 +174,14 @@ export function MachineCard({
             {machine.lastRuntimeError && (
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/20 bg-destructive/5 p-2 text-xs text-destructive">
                 <div className="min-w-0 flex-1">
-                  <span className="font-medium">AI agent not ready</span>
+                  <span className="font-medium">{t("aiAgentNotReady")}</span>
                   <span className="ml-1 text-destructive/80">
-                    — needed {machine.lastRuntimeError.requested || "an AI agent"}, found:{" "}
-                    {machine.lastRuntimeError.available.length > 0
-                      ? machine.lastRuntimeError.available.join(", ")
-                      : "none"}
+                    {t("neededFoundShort", {
+                      requested: machine.lastRuntimeError.requested || t("anAiAgent"),
+                      available: machine.lastRuntimeError.available.length > 0
+                        ? machine.lastRuntimeError.available.join(", ")
+                        : t("none"),
+                    })}
                   </span>
                 </div>
                 <Button
@@ -185,7 +192,7 @@ export function MachineCard({
                   onClick={() => void copyLastRuntimeErrorPrompt()}
                 >
                   {copiedFixPrompt ? <Check className="size-3" aria-hidden /> : <Copy className="size-3" aria-hidden />}
-                  {copiedFixPrompt ? "Copied" : "Copy fix prompt"}
+                  {copiedFixPrompt ? t("copied") : t("copyFixPrompt")}
                 </Button>
               </div>
             )}
@@ -211,7 +218,7 @@ export function MachineCard({
             {hoverCapable ? (
               <Tooltip>
                 <DropdownMenuTrigger render={<TooltipTrigger render={actionsTriggerButton} />} />
-                <TooltipContent>Machine actions</TooltipContent>
+                <TooltipContent>{t("machineActions")}</TooltipContent>
               </Tooltip>
             ) : (
               <DropdownMenuTrigger render={actionsTriggerButton} />
@@ -223,7 +230,7 @@ export function MachineCard({
                   onClick={onRefresh}
                   disabled={refreshing || stopping}
                 >
-                  {refreshing ? "Restarting…" : "Restart…"}
+                  {refreshing ? t("restarting") : t("restart")}
                 </DropdownMenuItem>
               )}
               {onUpdate && (
@@ -232,22 +239,22 @@ export function MachineCard({
                   onClick={onUpdate}
                   disabled={refreshing}
                 >
-                  Install update…
+                  {t("installUpdateEllipsis")}
                 </DropdownMenuItem>
               )}
               {isOnline ? (
                 onStop && (
                   <DropdownMenuItem data-testid={tid.machineStop(machine.id)} onClick={onStop} disabled={stopping || refreshing}>
-                    {stopping ? "Disconnecting…" : "Disconnect…"}
+                    {stopping ? t("disconnecting") : t("disconnectEllipsis")}
                   </DropdownMenuItem>
                 )
               ) : (
                 <DropdownMenuItem onClick={onReconnect} disabled={refreshing}>
-                  Reconnect…
+                  {t("reconnectEllipsis")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={onDelete} disabled={refreshing} className="text-destructive">
-                Delete
+                {t("delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -262,7 +269,7 @@ export function MachineCard({
             data-onboarding-id={machine.id}
             onClick={onReconnect}
           >
-            Reconnect
+            {t("reconnect")}
           </Button>
         </div>
       )}

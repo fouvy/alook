@@ -10,6 +10,7 @@ import { isPresenceOnline } from "@alook/shared"
 import { useBots } from "@/hooks/community/use-bots"
 import { useMachines } from "@/hooks/community/use-machines"
 import { useBotPii } from "@/hooks/community/use-bot-pii"
+import { useTranslations } from "@/hooks/use-locale"
 import { useRequestedBotSelection } from "@/hooks/community/use-requested-bot-selection"
 import { Button } from "@/components/ui/button"
 import { ConversationResolutionErrorFrame } from "../channels/conversation-resolution-error-frame"
@@ -30,6 +31,7 @@ function ReconnectMachineButton({
   machineId: string
   onReconnectMachine?: () => void
 }) {
+  const t = useTranslations("privacy")
   if (onReconnectMachine) {
     return (
       <Button
@@ -39,7 +41,7 @@ function ReconnectMachineButton({
         className="min-h-11 shrink-0 sm:min-h-8"
         onClick={onReconnectMachine}
       >
-        Reconnect machine
+        {t("reconnectMachine")}
       </Button>
     )
   }
@@ -47,6 +49,7 @@ function ReconnectMachineButton({
 }
 
 function DefaultReconnectMachineButton({ machineId }: { machineId: string }) {
+  const t = useTranslations("privacy")
   const uiHandlers = useUiHandlers()
   return (
     <Button
@@ -59,7 +62,7 @@ function DefaultReconnectMachineButton({ machineId }: { machineId: string }) {
         uiHandlers.navigatePath?.(`/c/me/machines?reconnect=${encodeURIComponent(machineId)}`)
       }}
     >
-      Reconnect machine
+      {t("reconnectMachine")}
     </Button>
   )
 }
@@ -81,6 +84,7 @@ function BotPipeline({
   onDismissFilterHighlight?: () => void
   onReconnectMachine?: () => void
 }) {
+  const t = useTranslations("privacy")
   const pii = useBotPii(botId, machineId, online)
   const { startPrompt, pending: startingPreset } = useBotPiiChatStarter(botId)
   const [input, setInput] = useAtom(useCreateAtom(""))
@@ -97,7 +101,7 @@ function BotPipeline({
   return (
     <BotPiiWorkspace
       action={<BotPiiChatAction botId={botId} />}
-      reload={<Button variant="outline" className="gap-2" aria-busy={pii.pending && !pii.previewPending} disabled={pii.pending || !online} onClick={() => { void pii.reload() }}><RefreshCw aria-hidden="true" className={pii.pending && !pii.previewPending ? "animate-spin motion-reduce:animate-none" : undefined} />Reload filters</Button>}
+      reload={<Button variant="outline" className="gap-2" aria-busy={pii.pending && !pii.previewPending} disabled={pii.pending || !online} onClick={() => { void pii.reload() }}><RefreshCw aria-hidden="true" className={pii.pending && !pii.previewPending ? "animate-spin motion-reduce:animate-none" : undefined} />{t("reloadFilters")}</Button>}
       playground={<BotPiiPlayground value={input} onValueChange={value => { setInput(value); pii.clearPreview() }}
         result={pii.output} triggeredFilters={pii.triggeredFilters} pending={pii.previewPending} error={pii.previewError ?? pii.unavailable}
         disabled={pii.pending || !pii.snapshot || Boolean(pii.unavailable)} onRun={() => { void pii.preview(input) }} />}
@@ -114,16 +118,17 @@ function BotPipeline({
             {reconnectAction}
           </div>
         )
-        : <div role="status" aria-label="Loading filters" className="flex flex-col gap-4">{[0, 1, 2].map(id => <Skeleton key={id} className="h-24 w-full rounded-md" />)}</div>}
+        : <div role="status" aria-label={t("loadingFilters")} className="flex flex-col gap-4">{[0, 1, 2].map(id => <Skeleton key={id} className="h-24 w-full rounded-md" />)}</div>}
     </BotPiiWorkspace>
   )
 }
 
 // Mounted only in the no-bots empty state, so the route hooks stay out of the bot pipeline.
 function OpenBotsButton() {
+  const t = useTranslations("privacy")
   const uiHandlers = useUiHandlers()
   const { router } = useCommunityModuleLocation()
-  return <Button onClick={() => { uiHandlers.cancelPendingNavigation?.(); router.push("/c/me/bots") }}>Open My Bots</Button>
+  return <Button onClick={() => { uiHandlers.cancelPendingNavigation?.(); router.push("/c/me/bots") }}>{t("openMyBots")}</Button>
 }
 
 export function BotPiiView({
@@ -139,6 +144,7 @@ export function BotPiiView({
   onDismissFilterHighlight?: (botId?: string) => void
   onReconnectMachine?: (machineId: string) => void
 } = {}) {
+  const t = useTranslations("privacy")
   const owner = useCommunityWsStore(state => `${state.profileViewerId}:${state.profileAccountEpoch}`)
   const bots = useBots()
   const machines = useMachines()
@@ -148,8 +154,8 @@ export function BotPiiView({
     setDismissedFilterKey(null)
   }
   const selected = bots.bots.find(bot => bot.id === chosenId) ?? bots.bots[0]
-  if (bots.isPending || bots.profilesPending) return <BotPiiSkeleton includeHeader={false} label="Loading bots" />
-  if (bots.isError && !bots.data) return <div className="flex min-h-0 flex-1 flex-col p-6"><div data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex min-h-0 flex-1 flex-col`}><ConversationResolutionErrorFrame as="div" title="Could not load your bots." retrying={bots.isFetching} onRetry={() => { void bots.refetch() }} /></div></div>
+  if (bots.isPending || bots.profilesPending) return <BotPiiSkeleton includeHeader={false} label={t("loadingBots")} />
+  if (bots.isError && !bots.data) return <div className="flex min-h-0 flex-1 flex-col p-6"><div data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex min-h-0 flex-1 flex-col`}><ConversationResolutionErrorFrame as="div" title={t("couldNotLoadBots")} retrying={bots.isFetching} onRetry={() => { void bots.refetch() }} /></div></div>
   const machine = machines.machines.find(item => item.id === selected?.machineId)
   const matchesRequestedBot = Boolean(selected && (!requestedBotId || selected.id === requestedBotId))
   const filterKey = selected && requestedFilterId && matchesRequestedBot ? `${selected.id}:${requestedFilterId}` : null
@@ -166,7 +172,7 @@ export function BotPiiView({
   return (
     <BotPiiPanel bots={bots.bots} selectedId={selected?.id ?? ""} onSelect={handleSelectBot} emptyAction={<OpenBotsButton />}>
       {selected && machines.isPending ? <Skeleton className="h-20 w-full" />
-        : selected && machine?.status === undefined ? <div role="status" className="flex flex-col items-start gap-3"><p className="text-sm text-muted-foreground">Could not confirm this machine’s status.</p><Button variant="outline" onClick={() => { void machines.refetch() }}>Retry</Button></div>
+        : selected && machine?.status === undefined ? <div role="status" className="flex flex-col items-start gap-3"><p className="text-sm text-muted-foreground">{t("couldNotConfirmMachineStatus")}</p><Button variant="outline" onClick={() => { void machines.refetch() }}>{t("retry")}</Button></div>
         : selected ? <BotPipeline key={`${owner}:${selected.id}:${selected.machineId}`} botId={selected.id} botName={selected.name} machineId={selected.machineId} online={isPresenceOnline(machine?.status)} highlightedFilterId={activeHighlightedFilterId} onDismissFilterHighlight={handleDismissFilterHighlight} onReconnectMachine={onReconnectMachine ? () => onReconnectMachine(selected.machineId) : undefined} /> : null}
     </BotPiiPanel>
   )
