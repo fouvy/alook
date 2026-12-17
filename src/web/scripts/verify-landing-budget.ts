@@ -112,8 +112,10 @@ export const PUBLIC_ROUTE_BUDGETS: readonly (PublicRouteAssetBudget & {
     kind: "html",
     relPaths: ["server/app/pricing.html"],
     maxJsChunkCount: 29,
-    maxJsRawBytes: 1305 * 1024,
-    maxJsGzipBytes: 420 * 1024,
+    // i18n: en+zh message catalogs ride in the initial client chunk; headroom
+    // on top of the previous 1305 / 420 KiB baseline.
+    maxJsRawBytes: 1450 * 1024,
+    maxJsGzipBytes: 465 * 1024,
     maxCssFileCount: 7,
     maxCssRawBytes: 450 * 1024,
     maxCssGzipBytes: 77 * 1024,
