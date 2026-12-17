@@ -14,21 +14,22 @@ import { Field } from "@/components/ui/field"
 import type { NativeOauthHandle } from "@/hooks/use-native-oauth"
 import { signIn } from "@/lib/auth-client"
 import { type LoginMethod } from "@/lib/last-login-method"
+import { useTranslations } from "@/hooks/use-locale"
 import {
   createNativeOauthController,
   nativeOauthBrowserDeps,
   type NativeOauthView,
 } from "@/lib/native-oauth-client"
 
-const messages = {
-  start_failed: "Couldn't open sign-in. Try again.",
-  expired: "This sign-in attempt expired. Try again.",
-  denied: "Sign-in was cancelled in your browser. You can try again.",
-  invalid_callback: "That sign-in link wasn't valid. Waiting for your browser to finish.",
-  handoff_incomplete: "Sign-in finished in your browser, but didn't return to Alook. Open Alook from your browser or try again.",
-  retry_required: "Couldn't confirm sign-in. Try again to start a new attempt.",
-  unavailable: "Sign-in is unavailable. Try again or use email.",
-  apple_update_required: "Update Alook to continue with Apple. GitHub, Google, and email still work.",
+const MESSAGE_KEYS = {
+  start_failed: "socialStartFailed",
+  expired: "socialExpired",
+  denied: "socialDenied",
+  invalid_callback: "socialInvalidCallback",
+  handoff_incomplete: "socialHandoffIncomplete",
+  retry_required: "socialRetryRequired",
+  unavailable: "socialUnavailable",
+  apple_update_required: "socialAppleUpdateRequired",
 } as const
 
 function buildOauthErrorCallbackUrl(provider: NativeOauthProvider, postLoginUrl: string): string {
@@ -57,6 +58,7 @@ export function SocialSignIn({
   const browserState = useCreateAtom<{ provider: NativeOauthProvider | null; failed: boolean }>({ provider: null, failed: false })
   const [browser, setBrowser] = useAtom(browserState)
   const [localLastProvider, setLocalLastProvider] = useAtom(useCreateAtom<NativeOauthProvider>("github"))
+  const t = useTranslations("auth")
   const native = nativeOauth ? nativeOauth.view : localNative
   const lastProvider = nativeOauth ? nativeOauth.lastProvider : localLastProvider
 
@@ -137,17 +139,17 @@ export function SocialSignIn({
   const unsupported = native?.phase === "unsupported"
   const appleUpdateRequired = native?.message === "apple_update_required"
   const text = browser.failed
-    ? messages.start_failed
+    ? t("socialStartFailed")
     : unsupported
-    ? "Update Alook to use social sign-in. You can still use email."
+    ? t("socialUpdateRequired")
     : native?.message
-    ? messages[native.message]
+    ? t(MESSAGE_KEYS[native.message as keyof typeof MESSAGE_KEYS])
     : native?.phase === "preparing"
-    ? "Opening sign-in in your browser…"
+    ? t("socialOpeningBrowser")
     : native?.phase === "exchanging" || native?.phase === "checking_status"
-    ? "Confirming sign-in…"
+    ? t("socialConfirming")
     : native?.phase === "waiting"
-    ? "Finish signing in in your browser."
+    ? t("socialFinishInBrowser")
     : undefined
 
   const providers: {
@@ -158,13 +160,13 @@ export function SocialSignIn({
   }[] = [
     {
       id: "github",
-      label: "Continue with GitHub",
+      label: t("continueWithGithub"),
       disabled: busy || unsupported,
       icon: <SiGithub className="size-4" aria-hidden />,
     },
     {
       id: "google",
-      label: "Continue with Google",
+      label: t("continueWithGoogle"),
       disabled: busy || unsupported,
       icon: <SiGoogle className="size-4" aria-hidden />,
     },
@@ -172,7 +174,7 @@ export function SocialSignIn({
       ? [
           {
             id: "apple" as const,
-            label: "Continue with Apple",
+            label: t("continueWithApple"),
             disabled: busy || unsupported || appleUpdateRequired,
             icon: <SiApple className="size-4" aria-hidden />,
           },
@@ -215,7 +217,7 @@ export function SocialSignIn({
                   data-testid={`last-used-${provider.id}`}
                   className="pointer-events-none absolute -top-2 right-3 rounded-md border border-border bg-background px-1.5 text-[10px] leading-4 font-medium text-muted-foreground peer-disabled:opacity-50"
                 >
-                  Last used
+                  {t("lastUsed")}
                 </span>
               ) : null}
             </div>

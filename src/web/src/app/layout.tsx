@@ -19,6 +19,7 @@ import { communityShellLayoutBootstrapScript } from "@/components/community/shel
 import { businessDocumentVersionBootstrapScript } from "@/lib/service-worker/business-upgrade";
 import { DEFAULT_THEME_PACK_ID, THEME_MODE_ATTR, themePackBootstrapScript } from "@/lib/theme/registry";
 import { textScaleBootstrapScript } from "@/lib/theme/text-scale";
+import { localeBootstrapScript } from "@/lib/i18n/locale";
 import { ThemePackProvider } from "@/lib/theme/theme-context";
 import { WEB_BUILD_ID } from "@/lib/web-build";
 import { caveat, dmMono, dmSans, instrumentSerif, literata, vt323 } from "./fonts";
@@ -44,6 +45,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: communityShellLayoutBootstrapScript }} />
         <script dangerouslySetInnerHTML={{ __html: themePackBootstrapScript }} />
         <script dangerouslySetInnerHTML={{ __html: textScaleBootstrapScript }} />
+        <script dangerouslySetInnerHTML={{ __html: localeBootstrapScript }} />
         <link rel="manifest" href="/manifest.json" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

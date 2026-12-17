@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { fireEvent, render, screen, within } from "@/test/react-dom-harness"
 import { TEXT_SCALE_ATTR, TEXT_SCALE_STORAGE_KEY } from "@/lib/theme/text-scale"
+import { LOCALE_ATTR, LOCALE_STORAGE_KEY } from "@/lib/i18n/locale"
 import { AppearanceSettings } from "./appearance-settings"
 
 const state = vi.hoisted(() => ({
@@ -15,6 +16,8 @@ beforeEach(() => {
   state.setTheme.mockReset()
   document.documentElement.removeAttribute(TEXT_SCALE_ATTR)
   window.localStorage.removeItem(TEXT_SCALE_STORAGE_KEY)
+  document.documentElement.setAttribute(LOCALE_ATTR, "en")
+  window.localStorage.removeItem(LOCALE_STORAGE_KEY)
 })
 
 afterEach(() => {
@@ -52,4 +55,16 @@ it("updates root text scale preference from the Text size group", () => {
   fireEvent.click(within(textSizeGroup).getByRole("button", { name: "Large" }))
   expect(document.documentElement.getAttribute(TEXT_SCALE_ATTR)).toBe("large")
   expect(within(textSizeGroup).getByRole("button", { name: "Large" })).toHaveAttribute("aria-pressed", "true")
+})
+
+it("switches the interface language from the Language group", () => {
+  render(<AppearanceSettings />)
+  const languageGroup = screen.getByRole("group", { name: "Language" })
+  expect(within(languageGroup).getAllByRole("button")).toHaveLength(2)
+  expect(within(languageGroup).getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true")
+
+  fireEvent.click(within(languageGroup).getByRole("button", { name: "简体中文" }))
+  expect(document.documentElement.getAttribute(LOCALE_ATTR)).toBe("zh")
+  expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("zh")
+  expect(within(languageGroup).getByRole("button", { name: "简体中文" })).toHaveAttribute("aria-pressed", "true")
 })

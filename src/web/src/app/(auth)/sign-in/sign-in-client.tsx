@@ -6,6 +6,7 @@ import { takeLandingSignInCta } from "@/lib/landing-sign-in-cta"
 import { useAtom, useCreateAtom } from "@tanstack/react-store"
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, type RefObject } from "react"
 import { useSearchParams } from "next/navigation"
+import { useTranslations } from "@/hooks/use-locale"
 import { useAuthPageState } from "@/hooks/use-auth-page-state"
 import { useCountdownSeconds } from "@/hooks/use-countdown-seconds"
 import { useHydratedClient } from "@/hooks/use-hydrated-client"
@@ -80,19 +81,20 @@ type StepViewState =
 
 const STEP_SLIDE_FALLBACK_MS = 560
 
-const SIGN_IN_STEPS = [
-  { step: "1", label: "Create room" },
-  { step: "2", label: "Connect AI" },
-  { step: "3", label: "Invite & chat" },
+const SIGN_IN_STEP_KEYS = [
+  { step: "1", key: "step1" },
+  { step: "2", key: "step2" },
+  { step: "3", key: "step3" },
 ] as const
 
 function SignInSteps() {
+  const t = useTranslations("auth")
   return (
     <ol
-      aria-label="What happens next"
+      aria-label={t("whatHappensNext")}
       className="flex w-full items-center justify-between gap-1 text-xs text-muted-foreground"
     >
-      {SIGN_IN_STEPS.map((item, index) => (
+      {SIGN_IN_STEP_KEYS.map((item, index) => (
         <Fragment key={item.step}>
           {index > 0 ? (
             <li aria-hidden="true" className="shrink-0 text-muted-foreground/50">
@@ -103,7 +105,7 @@ function SignInSteps() {
             <Kbd className="h-5 min-w-5 px-1.5 font-mono text-xs font-semibold text-foreground">
               {item.step}
             </Kbd>
-            <span className="font-medium text-foreground">{item.label}</span>
+            <span className="font-medium text-foreground">{t(item.key)}</span>
           </li>
         </Fragment>
       ))}
@@ -128,6 +130,7 @@ function TurnstileSlot({
   testId: string
   className: string
 }) {
+  const t = useTranslations("auth")
   return (
     <div className={className}>
       <div
@@ -137,7 +140,7 @@ function TurnstileSlot({
       />
       {failed ? (
         <div className="mt-1 flex items-center justify-between gap-2">
-          <FieldError>Verification check failed to load.</FieldError>
+          <FieldError>{t("verificationFailedToLoad")}</FieldError>
           <Button
             variant="ghost"
             size="sm"
@@ -145,7 +148,7 @@ function TurnstileSlot({
             className="h-7 shrink-0 px-2 text-xs"
             onClick={onRetry}
           >
-            Retry
+            {t("retry")}
           </Button>
         </div>
       ) : null}
@@ -174,6 +177,7 @@ function SignInForm({
   oauthError?: string | null
   oauthProvider?: NativeOauthProvider | null
 }) {
+  const t = useTranslations("auth")
   const hydrated = useHydratedClient()
 
   useEffect(() => {
@@ -371,11 +375,11 @@ function SignInForm({
       if (error) {
         failed("send_code", error)
         if (error.status !== 429) {
-          const message = error.message ?? "Failed to send code"
+          const message = error.message ?? t("failedToSend")
           if (isResend) setOtpError(message)
           else setEmailError(message)
         } else if (parsedRetryAfter == null) {
-          const fallback = error.message ?? "Too many requests. Please try again shortly."
+          const fallback = error.message ?? t("tooManyRequestsShort")
           if (isResend) setOtpError(fallback)
           else setEmailError(fallback)
         }
@@ -389,8 +393,8 @@ function SignInForm({
       }
     } catch (error) {
       failed("send_code", error)
-      if (isResend) setOtpError("Failed to send code")
-      else setEmailError("Failed to send code")
+      if (isResend) setOtpError(t("failedToSend"))
+      else setEmailError(t("failedToSend"))
     } finally {
       if (turnstileEnabled && (isResend || !succeeded)) activeTurnstile.reset()
     }
@@ -413,7 +417,7 @@ function SignInForm({
       })
       if (error) {
         failed("verify_code", error)
-        setOtpError(error.message ?? "Invalid code")
+        setOtpError(error.message ?? t("invalidCode"))
         setCode("")
       } else {
         rememberLastLoginMethod("email")
@@ -424,7 +428,7 @@ function SignInForm({
       }
     } catch (error) {
       failed("verify_code", error)
-      setOtpError("Invalid code")
+      setOtpError(t("invalidCode"))
       setCode("")
     }
     setLoading(false)
@@ -439,7 +443,7 @@ function SignInForm({
     )
     if (signInErr) {
       if (signInErr.code === "ACCOUNT_DELETED") {
-        setEmailError(signInErr.message ?? "This account has been deleted and cannot sign in.")
+        setEmailError(signInErr.message ?? t("accountDeletedBody"))
         setLoading(false)
         return
       }
@@ -448,7 +452,7 @@ function SignInForm({
         { onError: () => {} },
       )
       if (signUpErr) {
-        setEmailError(signUpErr.message ?? "Failed to sign in")
+        setEmailError(signUpErr.message ?? t("failedToSignIn"))
         setLoading(false)
         return
       }
@@ -460,13 +464,13 @@ function SignInForm({
 
   const isCoolingDown = retryAfter != null
   const emailFeedback = isCoolingDown
-    ? `Too many requests. Try again in ${retryAfter}s.`
+    ? t("tooManyRequestsSeconds", { seconds: retryAfter ?? 0 })
     : emailError
   const sendLabel = loading
-    ? "Sending..."
+    ? t("sending")
     : isCoolingDown
-    ? `Wait ${retryAfter}s`
-    : "Continue"
+    ? t("waitSeconds", { seconds: retryAfter ?? 0 })
+    : t("continue")
   const isEmailLastUsed = lastUsedMethod === "email"
   const methodsTransition = viewState.endsWith("methods") && viewState !== "methods"
   const isTransitioning = viewState.startsWith("prepare-") || viewState.startsWith("sliding-")
@@ -539,23 +543,23 @@ function SignInForm({
                       <div>
                         <div className="text-sm font-medium">
                           {accountDeletionPending
-                            ? "Account deletion requested"
-                            : "Account deleted"}
+                            ? t("accountDeletionRequested")
+                            : t("accountDeleted")}
                         </div>
                         <p className="mt-0.5 text-sm text-muted-foreground">
                           {accountDeletionPending
-                            ? "Sign-in is disabled. We’re stopping billing and removing your data. Cleanup will retry automatically."
-                            : "Your account and its data were removed."}
+                            ? t("accountDeletionPendingBody")
+                            : t("accountDeletedBody")}
                         </p>
                       </div>
                     </div>
                   ) : null}
 
                   <h1
-                    aria-label="Welcome to Alook"
+                    aria-label={t("welcome") + " Alook"}
                     className="mb-0 flex w-full items-center justify-start gap-2 text-left text-[1.375rem] leading-7 font-semibold tracking-tight whitespace-nowrap sm:mb-4 sm:text-2xl sm:leading-8 [@media(min-height:740px)]:mb-4"
                   >
-                    <span>Welcome to</span>
+                    <span>{t("welcome")}</span>
                     <Image
                       src="/alook.svg"
                       alt=""
@@ -583,17 +587,17 @@ function SignInForm({
                   ) : null}
 
                   <FieldSeparator className="*:data-[slot=field-separator-content]:text-xs">
-                    or
+                    {t("or")}
                   </FieldSeparator>
 
                 <div className="relative">
                   <Button variant="outline" size="lg" type="button" aria-describedby={isEmailLastUsed ? "last-used-email-badge" : undefined} className="h-11 w-full justify-start px-4 text-sm font-medium" disabled={!hydrated} onClick={() => switchMethodsStep("email")}>
-                    <span className="flex items-center gap-2"><span className="grid h-9 w-6 place-items-center"><Mail className="size-4" aria-hidden /></span>Continue with email</span>
+                    <span className="flex items-center gap-2"><span className="grid h-9 w-6 place-items-center"><Mail className="size-4" aria-hidden /></span>{t("continueWithEmail")}</span>
                   </Button>
-                  {isEmailLastUsed ? <span id="last-used-email-badge" data-testid="last-used-email" className="pointer-events-none absolute -top-2 right-3 rounded-md border border-border bg-background px-1.5 text-[10px] leading-4 font-medium text-muted-foreground">Last used</span> : null}
+                  {isEmailLastUsed ? <span id="last-used-email-badge" data-testid="last-used-email" className="pointer-events-none absolute -top-2 right-3 rounded-md border border-border bg-background px-1.5 text-[10px] leading-4 font-medium text-muted-foreground">{t("lastUsed")}</span> : null}
                 </div>
                 <p className="pt-1 text-left text-xs leading-relaxed text-muted-foreground">
-                  Free to start, no card required. Your AI agents and files stay on your computer.
+                  {t("freeToStart")}
                 </p>
                 <SignInSteps />
                 <SignInTermsNotice />
@@ -613,10 +617,10 @@ function SignInForm({
               <FieldGroup className="gap-4">
                 <Button variant="ghost" type="button" className="h-11 w-fit gap-2" disabled={loading || isTransitioning} onClick={() => switchMethodsStep("methods")}>
                   <ArrowLeft className="size-4" aria-hidden />
-                  Back
+                  {t("back")}
                 </Button>
-                <h1 className="text-2xl font-semibold tracking-tight">Continue with email</h1>
-                <p className="text-sm text-muted-foreground">We’ll send you a sign-in code.</p>
+                <h1 className="text-2xl font-semibold tracking-tight">{t("continueWithEmail")}</h1>
+                <p className="text-sm text-muted-foreground">{t("sendCodeIntro")}</p>
                   <form noValidate onSubmit={handleEmailSubmit}>
                     <fieldset disabled={isTransitioning} className="flex flex-col gap-2">
                       <SignInEmailField
@@ -649,7 +653,7 @@ function SignInForm({
                           }
                           className="h-11 w-full justify-center px-4 text-sm font-medium"
                         >
-                          {isProd ? sendLabel : loading ? "Signing in..." : "Sign in"}
+                          {isProd ? sendLabel : loading ? t("signingIn") : t("signIn")}
                         </Button>
 
                       </div>
@@ -674,10 +678,10 @@ function SignInForm({
                 <div className="mb-4 flex flex-col items-center gap-2 text-center sm:mb-0 [@media(max-height:579px)]:mb-0">
                   <Logo size="lg" iconOnly className="size-11 justify-center rounded-lg" />
                   <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    Check your email
+                    {t("checkYourEmail")}
                   </h1>
                   <p className="max-w-full wrap-break-word text-sm text-muted-foreground">
-                    We sent a code to{" "}
+                    {t("codeSentTo")}{" "}
                     <strong className="font-medium text-foreground">{email}</strong>
                   </p>
                 </div>
@@ -689,7 +693,7 @@ function SignInForm({
                   onChange={handleVerifyCode}
                 />
                 <p className="text-center text-xs text-muted-foreground">
-                  Didn&apos;t get it? Check your spam folder or resend.
+                  {t("didntGetIt")}
                 </p>
                 <div className="flex flex-col gap-1.5">
                   {turnstileEnabled ? (
@@ -715,8 +719,8 @@ function SignInForm({
                     onClick={() => void sendCode(email, { resend: true })}
                   >
                     {(retryAfter ?? resendCooldown) != null
-                      ? `Resend code (${retryAfter ?? resendCooldown}s)`
-                      : "Resend code"}
+                      ? t("resendCodeWithSeconds", { seconds: retryAfter ?? resendCooldown ?? 0 })
+                      : t("resendCode")}
                   </Button>
                   <Button
                     variant="ghost"
@@ -725,7 +729,7 @@ function SignInForm({
                     disabled={isTransitioning}
                     onClick={returnToEmailStep}
                   >
-                    Use a different email
+                    {t("useDifferentEmail")}
                   </Button>
                 </div>
               </FieldGroup>

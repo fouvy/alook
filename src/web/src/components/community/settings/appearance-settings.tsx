@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field"
 import { useHydratedClient } from "@/hooks/use-hydrated-client"
 import { useTextScale } from "@/hooks/use-text-scale"
+import { useLocaleId, useTranslations } from "@/hooks/use-locale"
 import styles from "./appearance-settings.module.css"
 
 const THEME_OPTIONS = [
@@ -17,6 +18,8 @@ const THEME_OPTIONS = [
 export function AppearanceSettings() {
   const { theme, setTheme } = useTheme()
   const { scaleId, setScaleId, options: textScaleOptions } = useTextScale()
+  const { localeId, setLocaleId, options: localeOptions } = useLocaleId()
+  const t = useTranslations("settings")
   const mounted = useHydratedClient()
   const active = mounted ? (theme ?? "system") : undefined
 
@@ -57,6 +60,26 @@ export function AppearanceSettings() {
         </div>
         <FieldDescription className="text-center text-xs">
           Scales interface and message typography while respecting browser zoom.
+        </FieldDescription>
+      </FieldSet>
+      <FieldSet className="min-w-0 gap-2">
+        <FieldLegend variant="label" className="mb-1.5 text-xs font-normal text-muted-foreground">
+          {t("language")}
+        </FieldLegend>
+        <div className={styles.switch}>
+          {localeOptions.map((option) => (
+            <Button
+              key={option.id}
+              variant={mounted && localeId === option.id ? "secondary" : "ghost"}
+              onClick={() => setLocaleId(option.id)}
+              aria-pressed={mounted ? localeId === option.id : undefined}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+        <FieldDescription className="text-center text-xs">
+          {t("languageDescription")}
         </FieldDescription>
       </FieldSet>
     </div>
