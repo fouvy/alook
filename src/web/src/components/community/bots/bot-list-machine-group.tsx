@@ -16,6 +16,7 @@ import type { BotListController, BotMachineGroup } from "./bot-list-types"
 import { getTranslator } from "@/hooks/use-locale"
 
 function BotActionsMenuTrigger() {
+  const t = getTranslator("bots")
   return (
     <Tooltip>
       <DropdownMenuTrigger
@@ -25,7 +26,7 @@ function BotActionsMenuTrigger() {
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Bot actions"
+                aria-label={t("botActions")}
                 className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <MoreVertical className="size-4" />
@@ -34,7 +35,7 @@ function BotActionsMenuTrigger() {
           />
         }
       />
-      <TooltipContent>Bot actions</TooltipContent>
+      <TooltipContent>{t("botActions")}</TooltipContent>
     </Tooltip>
   )
 }
@@ -64,7 +65,7 @@ export function renderBotMachineGroup(
             type="button"
             className="flex min-w-0 items-center gap-2 rounded-md text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             aria-expanded={!collapsed}
-            aria-label={`${collapsed ? "Expand" : "Collapse"} ${label}`}
+            aria-label={`${collapsed ? t("expand") : t("collapse")} ${label}`}
             onClick={() => {
               const expanding = collapsed
               controller.setCollapsedMachines((current) => {

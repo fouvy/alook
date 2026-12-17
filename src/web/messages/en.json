@@ -151,6 +151,9 @@
     "botsOwned": "{total} bots owned",
     "viewPlan": "View plan",
     "activeSlotsUsed": "{active} of {limit} active bot slots used",
-    "founder": "Founder"
+    "founder": "Founder",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "botActions": "Bot actions"
   }
 }

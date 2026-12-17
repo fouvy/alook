@@ -151,6 +151,9 @@
     "botsOwned": "已拥有 {total} 个机器人",
     "viewPlan": "查看计划",
     "activeSlotsUsed": "已使用 {active} / {limit} 个活跃机器人名额",
-    "founder": "创始者"
+    "founder": "创始者",
+    "collapse": "收起",
+    "expand": "展开",
+    "botActions": "机器人操作"
   }
 }
