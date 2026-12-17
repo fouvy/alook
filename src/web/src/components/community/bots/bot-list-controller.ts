@@ -18,6 +18,7 @@ import { commitCommunityApplicationHistory } from "@/lib/community/navigation/ap
 import { machineName as resolveMachineName } from "@/lib/community/bots/machine-name"
 import { useMachines } from "@/hooks/community/use-machines"
 import { botUsageOptions } from "@/lib/community/bots/bots"
+import { getTranslator } from "@/hooks/use-locale"
 import {
   useBots,
   useBotUsage,
@@ -120,7 +121,7 @@ export function useBotListController(): BotListController {
   const setActive = useSetBotActive()
   const createOrGetDm = useCreateOrGetDm()
   const { start: startBotChat, pending: startingBotChat } = useStartBotChat(source)
-  const createLabel = "Create a bot"
+  const createLabel = getTranslator("bots")("createBot")
   const planSummary = botsQuery.data?.plan && botsQuery.data.limit !== undefined && botsQuery.data.ownedCount !== undefined && botsQuery.data.activeCount !== undefined && botsQuery.data.isFounder !== undefined
     ? {
         plan: botsQuery.data.plan,

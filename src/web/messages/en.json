@@ -145,6 +145,12 @@
     "activate": "Activate",
     "restartAllConfirmTitle": "Restart all bots on {machine}?",
     "restartAllConfirmDesc": "Every bot on this machine will start a fresh session. Any that aren't currently running will wake up too.",
-    "chatWith": "Chat with {name}"
+    "chatWith": "Chat with {name}",
+    "activeBotsShort": "Active Bots",
+    "activeBotsPopover": "Active bots",
+    "botsOwned": "{total} bots owned",
+    "viewPlan": "View plan",
+    "activeSlotsUsed": "{active} of {limit} active bot slots used",
+    "founder": "Founder"
   }
 }

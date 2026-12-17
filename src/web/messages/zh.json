@@ -145,6 +145,12 @@
     "activate": "激活",
     "restartAllConfirmTitle": "重启 {machine} 上的所有机器人？",
     "restartAllConfirmDesc": "这台机器上的所有机器人都会开启新会话。当前未运行的机器人也会被唤醒。",
-    "chatWith": "与 {name} 聊天"
+    "chatWith": "与 {name} 聊天",
+    "activeBotsShort": "活跃机器人",
+    "activeBotsPopover": "活跃机器人",
+    "botsOwned": "已拥有 {total} 个机器人",
+    "viewPlan": "查看计划",
+    "activeSlotsUsed": "已使用 {active} / {limit} 个活跃机器人名额",
+    "founder": "创始者"
   }
 }
