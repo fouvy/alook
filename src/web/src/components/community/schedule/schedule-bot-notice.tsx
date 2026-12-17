@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { tid } from "@/lib/community/testids"
 import { ScheduleActorAvatar } from "./schedule-actor"
 import type { ScheduleActor } from "./schedule-types"
+import { useTranslations } from "@/hooks/use-locale"
 
 const NOTICE_ACTION_CLASS =
   "h-8 shrink-0 gap-1.5 rounded-full border border-border/75 bg-background/90 px-3 text-xs font-medium text-foreground shadow-none hover:bg-muted dark:border-white/12 dark:bg-white/6 dark:hover:bg-white/10 sm:h-7"
@@ -26,6 +27,7 @@ export function ScheduleBotNotice({
   askingBot?: boolean
   onOpenBots?: () => void
 }) {
+  const t = useTranslations("schedule")
   const [pickerOpen, setPickerOpen] = useState(false)
   const directBot = selectedBot ?? (bots.length === 1 ? bots[0] ?? null : null)
   const zeroBotsConfirmed = bots.length === 0 && !botsLoading
@@ -33,15 +35,15 @@ export function ScheduleBotNotice({
   return (
     <div
       role="note"
-      aria-label="How schedules are managed"
+      aria-label={t("howSchedulesManaged")}
       className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/50 bg-muted/35 px-4 py-2 dark:bg-white/3 sm:px-6"
     >
       <p className="flex min-w-0 items-start gap-2 text-xs leading-relaxed text-muted-foreground sm:items-center">
         <Bot className="mt-0.5 size-3.5 shrink-0 text-muted-foreground sm:mt-0" aria-hidden />
         <span>
           {zeroBotsConfirmed
-            ? "Schedules are set by your bots. Create a bot first to schedule tasks."
-            : "Schedules are set by your bots — ask a bot to add or update its tasks."}
+            ? t("schedulesByBotsZero")
+            : t("schedulesByBots")}
         </span>
       </p>
 
@@ -55,7 +57,7 @@ export function ScheduleBotNotice({
             onClick={onOpenBots}
             className={NOTICE_ACTION_CLASS}
           >
-            <span>Open My Bots</span>
+            <span>{t("openMyBots")}</span>
             <ExternalLink className="size-3 shrink-0 text-muted-foreground" aria-hidden />
           </Button>
         ) : null
@@ -71,7 +73,7 @@ export function ScheduleBotNotice({
           className={NOTICE_ACTION_CLASS}
         >
           <ScheduleActorAvatar actor={directBot} size={16} />
-          <span>{askingBot ? "Starting chat…" : `Ask ${directBot.name} to schedule`}</span>
+          <span>{askingBot ? t("startChat") : t("askBotToScheduleWith", { name: directBot.name })}</span>
           <ExternalLink className="size-3 shrink-0 text-muted-foreground" aria-hidden />
         </Button>
       ) : onAskBot ? (
@@ -89,12 +91,12 @@ export function ScheduleBotNotice({
               />
             }
           >
-            <span>{askingBot ? "Starting chat…" : "Ask a bot to schedule"}</span>
+            <span>{askingBot ? t("startChat") : t("askBotToSchedule")}</span>
             <ChevronDown className="size-3 shrink-0 text-muted-foreground" aria-hidden />
           </PopoverTrigger>
           <PopoverContent align="end" className="w-56 p-1.5">
             <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">
-              Choose a bot to message
+              {t("chooseBotToMessage")}
             </div>
             <div className="flex flex-col gap-0.5">
               {bots.map((bot) => (

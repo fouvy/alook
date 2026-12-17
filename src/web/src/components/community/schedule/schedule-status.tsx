@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { ChannelPill } from "@/components/community/messages/markdown/inline-marks"
 import { tagHue } from "@/lib/community/channels/tag-color"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "@/hooks/use-locale"
 import type {
   ScheduleOccurrenceRunStatus,
   ScheduleRecurrenceSummary,
@@ -57,11 +58,12 @@ export function ScheduleRecurrenceBadge({
   recurrence: ScheduleRecurrenceSummary
   compact?: boolean
 }) {
+  const t = useTranslations("schedule")
   if (!recurrence.recurring) {
     if (compact) return null
     return (
       <Badge variant="secondary" className={cn(SCHEDULE_BADGE_CLASS, "bg-muted text-muted-foreground")}>
-        One-time
+        {t("oneTime")}
       </Badge>
     )
   }
@@ -82,12 +84,13 @@ export function ScheduleSourceStatusBadge({
   runStatus?: ScheduleOccurrenceRunStatus | null
   compact?: boolean
 }) {
+  const t = useTranslations("schedule")
   if (source.accessible) return null
   if (runStatus === "blocked_access") return null
   return (
     <Badge variant="ghost" className={cn(SCHEDULE_BADGE_CLASS, "bg-warning/14 text-warning hover:bg-warning/14 hover:text-warning")}>
       <TriangleAlertIcon className="size-3 shrink-0" aria-hidden />
-      <span>{compact ? "Chat lost" : "Chat unavailable"}</span>
+      <span>{compact ? t("chatLost") : t("chatUnavailable")}</span>
     </Badge>
   )
 }
@@ -99,34 +102,35 @@ export function ScheduleRunStatusBadge({
   status?: ScheduleOccurrenceRunStatus | null
   className?: string
 }) {
+  const t = useTranslations("schedule")
   if (!status || status === "scheduled") return null
   switch (status) {
     case "completed":
       return (
         <Badge variant="ghost" className={cn(SCHEDULE_BADGE_CLASS, "bg-approval-pass/12 text-approval-pass hover:bg-approval-pass/12 hover:text-approval-pass", className)}>
           <Check className="size-3 shrink-0" aria-hidden />
-          <span>Completed</span>
+          <span>{t("completed")}</span>
         </Badge>
       )
     case "dispatched":
       return (
         <Badge variant="ghost" className={cn(SCHEDULE_BADGE_CLASS, "bg-primary/12 text-primary hover:bg-primary/12 hover:text-primary", className)}>
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />
-          <span>Running</span>
+          <span>{t("running")}</span>
         </Badge>
       )
     case "pending":
       return (
         <Badge variant="ghost" className={cn(SCHEDULE_BADGE_CLASS, "bg-warning/14 text-warning hover:bg-warning/14 hover:text-warning", className)}>
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
-          <span>Pending</span>
+          <span>{t("pending")}</span>
         </Badge>
       )
     case "blocked_access":
       return (
         <Badge variant="ghost" className={cn(SCHEDULE_BADGE_CLASS, "bg-warning/14 text-warning hover:bg-warning/14 hover:text-warning", className)}>
           <TriangleAlertIcon className="size-3 shrink-0" aria-hidden />
-          <span>Can&apos;t post</span>
+          <span>{t("cantPost")}</span>
         </Badge>
       )
   }

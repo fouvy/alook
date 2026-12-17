@@ -8,44 +8,13 @@ import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 import { ScheduleActorAvatar } from "./schedule-actor"
 import type { ScheduleActor } from "./schedule-types"
+import { useTranslations } from "@/hooks/use-locale"
 
 const SCHEDULE_STARTER_TEMPLATES = [
-  {
-    id: "daily-standup",
-    title: "Daily standup digest",
-    description: "Summarize channel updates every weekday at 9:00 AM.",
-    cadence: "Weekdays · 9:00 AM",
-    icon: FileText,
-    prompt:
-      "Set up a recurring schedule every weekday at 9:00 AM to summarize recent channel updates into a short standup digest. First confirm which channel to summarize and where to post it.",
-  },
-  {
-    id: "pr-ci-watch",
-    title: "PR & CI watch",
-    description: "Check open pull requests and failing checks every morning.",
-    cadence: "Weekdays · 10:00 AM",
-    icon: Activity,
-    prompt:
-      "Set up a recurring weekday 10:00 AM schedule to check open pull requests and failing CI runs, then report blockers. First ask which repository and conversation to post updates in.",
-  },
-  {
-    id: "weekly-recap",
-    title: "Weekly recap",
-    description: "Compile key decisions and open threads every Friday afternoon.",
-    cadence: "Fridays · 4:00 PM",
-    icon: Bookmark,
-    prompt:
-      "Set up a weekly Friday 4:00 PM schedule to compile a concise recap of decisions and open threads from the week. First ask which channels to include and where to post the recap.",
-  },
-  {
-    id: "custom-reminder",
-    title: "Custom reminder",
-    description: "Create a one-time or recurring reminder in any channel or DM.",
-    cadence: "Flexible",
-    icon: Bell,
-    prompt:
-      "Help me set up a custom one-time or recurring reminder. First ask me what you should remind me about, when it should run, and which conversation to post in.",
-  },
+  { id: "daily-standup", icon: FileText, titleKey: "templateDailyTitle", descKey: "templateDailyDesc", cadenceKey: "templateDailyCadence", promptKey: "templateDailyPrompt" },
+  { id: "pr-ci-watch", icon: Activity, titleKey: "templatePrTitle", descKey: "templatePrDesc", cadenceKey: "templatePrCadence", promptKey: "templatePrPrompt" },
+  { id: "weekly-recap", icon: Bookmark, titleKey: "templateWeeklyTitle", descKey: "templateWeeklyDesc", cadenceKey: "templateWeeklyCadence", promptKey: "templateWeeklyPrompt" },
+  { id: "custom-reminder", icon: Bell, titleKey: "templateCustomTitle", descKey: "templateCustomDesc", cadenceKey: "templateCustomCadence", promptKey: "templateCustomPrompt" },
 ] as const
 
 export function ScheduleEmptyCatalog({
@@ -67,6 +36,7 @@ export function ScheduleEmptyCatalog({
   onClearBotFilter?: () => void
   includeEmptyTestId?: boolean
 }) {
+  const t = useTranslations("schedule")
   const [expandedTemplateId, setExpandedTemplateId] = useState<string | null>(null)
   const directBot = selectedBot ?? (bots.length === 1 ? bots[0] ?? null : null)
 
@@ -76,7 +46,7 @@ export function ScheduleEmptyCatalog({
         <div className="flex flex-1 flex-col items-center justify-center px-6 py-12">
           <EmptyState
             icon={CalendarDays}
-            label="No scheduled tasks in this range."
+            label={t("noTasksInRangeDot")}
           />
         </div>
       )
@@ -85,8 +55,8 @@ export function ScheduleEmptyCatalog({
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-12">
         <EmptyState
           icon={Bot}
-          label="No scheduled tasks yet"
-          description="Schedules are run by your bots. Create a bot first to automate recurring digests, checks, and reminders."
+          label={t("noScheduledTasksYet")}
+          description={t("noScheduledTasksYetDesc")}
           action={
             onOpenBots ? (
               <Button
@@ -96,7 +66,7 @@ export function ScheduleEmptyCatalog({
                 className="min-h-11 sm:min-h-9"
                 onClick={onOpenBots}
               >
-                Create a bot
+                {t("createABot")}
               </Button>
             ) : undefined
           }
@@ -110,8 +80,8 @@ export function ScheduleEmptyCatalog({
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-12">
         <EmptyState
           icon={CalendarDays}
-          label={`No scheduled tasks for ${selectedBot.name} in this range`}
-          description={`Ask ${selectedBot.name} to set up a recurring or one-time schedule, or view all bots.`}
+          label={t("noTasksForBot", { name: selectedBot.name })}
+          description={t("noTasksForBotDesc", { name: selectedBot.name })}
           action={
             <>
               {onAskBot ? (
@@ -123,7 +93,7 @@ export function ScheduleEmptyCatalog({
                   className="min-h-11 sm:min-h-9"
                   onClick={() => onAskBot(selectedBot.id)}
                 >
-                  {askingBot ? "Starting chat…" : `Ask ${selectedBot.name}`}
+                  {askingBot ? t("startChat") : t("askBot", { name: selectedBot.name })}
                 </Button>
               ) : null}
               {onClearBotFilter ? (
@@ -134,7 +104,7 @@ export function ScheduleEmptyCatalog({
                   className="min-h-11 sm:min-h-9"
                   onClick={onClearBotFilter}
                 >
-                  Show all bots
+                  {t("showAllBots")}
                 </Button>
               ) : null}
             </>
@@ -153,9 +123,9 @@ export function ScheduleEmptyCatalog({
         <div className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
           <CalendarDays aria-hidden="true" className="size-6" />
         </div>
-        <h2 className="text-base font-medium text-foreground">No scheduled tasks in this range</h2>
+        <h2 className="text-base font-medium text-foreground">{t("noTasksInRange")}</h2>
         <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
-          Pick a starter schedule to start a chat with {directBot ? directBot.name : "one of your bots"}, or ask a bot to schedule anything.
+          {directBot ? t("pickStarterBot", { name: directBot.name }) : t("pickStarter")}
         </p>
       </div>
 
@@ -179,7 +149,7 @@ export function ScheduleEmptyCatalog({
                 onClick={() => {
                   if (!onAskBot || askingBot) return
                   if (directBot) {
-                    onAskBot(directBot.id, template.prompt)
+                    onAskBot(directBot.id, t(template.promptKey))
                     return
                   }
                   setExpandedTemplateId((current) => (current === template.id ? null : template.id))
@@ -189,20 +159,20 @@ export function ScheduleEmptyCatalog({
                 <div className="flex w-full items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
                     <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-                    {template.title}
+                    {t(template.titleKey)}
                   </span>
                   <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                    {template.cadence}
+                    {t(template.cadenceKey)}
                   </span>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  {template.description}
+                  {t(template.descKey)}
                 </p>
               </button>
 
               {isExpanded && onAskBot ? (
                 <div className="flex flex-wrap items-center gap-1.5 border-t border-border/50 px-4 py-2.5">
-                  <span className="mr-1 text-xs text-muted-foreground">Choose bot:</span>
+                  <span className="mr-1 text-xs text-muted-foreground">{t("chooseBot")}</span>
                   {bots.map((bot) => (
                     <Button
                       key={bot.id}
@@ -213,7 +183,7 @@ export function ScheduleEmptyCatalog({
                       className="min-h-11 gap-1.5 px-2.5 text-xs sm:min-h-8"
                       onClick={() => {
                         setExpandedTemplateId(null)
-                        onAskBot(bot.id, template.prompt)
+                        onAskBot(bot.id, t(template.promptKey))
                       }}
                     >
                       <ScheduleActorAvatar actor={bot} size={16} />

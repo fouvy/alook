@@ -15,6 +15,7 @@ import { formatMessageTime } from "@/lib/community/format-time"
 import { selectHtmlPreviews } from "@/lib/community/media/html-preview-markdown"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "@/hooks/use-locale"
 import { formatOccurrenceTime, resolveOccurrenceAck } from "./schedule-date"
 import {
   ScheduleRecurrenceBadge,
@@ -56,10 +57,11 @@ function formatDateOnly(iso: string): string {
 }
 
 function BoundMessageSkeleton() {
+  const t = useTranslations("schedule")
   return (
     <div
       role="status"
-      aria-label="Loading bound message"
+      aria-label={t("loadingBoundMessage")}
       data-schedule-bound-message="loading"
       className="flex items-start gap-2.5"
     >
@@ -77,6 +79,7 @@ function BoundMessageSkeleton() {
 }
 
 function BoundMessageRendered({ message }: { message: ScheduleBoundMessage }) {
+  const t = useTranslations("schedule")
   const visibleContent = message.content ?? ""
   const htmlPreviews = selectHtmlPreviews(visibleContent, message.attachments)
   const visibleAttachments = (message.attachments ?? []).filter(
@@ -127,7 +130,7 @@ function BoundMessageRendered({ message }: { message: ScheduleBoundMessage }) {
         ) : null}
 
         {!visibleContent && visibleAttachments.length === 0 ? (
-          <p className="text-sm italic text-muted-foreground">Empty message</p>
+          <p className="text-sm italic text-muted-foreground">{t("emptyMessage")}</p>
         ) : null}
       </div>
     </div>
@@ -143,13 +146,14 @@ function BoundMessageSection({
   boundMessage?: ScheduleBoundMessageState
   onOpenSource?: (source: ScheduleSourceMessageView) => void
 }) {
+  const t = useTranslations("schedule")
   const unavailable = !source.accessible || boundMessage?.status === "unavailable"
 
   return (
     <section className="flex flex-col gap-3 px-4 py-4 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-medium text-muted-foreground">
-          Where it replies
+          {t("whereItReplies")}
         </h3>
         {!unavailable ? (
           <div className="text-xs">
@@ -167,11 +171,11 @@ function BoundMessageSection({
           <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
           <div className="flex min-w-0 flex-col gap-1">
             <span className="font-medium text-foreground">
-              Original message is unavailable
+              {t("originalMessageUnavailable")}
             </span>
             <span className="text-xs leading-relaxed text-muted-foreground">
               {source.unavailableReason
-                ?? "Access to the bound conversation was lost or the message was removed. Content is hidden and automatic replies cannot be posted."}
+                ?? t("boundConversationLost")}
             </span>
           </div>
         </div>
@@ -187,12 +191,12 @@ function BoundMessageSection({
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Scheduled tasks reply to this message.
+              {t("scheduledTasksReplyToMessage")}
             </p>
           )}
           {boundMessage?.status === "error" ? (
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>Couldn’t load the full message.</span>
+              <span>{t("couldNotLoadFullMessage")}</span>
               {boundMessage.onRetry ? (
                 <Button
                   type="button"
@@ -201,7 +205,7 @@ function BoundMessageSection({
                   className="h-11 px-2 text-xs sm:h-7"
                   onClick={boundMessage.onRetry}
                 >
-                  Retry
+                  {t("retry")}
                 </Button>
               ) : null}
             </div>
@@ -229,6 +233,7 @@ export function ScheduleDetailSheet({
   onAskBot?: (botId: string, prompt?: string) => void
   askingBot?: boolean
 }) {
+  const t = useTranslations("schedule")
   const [retained, setRetained] = useState<ScheduleOccurrenceItem | null>(null)
   if (open && occurrence && retained !== occurrence) setRetained(occurrence)
   const displayed = (open ? occurrence : null) ?? retained
@@ -255,7 +260,7 @@ export function ScheduleDetailSheet({
       }}
       desktopWidth={500}
       contentTestId={tid.scheduleDetailSheet}
-      title={event?.title ?? "Scheduled task"}
+      title={event?.title ?? t("scheduledTask")}
       description={
         scheduleSummary ? (
           <span className="font-mono text-xs tabular-nums text-muted-foreground">
@@ -274,16 +279,16 @@ export function ScheduleDetailSheet({
           aria-busy={askingBot}
           onClick={() => {
             const prompt = sourceUnavailable
-              ? `The linked chat for your scheduled task "${event.title}" is unavailable. Please update it to reply in an active conversation, or cancel it if no longer needed.`
-              : `Help me update or cancel your scheduled task "${event.title}". First ask me what I want to change (time, schedule, destination, or cancel).`
+              ? t("promptUnavailable", { title: event.title })
+              : t("promptUpdate", { title: event.title })
             onAskBot?.(event.creator.id, prompt)
           }}
         >
           {askingBot
-            ? "Opening chat…"
+            ? t("openingChat")
             : sourceUnavailable
-              ? `Ask ${event.creator.name} to re-link chat`
-              : `Ask ${event.creator.name} to update or cancel`}
+              ? t("askRelink", { name: event.creator.name })
+              : t("askUpdateOrCancel", { name: event.creator.name })}
         </Button>
       ) : undefined}
     >
@@ -310,7 +315,7 @@ export function ScheduleDetailSheet({
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                     <Check className="size-3.5 shrink-0 text-approval-pass" aria-hidden />
-                    <span>Result</span>
+                    <span>{t("result")}</span>
                   </span>
                   {occurrenceAck.ackedAt ? (
                     <span className="font-mono text-xs tabular-nums text-muted-foreground">
@@ -326,7 +331,7 @@ export function ScheduleDetailSheet({
 
             <dl className="grid grid-cols-[6.25rem_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5 text-sm">
               <dt className="text-xs font-medium text-muted-foreground">
-                Scheduled by
+                {t("scheduledBy")}
               </dt>
               <dd className="min-w-0">
                 <MentionPill label={creatorMentionLabel}>
@@ -337,7 +342,7 @@ export function ScheduleDetailSheet({
               {event.recurrence.recurring ? (
                 <>
                   <dt className="text-xs font-medium text-muted-foreground">
-                    Repeats
+                    {t("repeats")}
                   </dt>
                   <dd className="min-w-0 text-sm font-medium text-foreground">
                     {event.recurrence.ruleText || event.recurrence.label}
@@ -348,7 +353,7 @@ export function ScheduleDetailSheet({
               {event.recurrence.recurring && event.recurrence.nextRunAt ? (
                 <>
                   <dt className="text-xs font-medium text-muted-foreground">
-                    Next run
+                    {t("nextRun")}
                   </dt>
                   <dd className="min-w-0 text-sm tabular-nums text-foreground">
                     {formatFullDateTime(event.recurrence.nextRunAt)}

@@ -25,9 +25,7 @@ import type {
   ScheduleViewMode,
 } from "./schedule-types"
 import { ScheduleWorkspace } from "./schedule-workspace"
-
-const ASK_BOT_SCHEDULE_PROMPT =
-  "Help me set up a recurring or one-time schedule for yourself. First ask me what task I want scheduled, when it should run, and which conversation to post in."
+import { getTranslator } from "@/hooks/use-locale"
 
 export default function MeSchedulePage() {
   const handlers = useUiHandlers()
@@ -141,8 +139,8 @@ export default function MeSchedulePage() {
     (botId: string, prompt?: string) => {
       void startBotChat({
         botId,
-        content: prompt ?? ASK_BOT_SCHEDULE_PROMPT,
-        errorMessage: "Couldn’t start the schedule chat. Try again.",
+        content: prompt ?? getTranslator("schedule")("startChatPrompt"),
+        errorMessage: getTranslator("schedule")("couldNotStartChat"),
       })
     },
     [startBotChat],
@@ -154,7 +152,7 @@ export default function MeSchedulePage() {
   }, [handlers, router])
 
   const loadError = scheduleQuery.isError && !scheduleQuery.data
-    ? "Couldn’t load your schedule — check your connection and retry."
+    ? getTranslator("schedule")("couldNotLoadSchedule")
     : null
 
   return (

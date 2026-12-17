@@ -18,6 +18,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { useInitialWeekScroll, useScheduleClockMinute } from "@/hooks/community/use-schedule"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "@/hooks/use-locale"
 import { ScheduleActorAvatar } from "./schedule-actor"
 import { ScheduleLedgerEventBody } from "./schedule-agenda-view"
 import { ScheduleEmptyCatalog } from "./schedule-empty-catalog"
@@ -95,6 +96,7 @@ function ScheduleOverflowRail({
   selectedOccurrenceKey: string | null
   onSelectOccurrence: (occurrence: ScheduleOccurrenceItem) => void
 }) {
+  const t = useTranslations("schedule")
   const [open, setOpen] = useState(false)
   const firstItem = overflow.items[0]
   const slotTime = firstItem ? formatOccurrenceStartTime(firstItem) : ""
@@ -111,7 +113,7 @@ function ScheduleOverflowRail({
             type="button"
             data-open={open || undefined}
             data-schedule-overflow-trigger=""
-            aria-label={`Show ${overflow.hiddenCount} more overlapping tasks around ${slotTime}`}
+            aria-label={t("showMoreOverlap", { count: overflow.hiddenCount, time: slotTime })}
             style={{
               top: overflow.topPx + 1,
               height: blockHeight,
@@ -145,7 +147,7 @@ function ScheduleOverflowRail({
             {slotTime}
           </span>
           <span className="text-xs text-muted-foreground">
-            {overflow.items.length} overlapping tasks
+            {t("overlappingTasks", { count: overflow.items.length })}
           </span>
         </div>
         <ScrollArea className="max-h-72" contentClassName="divide-y divide-border/45">
@@ -238,20 +240,21 @@ function MobileDayPane({
   interactive: boolean
   slideClassName?: string
 }) {
+  const t = useTranslations("schedule")
   const heading = useMemo(() => formatMobileDayHeading(day, now), [day, now])
   const countLabel = refreshing
-    ? "Updating…"
+    ? t("updating")
     : items.length === 0
-      ? "No tasks"
+      ? t("noTasks")
       : items.length === 1
-        ? "1 task"
-        : `${items.length} tasks`
+        ? t("oneTask")
+        : t("tasksCount", { count: items.length })
 
   const body = refreshing ? (
     <ScheduleAgendaInlineSkeleton />
   ) : items.length === 0 ? (
     <div className="flex flex-1 items-center justify-center px-6 py-16">
-      <EmptyState icon={CalendarDays} label="No scheduled tasks for this day." />
+      <EmptyState icon={CalendarDays} label={t("noTasksForDay")} />
     </div>
   ) : (
     <div className="flex flex-col divide-y divide-border/45 pb-6">
@@ -345,6 +348,7 @@ export function ScheduleWeekView({
   const initialHour = Math.max(0, Math.min(18, now.getHours() - 1, 8))
   useInitialWeekScroll(scrollViewportRef, WEEK_HOUR_HEIGHT_PX, initialHour)
 
+  const t = useTranslations("schedule")
   const [swipeState, setSwipeState] = useState<MobileSwipeState>({ phase: "idle" })
   const [swipedToDayKey, setSwipedToDayKey] = useState<string | null>(null)
   const gestureRef = useRef<{ pointerId: number; gesture: ScheduleDaySwipeGesture } | null>(null)
@@ -554,7 +558,7 @@ export function ScheduleWeekView({
           <div className={styles.dayStrip}>
             <div
               role="tablist"
-              aria-label="Days of week"
+              aria-label={t("daysOfWeek")}
               className={styles.dayStripTrack}
             >
               {selectedDayIndex >= 0 ? (

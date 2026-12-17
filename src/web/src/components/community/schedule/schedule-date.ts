@@ -223,6 +223,8 @@ export function formatOccurrenceStartTime(occurrence: ScheduleOccurrenceItem): s
   return formatTimeShort(occurrence.startAt)
 }
 
+import { getTranslator } from "@/hooks/use-locale"
+
 export function formatAgendaDayLabel(date: Date, now: Date): {
   primary: string
   secondary: string
@@ -237,9 +239,10 @@ export function formatAgendaDayLabel(date: Date, now: Date): {
     day: "numeric",
   }).format(target)
 
-  if (diffDays === 0) return { primary: "Today", secondary, isToday: true }
-  if (diffDays === 1) return { primary: "Tomorrow", secondary, isToday: false }
-  if (diffDays === -1) return { primary: "Yesterday", secondary, isToday: false }
+  const t = getTranslator("schedule")
+  if (diffDays === 0) return { primary: t("today"), secondary, isToday: true }
+  if (diffDays === 1) return { primary: t("tomorrow"), secondary, isToday: false }
+  if (diffDays === -1) return { primary: t("yesterday"), secondary, isToday: false }
   return {
     primary: new Intl.DateTimeFormat(undefined, {
       month: "short",
