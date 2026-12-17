@@ -96,7 +96,7 @@ describe("restored machine observations", () => {
     await vi.waitFor(() => expect(writeText).toHaveBeenCalledOnce())
     const copied = writeText.mock.calls[0]?.[0] as string
     expect(copied).toContain("Help me fix Claude (claude) on Computer")
-    expect(copied).toContain("https://alook.ai/agent.md")
+    expect(copied).toContain(`${window.location.origin}/agent.md`)
     expect(copied).toContain("daemon probe --backend claude")
     expect(copied).toContain("Reported error: Needed claude, found: none")
   })

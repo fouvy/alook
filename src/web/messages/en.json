@@ -2280,7 +2280,7 @@
     "setupPromptLabel": "Automation setup prompt",
     "promptCopied": "Prompt copied",
     "copyPromptFailed": "Copy failed. Select the prompt and copy it manually.",
-    "setupPrompt": "Read https://alook.ai/agent.md and help me configure Alook Automation. Ask what I want to automate, guide me through choosing access-code permissions and limits, then help me configure the code locally and run the right CLI commands.",
+    "setupPrompt": "Read {guide} and help me configure Alook Automation. Ask what I want to automate, guide me through choosing access-code permissions and limits, then help me configure the code locally and run the right CLI commands.",
     "groupRead": "Read",
     "groupWrite": "Write"
   },

@@ -82,7 +82,7 @@ describe("MachineRuntimes unavailable disclosure", () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledOnce())
     const copied = writeText.mock.calls[0]?.[0] as string
     expect(copied).toContain("Help me fix Cursor (cursor) on Gus's MacBook")
-    expect(copied).toContain("https://alook.ai/agent.md")
+    expect(copied).toContain(`${window.location.origin}/agent.md`)
     expect(copied).toContain("daemon probe --backend cursor")
     expect(copied).toContain("Reported error: cursor CLI not found on PATH")
   })

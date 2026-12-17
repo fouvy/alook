@@ -5,11 +5,11 @@ import { ChevronDown } from "@/components/icons/lucide"
 import { Button } from "@/components/ui/button"
 import { PromptCopyPreview } from "@/components/ui/prompt-copy-preview"
 import { useTranslations } from "@/hooks/use-locale"
-
-const setupPrompt = "Read https://alook.ai/agent.md and help me configure Alook Automation. Ask what I want to automate, guide me through choosing access-code permissions and limits, then help me configure the code locally and run the right CLI commands."
+import { agentGuideUrl } from "@/lib/community/fix-prompt"
 
 export function AutomationSetupPrompt() {
   const t = useTranslations("automation")
+  const setupPrompt = t("setupPrompt", { guide: agentGuideUrl() })
   const [open, setOpen] = useAtom(useCreateAtom(false))
   const [copyState, setCopyState] = useAtom(useCreateAtom<"idle" | "copied" | "error">("idle"))
   return (
@@ -35,7 +35,7 @@ export function AutomationSetupPrompt() {
             {t("pasteIntoAgent")}
           </p>
           <PromptCopyPreview
-            value={t("setupPrompt")}
+            value={setupPrompt}
             label={t("setupPromptLabel")}
             copied={copyState === "copied"}
             onCopy={async () => {

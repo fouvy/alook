@@ -2280,7 +2280,7 @@
     "setupPromptLabel": "自动化设置提示词",
     "promptCopied": "提示词已复制",
     "copyPromptFailed": "复制失败。请手动选择提示词并复制。",
-    "setupPrompt": "阅读 https://alook.ai/agent.md 并帮我配置 Alook 自动化。问我想要自动化什么，引导我选择访问码的权限和限制，然后帮我本地配置访问码并运行正确的 CLI 命令。",
+    "setupPrompt": "阅读 {guide} 并帮我配置 Alook 自动化。问我想要自动化什么，引导我选择访问码的权限和限制，然后帮我本地配置访问码并运行正确的 CLI 命令。",
     "groupRead": "读",
     "groupWrite": "写"
   },

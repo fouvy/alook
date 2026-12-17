@@ -319,13 +319,13 @@ describe("PairMachineSheet desktop daemon integration", () => {
 
     const promptBox = await renderer.findByRole("textbox", { name: "Prompt for your AI agent" })
     expect(promptBox.textContent).toContain("cmt_browser_token")
-    expect(promptBox.textContent).toContain("https://alook.ai/agent.md")
+    expect(promptBox.textContent).toContain(`${window.location.origin}/agent.md`)
 
     fireEvent.click(renderer.getByRole("button", { name: "Copy prompt" }))
     await waitFor(() => expect(writeText).toHaveBeenCalledOnce())
     const copiedPrompt = writeText.mock.calls[0]?.[0] as string
     expect(copiedPrompt).toContain("npx --yes @alook/daemon@latest daemon start --machine-key cmt_browser_token")
-    expect(copiedPrompt).toContain("Alook agent guide: https://alook.ai/agent.md")
+    expect(copiedPrompt).toContain(`Alook agent guide: ${window.location.origin}/agent.md`)
     expect(mocks.toastSuccess).toHaveBeenCalledWith("Prompt copied")
 
     fireEvent.click(renderer.getByRole("tab", { name: "Manual setup" }))
