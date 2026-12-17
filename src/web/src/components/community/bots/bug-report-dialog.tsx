@@ -19,6 +19,8 @@ import {
   useBotBugReport,
 } from "@/hooks/community/use-bot-bug-report"
 import { tid } from "@/lib/community/testids"
+import { useTranslations } from "@/hooks/use-locale"
+import type { Translator } from "@/hooks/use-locale"
 
 type BugIdentity = { id: string; name: string }
 
@@ -37,15 +39,16 @@ type BugReportDialogProps =
   | (Pick<DialogViewProps, "bot" | "open" | "onOpenChange"> & { phase?: never })
   | DialogViewProps
 
-function statusTitle(phase: BugReportPhase, errorCode: BugReportUiErrorCode | null): string {
-  if (phase === "failed" && errorCode === "rate_limited") return "A report was sent recently"
-  if (phase === "collecting") return "Collecting diagnostics"
-  if (phase === "uploaded") return "Report uploaded"
-  if (phase === "timeout") return "Collection timed out"
-  return "Report failed"
+function statusTitle(phase: BugReportPhase, errorCode: BugReportUiErrorCode | null, t: Translator): string {
+  if (phase === "failed" && errorCode === "rate_limited") return t("bugStatusRateLimited")
+  if (phase === "collecting") return t("bugStatusCollecting")
+  if (phase === "uploaded") return t("bugStatusUploaded")
+  if (phase === "timeout") return t("bugStatusTimeout")
+  return t("bugStatusFailed")
 }
 
 function ReportIdCopy({ reportId }: { reportId: string }) {
+  const t = useTranslations("botsExtra")
   const [copyStatus, setCopyStatus] = useAtom(useCreateAtom<"idle" | "copied" | "failed">("idle"))
 
   const copy = async () => {
@@ -59,33 +62,34 @@ function ReportIdCopy({ reportId }: { reportId: string }) {
 
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
-      <span className="text-xs font-medium text-foreground">Report ID</span>
+      <span className="text-xs font-medium text-foreground">{t("reportId")}</span>
       <code className="font-mono text-xs text-muted-foreground">{reportId}</code>
       <Button
         type="button"
         variant="outline"
         size="sm"
         className="h-7 px-2 text-xs"
-        aria-label="Copy report ID"
+        aria-label={t("copyReportId")}
         onClick={() => void copy()}
       >
-        Copy
+        {t("copy")}
       </Button>
-      {copyStatus === "copied" && <span className="text-xs text-muted-foreground">Copied</span>}
+      {copyStatus === "copied" && <span className="text-xs text-muted-foreground">{t("copied")}</span>}
       {copyStatus === "failed" && (
-        <span className="text-xs text-muted-foreground">Couldn’t copy. Select the ID instead.</span>
+        <span className="text-xs text-muted-foreground">{t("couldntCopySelectId")}</span>
       )}
     </div>
   )
 }
 
 function BugReportDialogView(props: DialogViewProps) {
+  const t = useTranslations("botsExtra")
   const status = props.phase !== "confirm" && props.phase !== "submitting"
   const submitLabel = props.phase === "failed" || props.phase === "timeout"
-    ? "Try again"
+    ? t("tryAgain")
     : props.isSubmitting
-      ? "Submitting…"
-      : "Confirm"
+      ? t("submitting")
+      : t("confirm")
   const showSubmit = props.phase !== "collecting"
     && props.phase !== "uploaded"
     && !(props.phase === "failed" && props.errorCode === "rate_limited")
@@ -94,15 +98,15 @@ function BugReportDialogView(props: DialogViewProps) {
     <AlertDialog open={props.open} onOpenChange={props.onOpenChange}>
       <AlertDialogContent data-testid={tid.botReportProblemDialog}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Report a problem with {props.bot.name}?</AlertDialogTitle>
+          <AlertDialogTitle>{t("reportProblemTitle", { bot: props.bot.name })}</AlertDialogTitle>
           <AlertDialogDescription className="space-y-3 text-left">
             <span className="block">
-              We’ll upload only program logs needed to diagnose the problem.
+              {t("reportProblemLogs")}
             </span>
             <span className="block">
-              We won’t read or upload your agent’s local chat history or files.
+              {t("reportProblemNoHistory")}
             </span>
-            <span className="block">Reports are deleted after 7 days.</span>
+            <span className="block">{t("reportProblemDeleted")}</span>
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -111,7 +115,7 @@ function BugReportDialogView(props: DialogViewProps) {
             data-testid={tid.botReportProblemStatus}
             className="rounded-md bg-muted/60 px-3 py-2 text-sm"
           >
-            <p className="font-medium text-foreground">{statusTitle(props.phase, props.errorCode)}</p>
+            <p className="font-medium text-foreground">{statusTitle(props.phase, props.errorCode, t)}</p>
             {props.phase === "failed" && (
               <p className="mt-1 text-muted-foreground">
                 {bugReportErrorMessage(props.errorCode)}
@@ -124,7 +128,7 @@ function BugReportDialogView(props: DialogViewProps) {
         )}
 
         <AlertDialogFooter>
-          <AlertDialogCancel>Close</AlertDialogCancel>
+          <AlertDialogCancel>{t("close")}</AlertDialogCancel>
           {showSubmit && (
             <Button
               data-testid={tid.botReportProblemSubmit}

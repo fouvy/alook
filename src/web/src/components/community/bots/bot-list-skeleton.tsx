@@ -8,6 +8,7 @@ import { SkeletonGroup } from "@/components/ui/skeleton-group"
 import { HomeMobileHeader } from "../home-mobile-header"
 import { HOME_TAB_COLUMN_CLASS } from "../home-tab-layout"
 import type { BotListController } from "./bot-list-types"
+import { useTranslations } from "@/hooks/use-locale"
 
 function BotCardSkeleton() {
   return (
@@ -37,10 +38,11 @@ export function BotListSkeleton({
   activeTab?: BotListController["activeTab"]
   usageSlot?: ReactNode
 } = {}) {
+  const t = useTranslations("botsExtra")
   const showBackBar = reserveBackSlot || Boolean(onBack)
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <HomeMobileHeader title="My Bots" reserveBackSlot={showBackBar} />
+      <HomeMobileHeader title={t("listSkeletonTitle")} reserveBackSlot={showBackBar} />
       <ScrollArea className="min-h-0 flex-1" viewportClassName="scroll-fade-y scroll-fade-4" contentClassName="flex flex-col gap-6 p-6">
         <SkeletonGroup data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex flex-col gap-6`}>
           <header className="flex items-center justify-between gap-4">

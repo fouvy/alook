@@ -1,4 +1,5 @@
 import { BOT_MODEL_NAME_MAX_LENGTH, requiresExplicitModel } from "@alook/shared"
+import { getTranslator } from "@/hooks/use-locale"
 
 export interface BotCreateRequiredFields {
   name: string
@@ -20,16 +21,17 @@ export function validateBotCreateFields({
   runtime,
   model,
 }: BotCreateRequiredFields): BotCreateFieldErrors {
+  const t = getTranslator("botsExtra")
   const errors: BotCreateFieldErrors = {}
 
   if (!name.trim()) {
-    errors.name = "Name is required"
+    errors.name = t("nameRequired")
   }
   if (!machineId) {
-    errors.machineId = "Pick a machine"
+    errors.machineId = t("fieldErrorPickMachine")
   }
   if (!runtime) {
-    errors.runtime = "Pick an AI agent"
+    errors.runtime = t("fieldErrorPickAiAgent")
   }
   errors.model = validateBotModel(model, runtime)
 
@@ -41,9 +43,10 @@ export function hasBotCreateFieldErrors(errors: BotCreateFieldErrors): boolean {
 }
 
 export function validateBotModel(model: string | null, runtime?: string): string | undefined {
-  if (requiresExplicitModel(runtime) && !model?.trim()) return "Choose a model before saving"
+  const t = getTranslator("botsExtra")
+  if (requiresExplicitModel(runtime) && !model?.trim()) return t("fieldErrorChooseModel")
   if (model === null) return undefined
-  if (model.trim().length === 0) return "Enter a model name"
-  if (model.length > BOT_MODEL_NAME_MAX_LENGTH) return `Model name must be ${BOT_MODEL_NAME_MAX_LENGTH} characters or fewer`
+  if (model.trim().length === 0) return t("fieldErrorEnterModelName")
+  if (model.length > BOT_MODEL_NAME_MAX_LENGTH) return t("fieldErrorModelTooLong", { max: BOT_MODEL_NAME_MAX_LENGTH })
   return undefined
 }

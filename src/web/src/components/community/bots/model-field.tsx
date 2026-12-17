@@ -25,6 +25,7 @@ import { BotSelectMenuContent, BotSelectMenuItem } from "./bot-select-menu"
 import { cn } from "@/lib/utils"
 import { tid } from "@/lib/community/testids"
 import { runtimeLabel } from "@/lib/community/bots/runtime-label"
+import { useTranslations } from "@/hooks/use-locale"
 
 /**
  * The picker keeps its OWN Select/custom-text state rather than deriving purely
@@ -57,6 +58,7 @@ export function ModelField({
     retry: () => void
   }
 }) {
+  const t = useTranslations("botsExtra")
   const hintId = useId()
   const required = requiresExplicitModel(runtime?.id)
   const models = useMemo(
@@ -85,8 +87,8 @@ export function ModelField({
   }, [seed, runtime, value, localChange, setCustomName, setFilterQuery, setSelectValue])
 
   const isCustom = selectValue === MODEL_SELECT_CUSTOM
-  const defaultLabel = runtime ? `Default (${runtimeLabel(runtime.id)}'s own default)` : "Default"
-  const placeholder = required ? "Select a model" : defaultLabel
+  const defaultLabel = runtime ? t("modelDefault", { runtime: runtimeLabel(runtime.id) }) : t("modelDefaultShort")
+  const placeholder = required ? t("selectModel") : defaultLabel
   const normalizedFilter = filterQuery.trim().toLowerCase()
   const filteredModels = normalizedFilter
     ? models.filter((model) => model.id.toLowerCase().includes(normalizedFilter)
@@ -99,7 +101,7 @@ export function ModelField({
   // Same pattern as runtime-select.tsx.
   const items = [
     ...(!required ? [{ value: MODEL_SELECT_DEFAULT, label: defaultLabel }] : []),
-    { value: MODEL_SELECT_CUSTOM, label: "Custom…" },
+    { value: MODEL_SELECT_CUSTOM, label: t("customEllipsis") },
     ...models.map((model) => ({
       value: model.id,
       label: model.displayName && model.displayName !== model.id
@@ -110,7 +112,7 @@ export function ModelField({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label className="text-xs text-muted-foreground">{required ? "Model (required)" : "Model"}</Label>
+      <Label className="text-xs text-muted-foreground">{required ? t("modelRequired") : t("model")}</Label>
       <Select
         open={menu ? menu.open && Boolean(menu.container) : undefined}
         modal={menu ? false : undefined}
@@ -138,7 +140,7 @@ export function ModelField({
       >
         <SelectTrigger
           data-testid={tid.botModelSelect}
-          aria-label="Model"
+          aria-label={t("model")}
           aria-required={required}
           aria-describedby={required || error ? hintId : undefined}
           aria-invalid={Boolean(error)}
@@ -154,8 +156,8 @@ export function ModelField({
           className={cn("flex flex-col overflow-y-hidden **:[[role=listbox]]:flex **:[[role=listbox]]:min-h-0 **:[[role=listbox]]:flex-col", menu && "max-h-none")}
         >
           {discovery?.isPending && (
-            <div role="status" aria-label="Loading models" aria-busy="true" className="shrink-0 space-y-1 px-2 py-1.5">
-              <span className="sr-only">Loading models…</span>
+            <div role="status" aria-label={t("loadingModels")} aria-busy="true" className="shrink-0 space-y-1 px-2 py-1.5">
+              <span className="sr-only">{t("loadingModelsEllipsis")}</span>
               {["w-32", "w-24", "w-28"].map((width, index) => (
                 <div key={index} aria-hidden="true" className="flex h-8 items-center rounded-md px-1.5">
                   <Skeleton className={`h-3.5 ${width} rounded`} />
@@ -168,14 +170,14 @@ export function ModelField({
               <p role="alert" className="min-w-0 flex-1 text-xs text-destructive">{discovery.error}</p>
               <Button type="button" variant="ghost" size="sm" className="h-11 shrink-0 sm:h-8"
                 onClick={(event) => { event.stopPropagation(); discovery.retry() }}>
-                Retry
+                {t("retry")}
               </Button>
             </div>
           )}
           {modelIds.length === 0 ? (
             <>
               {!required && <BotSelectMenuItem value={MODEL_SELECT_DEFAULT}>{defaultLabel}</BotSelectMenuItem>}
-              <BotSelectMenuItem value={MODEL_SELECT_CUSTOM}>Custom…</BotSelectMenuItem>
+              <BotSelectMenuItem value={MODEL_SELECT_CUSTOM}>{t("customEllipsis")}</BotSelectMenuItem>
             </>
           ) : (
             <>
@@ -185,8 +187,8 @@ export function ModelField({
                     autoFocus={!menu}
                     data-testid="bot-model-filter-input"
                     value={filterQuery}
-                    placeholder="Filter models…"
-                    aria-label="Filter models"
+                    placeholder={t("filterModelsPlaceholder")}
+                    aria-label={t("filterModels")}
                     onChange={(event) => setFilterQuery(event.target.value)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") {
@@ -208,7 +210,7 @@ export function ModelField({
                   />
                 </div>
                 {!required && <BotSelectMenuItem value={MODEL_SELECT_DEFAULT}>{defaultLabel}</BotSelectMenuItem>}
-                <BotSelectMenuItem value={MODEL_SELECT_CUSTOM}>Custom…</BotSelectMenuItem>
+                <BotSelectMenuItem value={MODEL_SELECT_CUSTOM}>{t("customEllipsis")}</BotSelectMenuItem>
                 <SelectSeparator className="mx-1 my-1.5" />
               </div>
               <ScrollArea
@@ -232,7 +234,7 @@ export function ModelField({
                 ))}
                 {normalizedFilter && filteredModels.length === 0 ? (
                   <p role="status" className="px-2 py-2 text-xs text-muted-foreground">
-                    No matching models
+                    {t("noMatchingModels")}
                   </p>
                 ) : null}
               </ScrollArea>
@@ -243,13 +245,13 @@ export function ModelField({
       {isCustom && (
         <Input
           data-testid="bot-model-custom-input"
-          aria-label="Custom model"
+          aria-label={t("customModel")}
           aria-required={required}
           aria-describedby={required || error ? hintId : undefined}
           aria-invalid={Boolean(error)}
           value={customName}
           disabled={disabled}
-          placeholder="e.g. provider/model-id"
+          placeholder={t("customModelPlaceholder")}
           onChange={(e) => {
             setCustomName(e.target.value)
             const nextModel = modelNameFromSelect(MODEL_SELECT_CUSTOM, e.target.value)
@@ -259,7 +261,7 @@ export function ModelField({
           className="h-11 font-mono sm:h-8"
         />
       )}
-      {(required || error) && <p id={hintId} role={error ? "alert" : undefined} className={error ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>{error ?? "Choose a model before saving."}</p>}
+      {(required || error) && <p id={hintId} role={error ? "alert" : undefined} className={error ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>{error ?? t("chooseModelBeforeSaving")}</p>}
     </div>
   )
 }

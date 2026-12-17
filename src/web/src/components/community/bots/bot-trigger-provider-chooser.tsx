@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { tid } from "@/lib/community/testids"
 import { WebhookProviderIcon } from "./webhook-provider-icon"
+import { useTranslations } from "@/hooks/use-locale"
 
 const IM_PROVIDERS = BOT_WEBHOOK_PROVIDERS.filter(
   (provider) => BOT_WEBHOOK_PROVIDER_META[provider].category === "im",
@@ -35,6 +36,7 @@ export function BotTriggerProviderChooser({
   onSelect: (provider: BotWebhookProvider) => void
   onCancel: () => void
 }) {
+  const t = useTranslations("botsExtra")
   const header = (
     <div className="space-y-2">
       {canGoBack ? (
@@ -46,11 +48,11 @@ export function BotTriggerProviderChooser({
           onClick={onCancel}
         >
           <ChevronLeft className="size-4" aria-hidden />
-          Triggers
+          {t("triggersBack")}
         </Button>
       ) : null}
       <h3 className="text-base font-medium">
-        {category === "im" ? "Connect a messaging platform" : "Choose a source"}
+        {category === "im" ? t("triggerCategoryIm") : t("triggerCategoryWebhook")}
       </h3>
       {disabled && disabledReason ? (
         <p className="text-xs leading-5 text-muted-foreground">{disabledReason}</p>

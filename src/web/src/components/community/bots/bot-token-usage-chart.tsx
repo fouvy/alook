@@ -18,6 +18,7 @@ import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 import type { BotMachineGroup } from "./bot-list-types"
 import { PlanTokenCapacityCard } from "./plan-token-capacity-view"
+import { useTranslations } from "@/hooks/use-locale"
 import {
   computeCacheSharePct,
   countEstimatedCostDataDays,
@@ -139,11 +140,12 @@ function TokenMixShareBar({
   rawDay?: BotUsageDay
   unavailable?: boolean
 }) {
+  const t = useTranslations("botsExtra")
   if (unavailable && !rawDay) {
     return (
       <div className="flex min-h-8 flex-col justify-center gap-2">
         <div aria-hidden className="h-1.5 w-full rounded-full bg-muted/60" />
-        <span className="text-xs text-muted-foreground">No usage recorded on this day.</span>
+        <span className="text-xs text-muted-foreground">{t("usageNoUsageOnDay")}</span>
       </div>
     )
   }
@@ -152,7 +154,7 @@ function TokenMixShareBar({
   const segments = [
     {
       key: "output",
-      label: "Output",
+      label: t("usageOutput"),
       value: output,
       display: rawDay ? formatMetricValue(rawDay.metrics.output, "compact") : formatCompactTokens(output),
       isNull: rawDay ? rawDay.metrics.output === null : false,
@@ -160,7 +162,7 @@ function TokenMixShareBar({
     },
     {
       key: "input",
-      label: "New input",
+      label: t("usageNewInput"),
       value: input,
       display: rawDay ? formatMetricValue(rawDay.metrics.input, "compact") : formatCompactTokens(input),
       isNull: rawDay ? rawDay.metrics.input === null : false,
@@ -168,7 +170,7 @@ function TokenMixShareBar({
     },
     {
       key: "cache",
-      label: "Cached",
+      label: t("usageCached"),
       value: cache,
       display: rawDay ? formatMetricValue(rawDay.metrics.cache, "compact") : formatCompactTokens(cache),
       isNull: rawDay ? rawDay.metrics.cache === null : false,
@@ -221,6 +223,7 @@ function EstimatedCostPill({
   cost?: EstimatedCostSummary
   selectedDay: AggregatedUsageDay | null
 }) {
+  const t = useTranslations("botsExtra")
   const label = selectedDay
     ? (selectedDay.estimatedCostUsd !== null && selectedDay.estimatedCostUsd !== undefined
         ? `~${formatEstimatedUsd(selectedDay.estimatedCostUsd)}${selectedDay.estimatedCostPartial ? "+" : ""}`
@@ -235,9 +238,9 @@ function EstimatedCostPill({
   const hasApproxCache = !selectedDay && cost?.hasApproximateCache === true
 
   const tooltipNote = [
-    "Estimated API-equivalent value from public list prices (not your subscription bill).",
-    isPartial ? "Excludes unpriced models or earlier unattributed usage." : null,
-    hasApproxCache ? "Entries without a cache read/write split use the cache-read rate." : null,
+    t("usageEstApiTooltip"),
+    isPartial ? t("usageExcludesUnpriced") : null,
+    hasApproxCache ? t("usageApproxCache") : null,
   ].filter(Boolean).join(" ")
 
   return (
@@ -249,7 +252,7 @@ function EstimatedCostPill({
             <Badge variant="secondary" className="cursor-help gap-1 font-mono tabular-nums" />
           }
         >
-          <span className="font-sans font-normal text-muted-foreground">Est. API</span>
+          <span className="font-sans font-normal text-muted-foreground">{t("usageEstApi")}</span>
           <span>{label}</span>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={6} className="max-w-72 text-xs">
@@ -269,14 +272,15 @@ function DetailMetricTabs({
   onChange: (next: UsageMetricMode) => void
   metricTestId?: (metric: UsageMetricMode) => string
 }) {
+  const t = useTranslations("botsExtra")
   return (
     <Tabs value={value} onValueChange={(next) => { if (next === "tokens" || next === "active_time") onChange(next) }}>
       <TabsList className="h-auto w-fit shrink-0 p-0.5">
         <TabsTrigger value="tokens" data-testid={metricTestId("tokens")} className="min-h-10 px-3 text-xs sm:min-h-7 sm:px-2.5">
-          Tokens
+          {t("usageTokens")}
         </TabsTrigger>
         <TabsTrigger value="active_time" data-testid={metricTestId("active_time")} className="min-h-10 px-3 text-xs sm:min-h-7 sm:px-2.5">
-          Agent time
+          {t("usageAgentTime")}
         </TabsTrigger>
       </TabsList>
     </Tabs>
@@ -298,10 +302,11 @@ function LeaderboardMetricCell({
   cost: EstimatedCostSummary
   unpricedLabel?: string
 }) {
+  const t = useTranslations("botsExtra")
   const isActiveMode = metricMode === "active_time"
   const primaryLabel = isActiveMode ? formatActiveDuration(activeMs) : formatCompactTokens(total)
   const secondaryLabel = isActiveMode
-    ? (total > 0 ? `${formatCompactTokens(total)} tok` : (activeSharePct && activeSharePct > 0 ? `${activeSharePct}%` : null))
+    ? (total > 0 ? t("usageTokSuffix", { tokens: formatCompactTokens(total) }) : (activeSharePct && activeSharePct > 0 ? `${activeSharePct}%` : null))
     : (formatEstimatedCostSummary(cost) ?? unpricedLabel ?? (total === 0 && activeMs > 0 ? formatActiveDuration(activeMs) : null))
   return (
     <span className="flex shrink-0 items-center justify-end gap-1.5">
@@ -341,8 +346,9 @@ function DialogRowMetric({
   const primaryLabel = metricMode === "active_time"
     ? formatActiveDuration(activeMs)
     : formatCompactTokens(total)
+  const t = useTranslations("botsExtra")
   const secondaryLabel = metricMode === "active_time"
-    ? (total > 0 ? `${formatCompactTokens(total)} tok` : (activeSharePct && activeSharePct > 0 ? `${activeSharePct}%` : null))
+    ? (total > 0 ? t("usageTokSuffix", { tokens: formatCompactTokens(total) }) : (activeSharePct && activeSharePct > 0 ? `${activeSharePct}%` : null))
     : (formatEstimatedCostSummary(cost) ?? unpricedLabel ?? null)
   return (
     <span className="flex w-20 shrink-0 flex-col items-end leading-tight">
@@ -369,6 +375,7 @@ function DayTooltipBody({
   metricMode?: UsageMetricMode
   showActiveTime?: boolean
 }) {
+  const t = useTranslations("botsExtra")
   const dayCachePct = computeCacheSharePct(day.total, day.cache)
   const dayCostLabel = day.estimatedCostUsd !== null && day.estimatedCostUsd !== undefined
     ? `~${formatEstimatedUsd(day.estimatedCostUsd)}${day.estimatedCostPartial ? "+" : ""}`
@@ -381,29 +388,29 @@ function DayTooltipBody({
         <div className="flex items-baseline justify-between gap-4">
           <span className="font-medium">
             {formatUsageDayLabel(day.day)}
-            {day.period === "in_progress" && <span className="ml-1 opacity-75">Today</span>}
+            {day.period === "in_progress" && <span className="ml-1 opacity-75">{t("usageToday")}</span>}
           </span>
           <span className="font-mono font-medium tabular-nums">
-            {day.activeUnavailable ? "No data" : formatActiveDuration(day.activeMs)}
+            {day.activeUnavailable ? t("usageNoData") : formatActiveDuration(day.activeMs)}
           </span>
         </div>
         {day.activeUnavailable ? (
-          <span className="opacity-75">No agent time recorded</span>
+          <span className="opacity-75">{t("usageNoAgentTimeRecorded")}</span>
         ) : !day.unavailable ? (
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 opacity-85">
             <span>
-              Tokens{" "}
+              {t("usageTokens")}{" "}
               <span className="font-mono tabular-nums">{formatCompactTokens(day.total)}</span>
             </span>
             {dayCostLabel && (
               <span>
-                Est. API{" "}
+                {t("usageEstApi")}{" "}
                 <span className="font-mono tabular-nums">{dayCostLabel}</span>
               </span>
             )}
           </div>
         ) : (
-          <span className="opacity-75">Agent time only</span>
+          <span className="opacity-75">{t("usageAgentTimeOnly")}</span>
         )}
       </div>
     )
@@ -414,32 +421,32 @@ function DayTooltipBody({
       <div className="flex items-baseline justify-between gap-4">
         <span className="font-medium">
           {formatUsageDayLabel(day.day)}
-          {day.period === "in_progress" && <span className="ml-1 opacity-75">Today</span>}
+          {day.period === "in_progress" && <span className="ml-1 opacity-75">{t("usageToday")}</span>}
         </span>
         <span className="font-mono font-medium tabular-nums">
-          {day.unavailable ? "No data" : formatSummaryTotal(day.total)}
+          {day.unavailable ? t("usageNoData") : formatSummaryTotal(day.total)}
         </span>
       </div>
       {day.unavailable && !rawDay && !hasActive ? (
-        <span className="opacity-75">No usage recorded</span>
+        <span className="opacity-75">{t("usageNoUsageRecorded")}</span>
       ) : (
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 opacity-85">
           {(!day.unavailable || rawDay) && (
             <>
               <span>
-                Output{" "}
+                {t("usageOutput")}{" "}
                 <span className="font-mono tabular-nums">
                   {rawDay ? formatMetricValue(rawDay.metrics.output, "compact") : formatCompactTokens(day.output)}
                 </span>
               </span>
               <span>
-                New input{" "}
+                {t("usageNewInput")}{" "}
                 <span className="font-mono tabular-nums">
                   {rawDay ? formatMetricValue(rawDay.metrics.input, "compact") : formatCompactTokens(day.input)}
                 </span>
               </span>
               <span>
-                Cached{" "}
+                {t("usageCached")}{" "}
                 <span className="font-mono tabular-nums">
                   {rawDay ? formatMetricValue(rawDay.metrics.cache, "compact") : formatCompactTokens(day.cache)}
                 </span>
@@ -449,13 +456,13 @@ function DayTooltipBody({
           )}
           {hasActive && (
             <span>
-              Agent time{" "}
+              {t("usageAgentTime")}{" "}
               <span className="font-mono tabular-nums">{formatActiveDuration(day.activeMs)}</span>
             </span>
           )}
           {dayCostLabel && (
             <span>
-              Est. API{" "}
+              {t("usageEstApi")}{" "}
               <span className="font-mono tabular-nums">{dayCostLabel}</span>
             </span>
           )}
@@ -476,13 +483,14 @@ function ActiveTimeFooterBar({
   hasActiveTimeData?: boolean
   days: AggregatedUsageDay[]
 }) {
+  const t = useTranslations("botsExtra")
   const activeDayCount = days.filter((day) => !day.activeUnavailable && day.activeMs > 0).length
 
   if (selected) {
     if (selected.activeUnavailable) {
       return (
         <div className="flex min-h-8 items-center text-xs text-muted-foreground">
-          No agent time recorded on this day.
+          {t("usageNoAgentTimeDay")}
         </div>
       )
     }
@@ -490,14 +498,14 @@ function ActiveTimeFooterBar({
       <div className="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="size-2 shrink-0 rounded-xs bg-primary" />
-          <span>Agent time</span>
+          <span>{t("usageAgentTime")}</span>
           <span className="font-mono font-medium tabular-nums text-foreground">
             {formatActiveDuration(selected.activeMs)}
           </span>
         </span>
         {!selected.unavailable && (
           <span>
-            Tokens{" "}
+            {t("usageTokens")}{" "}
             <span className="font-mono font-medium tabular-nums text-foreground">
               {formatCompactTokens(selected.total)}
             </span>
@@ -510,7 +518,7 @@ function ActiveTimeFooterBar({
   if (!hasActiveTimeData) {
     return (
       <div className="flex min-h-8 items-center text-xs text-muted-foreground">
-        Agent time starts counting as your bots and clones work.
+        {t("usageAgentTimeStarts")}
       </div>
     )
   }
@@ -519,14 +527,14 @@ function ActiveTimeFooterBar({
     <div className="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
       <span className="inline-flex items-center gap-1.5">
         <span aria-hidden className="size-2 shrink-0 rounded-xs bg-primary" />
-        <span>Active days</span>
+        <span>{t("usageActiveDays")}</span>
         <span className="font-mono font-medium tabular-nums text-foreground">
           {activeDayCount} / {days.length}
         </span>
       </span>
       {busiestActiveDay && busiestActiveDay.activeMs > 0 && (
         <span>
-          Peak day{" "}
+          {t("usagePeakDay")}{" "}
           <span className="font-mono font-medium tabular-nums text-foreground">
             {formatUsageDayLabel(busiestActiveDay.day)} ({formatActiveDuration(busiestActiveDay.activeMs)})
           </span>
@@ -593,6 +601,7 @@ function InteractiveUsageChart({
   rawDaysByKey?: Map<string, BotUsageDay>
   ariaLabel: string
 }) {
+  const t = useTranslations("botsExtra")
   const isActiveMode = metricMode === "active_time"
   const peak = useMemo(
     () => days.reduce((max, day) => Math.max(max, isActiveMode ? day.activeMs : day.total), 0),
@@ -615,10 +624,10 @@ function InteractiveUsageChart({
 
   const headlineValue = isActiveMode
     ? (selected
-        ? (selected.activeUnavailable ? "No data" : formatActiveDuration(selected.activeMs))
+        ? (selected.activeUnavailable ? t("usageNoData") : formatActiveDuration(selected.activeMs))
         : (hasActiveTimeData ? formatActiveDuration(totalActiveMs) : "—"))
     : (selected
-        ? (selected.unavailable ? "No data" : formatCompactTokens(selected.total))
+        ? (selected.unavailable ? t("usageNoData") : formatCompactTokens(selected.total))
         : (hasKnownData ? formatCompactTokens(total) : "—"))
 
   const exactSuffix = !isActiveMode && selected && !selected.unavailable
@@ -646,17 +655,17 @@ function InteractiveUsageChart({
     : `${formatCompactTokens(dailyAvg)}/d`
   const inlineActiveLabel = showActiveTime && !isActiveMode
     ? (selected
-        ? (!selected.activeUnavailable && selected.activeMs > 0 ? `${formatActiveDuration(selected.activeMs)} active` : null)
+        ? (!selected.activeUnavailable && selected.activeMs > 0 ? t("usageActiveSuffix", { time: formatActiveDuration(selected.activeMs) }) : null)
         : (hasActiveTimeData && totalActiveMs > 0
             ? (activePillDisplay === "daily_avg"
-                ? `${formatActiveDuration(dailyAvgActiveMs)}/d active`
-                : `${formatActiveDuration(totalActiveMs)} active`)
+                ? t("usageDailyActiveSuffix", { time: formatActiveDuration(dailyAvgActiveMs) })
+                : t("usageActiveSuffix", { time: formatActiveDuration(totalActiveMs) }))
             : null))
     : null
   const inlineTokensLabel = isActiveMode
     ? (selected
-        ? (!selected.unavailable && selected.total > 0 ? `${formatCompactTokens(selected.total)} tokens` : null)
-        : (hasKnownData && total > 0 ? `${formatCompactTokens(total)} tokens` : null))
+        ? (!selected.unavailable && selected.total > 0 ? t("usageTokensSuffix", { tokens: formatCompactTokens(selected.total) }) : null)
+        : (hasKnownData && total > 0 ? t("usageTokensSuffix", { tokens: formatCompactTokens(total) }) : null))
     : null
 
   return (
@@ -686,7 +695,7 @@ function InteractiveUsageChart({
                   }
                 >
                   <span className="font-sans font-normal text-muted-foreground">
-                    Agent time
+                    {t("usageAgentTime")}
                   </span>
                   <span>
                     {selected
@@ -698,10 +707,14 @@ function InteractiveUsageChart({
                 </TooltipTrigger>
                 <TooltipContent side="top" sideOffset={6} className="max-w-72 text-xs">
                   {selected
-                    ? "Cumulative agent time for this bot and its clones on this day (excludes idle standby)."
+                    ? t("usageTooltipSelectedDay")
                     : activePillDisplay === "daily_avg"
-                      ? `Average daily agent time across ${Math.max(1, activeTimeDataDays)} ${activeTimeDataDays === 1 ? "day" : "days"} with data (${formatActiveDuration(totalActiveMs)} total, including clones). Excludes idle standby.`
-                      : "Cumulative agent time spent actively working (excludes idle standby)."}
+                      ? t("usageTooltipDailyAvg", {
+                          days: Math.max(1, activeTimeDataDays),
+                          unit: activeTimeDataDays === 1 ? t("daySingular") : t("dayPlural"),
+                          total: formatActiveDuration(totalActiveMs),
+                        })
+                      : t("usageTooltipTotal")}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -710,7 +723,7 @@ function InteractiveUsageChart({
             {selected ? (
               <>
                 {formatUsageDayLabel(selected.day)}
-                {selected.period === "in_progress" ? " · Today" : ""}
+                {selected.period === "in_progress" ? ` · ${t("usageToday")}` : ""}
                 {inlineTokensLabel && (
                   <>
                     {" · "}
@@ -720,10 +733,10 @@ function InteractiveUsageChart({
               </>
             ) : (
               <>
-                {showPeriodLabel && `Last ${windowDays} days`}
+                {showPeriodLabel && t("usageLastDays", { days: windowDays })}
                 {hasModeData && (
                   <>
-                    {showPeriodLabel ? " · Avg " : "Avg "}
+                    {showPeriodLabel ? ` · ${t("usageAvg")} ` : `${t("usageAvg")} `}
                     <span className="font-mono tabular-nums text-foreground">
                       {dailyAvgLabel}
                     </span>
@@ -753,11 +766,11 @@ function InteractiveUsageChart({
             onClick={() => onSelectDay(null)}
             className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
           >
-            All {windowDays}d
+            {t("usageAllDays", { days: windowDays })}
           </Button>
         ) : todayValue ? (
           <span className="inline-flex items-baseline gap-1.5 text-xs text-muted-foreground">
-            <span>Today</span>
+            <span>{t("usageToday")}</span>
             <span className="font-mono font-medium tabular-nums text-foreground">
               {todayValue}
             </span>
@@ -783,11 +796,11 @@ function InteractiveUsageChart({
               const rawDay = rawDaysByKey?.get(day.day)
               const label = isActiveMode
                 ? (day.activeUnavailable
-                    ? `${formatUsageDayLabel(day.day)}: No agent time`
-                    : `${formatUsageDayLabel(day.day)}: ${formatActiveDuration(day.activeMs)} agent time`)
+                    ? t("usageDayAriaNoAgentTime", { day: formatUsageDayLabel(day.day) })
+                    : t("usageDayAriaAgentTime", { day: formatUsageDayLabel(day.day), time: formatActiveDuration(day.activeMs) }))
                 : (day.unavailable
-                    ? `${formatUsageDayLabel(day.day)}: No data`
-                    : `${formatUsageDayLabel(day.day)}: ${formatCompactTokens(day.total)} tokens`)
+                    ? t("usageDayAriaNoData", { day: formatUsageDayLabel(day.day) })
+                    : t("usageDayAriaTokens", { day: formatUsageDayLabel(day.day), tokens: formatCompactTokens(day.total) }))
 
               return (
                 <Tooltip key={day.day}>
@@ -861,7 +874,7 @@ function InteractiveUsageChart({
 
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>{firstDay ? formatUsageDayLabel(firstDay.day) : ""}</span>
-          <span>{lastDay ? (lastDay.period === "in_progress" ? "Today" : formatUsageDayLabel(lastDay.day)) : ""}</span>
+          <span>{lastDay ? (lastDay.period === "in_progress" ? t("usageToday") : formatUsageDayLabel(lastDay.day)) : ""}</span>
         </div>
       </div>
 
@@ -1069,6 +1082,7 @@ function BotUsageDetailDialog({
   initialMetricMode?: UsageMetricMode
   onClose: () => void
 }) {
+  const t = useTranslations("botsExtra")
   const rollup = useMemo(() => rollupBotUsage(bot.usage, windowDays), [bot.usage, windowDays])
   const defaultMode: UsageMetricMode = initialMetricMode ?? (!rollup.hasKnownData && rollup.hasActiveTimeData ? "active_time" : "tokens")
   const [metricMode, setMetricMode] = useScopedMetricMode(`${bot.id}:${windowDays}:${initialMetricMode ?? "auto"}`, defaultMode)
@@ -1085,13 +1099,13 @@ function BotUsageDetailDialog({
     )
   }, [metricMode, rollup.breakdowns])
 
-  const dialogDescription = [machineLabel, `Last ${windowDays} days`].filter(Boolean).join(" · ")
+  const dialogDescription = [machineLabel, t("usageLastDays", { days: windowDays })].filter(Boolean).join(" · ")
   const isActiveMode = metricMode === "active_time"
 
   return (
     <UsageDetailDialogShell
       testId={tid.botUsageDialog(bot.id)}
-      title={`${bot.name} · ${isActiveMode ? "Agent time" : "Token usage"}`}
+      title={`${bot.name} · ${isActiveMode ? t("usageAgentTimeTitle") : t("usageTokenUsageTitle")}`}
       description={dialogDescription}
       beforeScroll={<DetailMetricTabs value={metricMode} onChange={setMetricMode} />}
       onClose={onClose}
@@ -1124,14 +1138,14 @@ function BotUsageDetailDialog({
         summaryTestId={tid.botUsageDialogSummary(bot.id)}
         rawDaysByKey={rawDaysByKey}
         ariaLabel={isActiveMode
-          ? `Daily agent time for ${bot.name} over the last ${windowDays} days`
-          : `Daily token usage for ${bot.name} over the last ${windowDays} days`}
+          ? t("usageDailyAgentTimeAria", { name: bot.name, days: windowDays })
+          : t("usageDailyTokenUsageAria", { name: bot.name, days: windowDays })}
       />
 
       {sortedBreakdowns.length > 0 && (
         <div className="flex min-w-0 flex-col gap-2 border-t border-border/70 pt-3">
           <span className="text-xs font-medium text-muted-foreground">
-            By agent and model
+            {t("usageByAgentAndModel")}
           </span>
           <div className="flex min-w-0 flex-col divide-y divide-dashed divide-border/70">
             {sortedBreakdowns.map((entry) => (
@@ -1188,6 +1202,7 @@ function MachineUsageDetailDialog({
   onSelectBot: (botId: string) => void
   onClose: () => void
 }) {
+  const t = useTranslations("botsExtra")
   const rollup = useMemo(
     () => rollupCollectionUsage(group?.bots ?? [], windowDays),
     [group?.bots, windowDays],
@@ -1197,12 +1212,16 @@ function MachineUsageDetailDialog({
     <TokenSeriesDetailDialog
       scopeKey={group.machineId}
       testId={tid.machineTokenUsageDetail(group.machineId)}
-      title={`${machineLabel} · Token usage`}
-      description={`Last ${windowDays} days · ${rollup.supportedBotCount} ${rollup.supportedBotCount === 1 ? "bot" : "bots"}`}
+      title={t("usageMachineDialogTitle", { machine: machineLabel })}
+      description={t("usageMachineDialogDesc", {
+        days: windowDays,
+        count: rollup.supportedBotCount,
+        unit: rollup.supportedBotCount === 1 ? t("usageBotUnitOne") : t("usageBotUnitMany"),
+      })}
       windowDays={windowDays}
       series={rollup}
-      ariaLabel={`Daily token usage for ${machineLabel} over the last ${windowDays} days`}
-      listHeading="Bots on this machine"
+      ariaLabel={t("usageDailyTokenUsageAria", { name: machineLabel, days: windowDays })}
+      listHeading={t("usageBotsOnMachine")}
       rows={botRankDetailRows(rollup.byBot, onSelectBot)}
       onClose={onClose}
     />
@@ -1283,6 +1302,7 @@ export function BotTokenUsagePanel({
   windowDays: UsageWindowDays
   onWindowDaysChange: (days: UsageWindowDays) => void
 }) {
+  const t = useTranslations("botsExtra")
   const allBots = useMemo(() => groups.flatMap((group) => group.bots), [groups])
   const rollup = useMemo(() => rollupCollectionUsage(allBots, windowDays), [allBots, windowDays])
   const machines = useMemo(
@@ -1342,9 +1362,9 @@ export function BotTokenUsagePanel({
         className="flex flex-col items-center justify-center gap-2 p-8 text-center"
       >
         <BarChart3 className="size-5 text-muted-foreground" />
-        <h2 className="text-balance text-base font-semibold text-foreground">No usage yet</h2>
+        <h2 className="text-balance text-base font-semibold text-foreground">{t("usageNoUsageYet")}</h2>
         <p className="max-w-sm text-pretty text-xs text-muted-foreground">
-          Usage shows up here once your bots start chatting.
+          {t("usageNoUsageYetDesc")}
         </p>
       </Card>
     )
@@ -1372,8 +1392,18 @@ export function BotTokenUsagePanel({
   const peakMachineTotal = machines[0]?.total ?? 0
   const peakAgentTotal = breakdowns.byAgent[0]?.total ?? 0
   const peakModelTotal = breakdowns.byModel[0]?.total ?? 0
-  const boardColumnLabel = { bot: "Bot", machine: "Machine", agent: "Agent", model: "Model" }[boardTab]
-  const boardCountUnit = { bot: "bots", machine: "machines", agent: "agents", model: "models" }[boardTab]
+  const boardColumnLabel = {
+    bot: t("usageBotColumn"),
+    machine: t("usageMachineColumn"),
+    agent: t("usageAgentColumn"),
+    model: t("usageModelColumn"),
+  }[boardTab]
+  const boardCountUnit = {
+    bot: t("usageBotsUnit"),
+    machine: t("usageMachinesUnit"),
+    agent: t("usageAgentsUnit"),
+    model: t("usageModelsUnit"),
+  }[boardTab]
 
   return (
     <div data-testid={tid.botUsagePanel} className="flex flex-col gap-4">
@@ -1381,10 +1411,10 @@ export function BotTokenUsagePanel({
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h2 className="text-balance text-base font-semibold leading-snug tracking-tight text-foreground">
-              Total usage
+              {t("usageTotalUsage")}
             </h2>
             <span className="text-xs text-muted-foreground">
-              {machines.length} {machines.length === 1 ? "machine" : "machines"} · {rollup.supportedBotCount} {rollup.supportedBotCount === 1 ? "bot" : "bots"}
+              {t("usageMachineCount", { count: machines.length, unit: machines.length === 1 ? t("usageMachineUnitOne") : t("usageMachineUnitMany") })} · {t("usageMachineCount", { count: rollup.supportedBotCount, unit: rollup.supportedBotCount === 1 ? t("usageBotUnitOne") : t("usageBotUnitMany") })}
             </span>
           </div>
           <Tabs
@@ -1428,7 +1458,7 @@ export function BotTokenUsagePanel({
           heightClass="h-24"
           barTestId={tid.botUsageOverviewDay}
           summaryTestId={tid.botUsageOverviewSummary}
-          ariaLabel={`Total token usage over the last ${windowDays} days`}
+          ariaLabel={t("usageDailyTokenUsageAria", { name: t("usageTotalUsage"), days: windowDays })}
         />
       </Card>
 
@@ -1436,10 +1466,10 @@ export function BotTokenUsagePanel({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h2 className="text-balance text-base font-semibold leading-snug tracking-tight text-foreground">
-              Top usage
+              {t("usageTopUsage")}
             </h2>
             <span className="text-xs text-muted-foreground">
-              Last {windowDays} days · Select a row for daily details
+              {t("usageTopUsageSubtitle", { days: windowDays })}
             </span>
           </div>
 
@@ -1456,19 +1486,19 @@ export function BotTokenUsagePanel({
             <TabsList className="grid h-auto w-full shrink-0 grid-cols-4 p-0.5 sm:inline-flex sm:w-auto">
               <TabsTrigger value="bot" className="min-h-10 gap-1.5 px-1.5 text-xs sm:min-h-8 sm:px-2.5">
                 <BotIcon aria-hidden="true" className="hidden size-3.5 sm:inline-block" />
-                By bot
+                {t("usageByBot")}
               </TabsTrigger>
               <TabsTrigger value="machine" className="min-h-10 gap-1.5 px-1.5 text-xs sm:min-h-8 sm:px-2.5">
                 <Monitor aria-hidden="true" className="hidden size-3.5 sm:inline-block" />
-                By machine
+                {t("usageByMachine")}
               </TabsTrigger>
               <TabsTrigger value="agent" className="min-h-10 gap-1.5 px-1.5 text-xs sm:min-h-8 sm:px-2.5">
                 <Terminal aria-hidden="true" className="hidden size-3.5 sm:inline-block" />
-                By agent
+                {t("usageByAgent")}
               </TabsTrigger>
               <TabsTrigger value="model" className="min-h-10 gap-1.5 px-1.5 text-xs sm:min-h-8 sm:px-2.5">
                 <Brain aria-hidden="true" className="hidden size-3.5 sm:inline-block" />
-                By model
+                {t("usageByModel")}
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -1492,24 +1522,24 @@ export function BotTokenUsagePanel({
             </span>
             <p className="text-sm font-medium text-foreground">
               {boardTab === "bot"
-                ? "No agent time recorded yet"
+                ? t("usageNoAgentTimeBoard")
                 : boardTab === "agent"
-                  ? "No agent breakdown recorded yet"
-                  : "No model breakdown recorded yet"}
+                  ? t("usageNoAgentBreakdown")
+                  : t("usageNoModelBreakdown")}
             </p>
             <p className="max-w-sm text-pretty text-xs text-muted-foreground">
               {boardTab === "bot"
-                ? "Agent time counts cumulative active work across your bots and clones."
-                : "New usage will be grouped by agent and model as your bots run on an updated daemon."}
+                ? t("usageNoAgentTimeBoardDesc")
+                : t("usageNoBreakdownDesc")}
             </p>
           </div>
         ) : (
         <div className="flex flex-col">
           <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-4 border-b border-dashed border-border pb-2 text-xs font-medium text-muted-foreground sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_6.5rem]">
-            <span>Rank</span>
+            <span>{t("usageRank")}</span>
             <span>{boardColumnLabel}</span>
-            <span className="hidden text-right sm:block">Share</span>
-            <span className="text-right">{isBotActiveTimeBoard ? "Agent time" : "Tokens"}</span>
+            <span className="hidden text-right sm:block">{t("usageShare")}</span>
+            <span className="text-right">{isBotActiveTimeBoard ? t("usageAgentTime") : t("usageTokens")}</span>
           </div>
 
           <div className="-mx-2 flex flex-col divide-y divide-dashed divide-border/70">
@@ -1536,7 +1566,7 @@ export function BotTokenUsagePanel({
                 const group = groupById.get(item.machineId)
                 const hasStatus = group?.machine?.status !== undefined
                 const online = isPresenceOnline(group?.machine?.status)
-                const statusLabel = hasStatus ? (online ? "Online" : "Offline") : null
+                const statusLabel = hasStatus ? (online ? t("online") : t("offline")) : null
                 return (
                   <LeaderboardRowButton
                     key={item.machineId}
@@ -1561,7 +1591,7 @@ export function BotTokenUsagePanel({
                         />
                       </span>
                     )}
-                    subtitle={[statusLabel, `${item.botCount} ${item.botCount === 1 ? "bot" : "bots"}`].filter(Boolean).join(" · ")}
+                    subtitle={[statusLabel, t("usageMachineCount", { count: item.botCount, unit: item.botCount === 1 ? t("usageBotUnitOne") : t("usageBotUnitMany") })].filter(Boolean).join(" · ")}
                     total={item.total}
                     peak={peakMachineTotal}
                     cost={item.estimatedCost}
@@ -1581,7 +1611,7 @@ export function BotTokenUsagePanel({
                     </span>
                   )}
                   title={<span title={item.label} className="truncate text-sm font-medium leading-tight text-foreground">{item.label}</span>}
-                  subtitle={`${item.modelCount} ${item.modelCount === 1 ? "model" : "models"} · ${item.botCount} ${item.botCount === 1 ? "bot" : "bots"}`}
+                  subtitle={`${t("usageMachineCount", { count: item.modelCount, unit: item.modelCount === 1 ? t("usageModelUnitOne") : t("usageModelUnitMany") })} · ${t("usageMachineCount", { count: item.botCount, unit: item.botCount === 1 ? t("usageBotUnitOne") : t("usageBotUnitMany") })}`}
                   total={item.total}
                   peak={peakAgentTotal}
                   cost={item.estimatedCost}
@@ -1600,11 +1630,11 @@ export function BotTokenUsagePanel({
                     </span>
                   )}
                   title={<span title={item.label} className="truncate text-sm font-medium leading-tight text-foreground">{item.label}</span>}
-                  subtitle={`${item.backendLabel} · ${item.botCount} ${item.botCount === 1 ? "bot" : "bots"}`}
+                  subtitle={`${item.backendLabel} · ${t("usageMachineCount", { count: item.botCount, unit: item.botCount === 1 ? t("usageBotUnitOne") : t("usageBotUnitMany") })}`}
                   total={item.total}
                   peak={peakModelTotal}
                   cost={item.estimatedCost}
-                  unpricedLabel={item.pricing ? undefined : "Unpriced"}
+                  unpricedLabel={item.pricing ? undefined : t("usageUnpriced")}
                   onClick={() => setSelectedModelKey(item.key)}
                 />
               ))
@@ -1612,7 +1642,7 @@ export function BotTokenUsagePanel({
           </div>
           {(boardTab === "agent" || boardTab === "model") && breakdowns.unattributedTotal > 0 && (
             <p className="mt-2 border-t border-dashed border-border/70 pt-2 text-xs text-muted-foreground">
-              {formatCompactTokens(breakdowns.unattributedTotal)} tokens from earlier days have no agent/model breakdown.
+              {t("usageUnattributedNote", { tokens: formatCompactTokens(breakdowns.unattributedTotal) })}
             </p>
           )}
         </div>
@@ -1621,9 +1651,9 @@ export function BotTokenUsagePanel({
         {totalPages > 1 && (
           <div className="flex items-center justify-between gap-2 border-t border-dashed border-border pt-4">
             <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
-              Page {safePage} / {totalPages}
+              {t("usagePage", { page: safePage, total: totalPages })}
               <span className="hidden sm:inline">
-                {" "}· {activeRowsCount} {boardCountUnit}
+                {" "}· {t("usagePageCount", { count: activeRowsCount, unit: boardCountUnit })}
               </span>
             </span>
             <div className="flex items-center gap-2">
@@ -1635,7 +1665,7 @@ export function BotTokenUsagePanel({
                 className="min-h-11 gap-1 px-3 text-xs sm:min-h-8 sm:px-2.5"
               >
                 <ChevronLeft className="size-3.5" />
-                Prev
+                {t("usagePrev")}
               </Button>
               <Button
                 variant="outline"
@@ -1644,7 +1674,7 @@ export function BotTokenUsagePanel({
                 onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                 className="min-h-11 gap-1 px-3 text-xs sm:min-h-8 sm:px-2.5"
               >
-                Next
+                {t("usageNext")}
                 <ChevronRight className="size-3.5" />
               </Button>
             </div>
@@ -1680,12 +1710,16 @@ export function BotTokenUsagePanel({
           scopeKey={selectedAgent.backendId}
           testId={tid.botUsageAgentDetail(selectedAgent.backendId)}
           titleClassName="flex items-center gap-2"
-          title={<><ProviderBadgeIcon provider={selectedAgent.backendId} /><span className="truncate">{selectedAgent.label} · Token usage</span></>}
-          description={`Last ${windowDays} days · ${selectedAgent.modelCount} ${selectedAgent.modelCount === 1 ? "model" : "models"} · ${selectedAgent.botCount} ${selectedAgent.botCount === 1 ? "bot" : "bots"}`}
+          title={<><ProviderBadgeIcon provider={selectedAgent.backendId} /><span className="truncate">{selectedAgent.label} · {t("usageTokenUsageTitle")}</span></>}
+          description={t("usageAgentDialogDesc", {
+            days: windowDays,
+            models: t("usageMachineCount", { count: selectedAgent.modelCount, unit: selectedAgent.modelCount === 1 ? t("usageModelUnitOne") : t("usageModelUnitMany") }),
+            bots: t("usageMachineCount", { count: selectedAgent.botCount, unit: selectedAgent.botCount === 1 ? t("usageBotUnitOne") : t("usageBotUnitMany") }),
+          })}
           windowDays={windowDays}
           series={selectedAgent}
-          ariaLabel={`Daily token usage for ${selectedAgent.label} over the last ${windowDays} days`}
-          listHeading="Models used"
+          ariaLabel={t("usageDailyTokenUsageAria", { name: selectedAgent.label, days: windowDays })}
+          listHeading={t("usageModelsUsed")}
           rows={selectedAgent.byModel.map((item) => ({
             key: item.key,
             label: item.label,
@@ -1707,16 +1741,21 @@ export function BotTokenUsagePanel({
           testId={tid.botUsageModelDetail(selectedModel.key)}
           titleClassName="flex items-center gap-2"
           title={<><ProviderBadgeIcon provider={modelLogoProvider(selectedModel.model, selectedModel.backendId)} /><span className="truncate">{selectedModel.label}</span></>}
-          description={`Token usage · ${selectedModel.backendLabel} · Last ${windowDays} days · ${selectedModel.botCount} ${selectedModel.botCount === 1 ? "bot" : "bots"}`}
+          description={t("usageTokenUsageDesc", {
+            agent: selectedModel.backendLabel,
+            days: windowDays,
+            count: selectedModel.botCount,
+            unit: selectedModel.botCount === 1 ? t("usageBotUnitOne") : t("usageBotUnitMany"),
+          })}
           headerExtra={(
             <p className="font-mono text-xs text-muted-foreground">
-              {selectedModel.pricing ? `API list rate: ${formatModelRateLine(selectedModel.pricing)}` : "No public API list rate mapped"}
+              {selectedModel.pricing ? t("usageApiListRate", { rate: formatModelRateLine(selectedModel.pricing) }) : t("usageNoPublicRate")}
             </p>
           )}
           windowDays={windowDays}
           series={selectedModel}
-          ariaLabel={`Daily token usage for ${selectedModel.label} over the last ${windowDays} days`}
-          listHeading="Bots using this model"
+          ariaLabel={t("usageDailyTokenUsageAria", { name: selectedModel.label, days: windowDays })}
+          listHeading={t("usageBotsUsingModel")}
           rows={botRankDetailRows(selectedModel.byBot, (botId) => {
             setSelectedModelKey(null)
             setSelectedBotTarget({ id: botId })

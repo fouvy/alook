@@ -17,6 +17,7 @@ import { useHoverCapable } from "@/hooks/use-hover-capable"
 import { MemoryTile } from "./memory-tile"
 import { WorkspaceTile } from "./workspace-tile"
 import { NapTile } from "./nap-tile"
+import { useTranslations } from "@/hooks/use-locale"
 
 // "How your agent works" — a help gallery of the agent mechanics that don't get
 // their own empty state (Memory / Local workspace / Nap). One explainer per view,
@@ -26,21 +27,21 @@ import { NapTile } from "./nap-tile"
 const SLIDES = [
   {
     key: "memory",
-    title: "Memory",
+    titleKey: "helpSlideMemoryTitle",
+    bodyKey: "helpSlideMemoryBody",
     tile: MemoryTile,
-    body: "Your bot remembers your preferences and ongoing work across chats, even after a restart.",
   },
   {
     key: "workspace",
-    title: "Local workspace",
+    titleKey: "helpSlideWorkspaceTitle",
+    bodyKey: "helpSlideWorkspaceBody",
     tile: WorkspaceTile,
-    body: "Each bot gets its own private folder on your machine. Your files and AI agent stay local — nothing is uploaded automatically.",
   },
   {
     key: "nap",
-    title: "Nap",
+    titleKey: "helpSlideNapTitle",
+    bodyKey: "helpSlideNapBody",
     tile: NapTile,
-    body: "Over long conversations, a bot's short-term context fills up. Tell it to \"nap\" anytime to start fresh — it leaves a handoff note first.",
   },
 ] as const
 
@@ -51,13 +52,14 @@ export function AgentHelpGallery({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const t = useTranslations("botsExtra")
   const [i, setI] = useAtom(useCreateAtom(0))
   const hoverCapable = useHoverCapable()
   const slide = SLIDES[i]
   const Tile = slide.tile
   const go = (dir: 1 | -1) => setI((n) => (n + dir + SLIDES.length) % SLIDES.length)
   const closeButton = (
-    <Button variant="ghost" size="icon-sm" aria-label="Close" className="-mr-1 shrink-0 text-muted-foreground hover:text-foreground" />
+    <Button variant="ghost" size="icon-sm" aria-label={t("helpGalleryClose")} className="-mr-1 shrink-0 text-muted-foreground hover:text-foreground" />
   )
 
   return (
@@ -69,9 +71,9 @@ export function AgentHelpGallery({
       >
         <header className="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <DialogTitle className="text-base font-medium">How your bots work</DialogTitle>
+            <DialogTitle className="text-base font-medium">{t("helpGalleryTitle")}</DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Three things worth knowing about the bots you own.
+              {t("helpGallerySubtitle")}
             </DialogDescription>
           </div>
           {hoverCapable ? (
@@ -79,7 +81,7 @@ export function AgentHelpGallery({
               <DialogClose render={<TooltipTrigger render={closeButton} />}>
                 <X className="size-4" />
               </DialogClose>
-              <TooltipContent>Close</TooltipContent>
+              <TooltipContent>{t("helpGalleryClose")}</TooltipContent>
             </Tooltip>
           ) : (
             <DialogClose render={closeButton}>
@@ -101,13 +103,13 @@ export function AgentHelpGallery({
           {/* fixed height so the dialog doesn't wobble as slides swap (bodies
               differ in length); sized to the tallest copy. */}
           <div className="flex h-28 flex-col gap-1 text-center">
-            <h3 className="text-sm font-medium text-foreground">{slide.title}</h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">{slide.body}</p>
+            <h3 className="text-sm font-medium text-foreground">{t(slide.titleKey)}</h3>
+            <p className="text-sm leading-relaxed text-muted-foreground">{t(slide.bodyKey)}</p>
           </div>
 
           {/* stepper: prev · dots · next */}
           <div className="mt-1 flex items-center justify-between">
-            <IconButton variant="ghost" size="icon-sm" tooltip="Previous" onClick={() => go(-1)} className="text-muted-foreground hover:text-foreground">
+            <IconButton variant="ghost" size="icon-sm" tooltip={t("helpGalleryPrevious")} onClick={() => go(-1)} className="text-muted-foreground hover:text-foreground">
               <ChevronLeft className="size-5" />
             </IconButton>
             <div className="flex items-center gap-1.5">
@@ -115,7 +117,7 @@ export function AgentHelpGallery({
                 <button
                   key={s.key}
                   type="button"
-                  aria-label={`Go to ${s.title}`}
+                  aria-label={t("helpGalleryGoTo", { title: t(s.titleKey) })}
                   aria-current={n === i}
                   onClick={() => setI(n)}
                   className={
@@ -125,7 +127,7 @@ export function AgentHelpGallery({
                 />
               ))}
             </div>
-            <IconButton variant="ghost" size="icon-sm" tooltip="Next" onClick={() => go(1)} className="text-muted-foreground hover:text-foreground">
+            <IconButton variant="ghost" size="icon-sm" tooltip={t("helpGalleryNext")} onClick={() => go(1)} className="text-muted-foreground hover:text-foreground">
               <ChevronRight className="size-5" />
             </IconButton>
           </div>

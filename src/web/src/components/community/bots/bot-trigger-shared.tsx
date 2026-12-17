@@ -27,14 +27,16 @@ import { encodeQrCode } from "@/lib/community/qr-code"
 import { isAbortError } from "@/lib/errors"
 import { cn } from "@/lib/utils"
 import { handleMessageExternalLinkClick } from "@/components/community/messages/markdown/message-external-link"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 
 export const TRIGGER_CONTROL_CLASS = "h-11 sm:h-8"
 const TRIGGER_COMPACT_CONTROL_CLASS = "h-10 sm:h-8"
 
 export function triggerUrlLabel(provider: BotWebhookProvider): string {
-  if (isFeishuFamilyProvider(provider)) return "Event Callback URL"
-  if (provider === "slack") return "Event Request URL"
-  return "Trigger link"
+  const t = getTranslator("botsExtra")
+  if (isFeishuFamilyProvider(provider)) return t("botTriggerEventCallbackUrl")
+  if (provider === "slack") return t("botTriggerEventRequestUrl")
+  return t("botTriggerLink")
 }
 
 function useCopyText(sourceKey: string) {
@@ -160,9 +162,10 @@ export function SetupStepsList({
   steps: readonly string[]
   boxed?: boolean
 }) {
+  const t = useTranslations("botsExtra")
   return (
     <div className={boxed ? "space-y-1.5 rounded-lg bg-muted/40 p-2.5" : "space-y-2"}>
-      <p className="text-xs font-medium text-foreground">Connect in {label}</p>
+      <p className="text-xs font-medium text-foreground">{t("connectInLabel", { label })}</p>
       <ol className="list-decimal space-y-1 pl-4 text-xs leading-5 text-muted-foreground">
         {steps.map((step) => (
           <li key={step}>{step}</li>
@@ -185,6 +188,7 @@ export function CopyableWellField({
   testId: string
   compact?: boolean
 }) {
+  const t = useTranslations("botsExtra")
   const { copyState, copy } = useCopyText(`webhook-copy:${id}`)
   const control = compact ? TRIGGER_COMPACT_CONTROL_CLASS : TRIGGER_CONTROL_CLASS
 
@@ -212,7 +216,7 @@ export function CopyableWellField({
           variant="ghost"
           size={compact ? "sm" : undefined}
           className={cn(control, "shrink-0 gap-1.5", compact ? "px-2.5" : "px-3")}
-          aria-label={`Copy ${label}`}
+          aria-label={t("copyAria", { label })}
           onClick={() => {
             void copy(value)
           }}
@@ -222,12 +226,12 @@ export function CopyableWellField({
           ) : (
             <Copy className={compact ? "size-3.5" : "size-4"} aria-hidden />
           )}
-          {copyState === "copied" ? "Copied" : "Copy"}
+          {copyState === "copied" ? t("copied") : t("copy")}
         </Button>
       </div>
       {copyState === "error" ? (
         <p role="status" className="text-xs text-muted-foreground">
-          Copy failed. Select the field and copy it manually.
+          {t("copyFailedManual")}
         </p>
       ) : null}
     </div>
@@ -257,6 +261,7 @@ export function ExternalSecretSaveForm({
   saveTestId: string
   compact?: boolean
 }) {
+  const t = useTranslations("botsExtra")
   const [error, setError] = useState<string | null>(null)
   const meta = BOT_WEBHOOK_PROVIDER_META[provider]
   const control = compact ? TRIGGER_COMPACT_CONTROL_CLASS : TRIGGER_CONTROL_CLASS
@@ -265,7 +270,7 @@ export function ExternalSecretSaveForm({
     return (
       <p className={cn("flex items-center gap-2 text-foreground", compact ? "text-xs" : "text-sm")}>
         <Check className="size-4 shrink-0 text-status-online" aria-hidden />
-        <span>Verification key saved — {meta.label} triggers are active.</span>
+        <span>{t("verificationKeySavedActive", { provider: meta.label })}</span>
       </p>
     )
   }
@@ -281,7 +286,7 @@ export function ExternalSecretSaveForm({
         if (!parsed.success || !parsed.data.signingSecret) {
           setError(
             parsed.error?.issues[0]?.message ??
-              `Key must be at least ${BOT_WEBHOOK_SECRET_MIN_LENGTH} characters.`,
+              t("keyMinLength", { min: BOT_WEBHOOK_SECRET_MIN_LENGTH }),
           )
           return
         }
@@ -291,13 +296,13 @@ export function ExternalSecretSaveForm({
           })
           .catch((cause) => {
             if (!isAbortError(cause)) {
-              setError(getErrorMessage(cause, "Could not save verification key. Try again."))
+              setError(getErrorMessage(cause, t("couldNotSaveVerificationKey")))
             }
           })
       }}
     >
       <Label htmlFor={id} className={compact ? "text-xs" : undefined}>
-        Paste key from {meta.label}
+        {t("pasteKeyFrom", { provider: meta.label })}
       </Label>
       <div className={compact ? "flex items-center gap-1.5" : "flex items-center gap-2"}>
         <Input
@@ -320,7 +325,7 @@ export function ExternalSecretSaveForm({
           data-testid={saveTestId}
           disabled={saving || value.trim().length === 0}
         >
-          {saving ? "Saving…" : "Save"}
+          {saving ? t("saving") : t("save")}
         </Button>
       </div>
       {error ? (
@@ -357,6 +362,7 @@ export function ImPairingCodeWell({
   refreshTestId: string
   compact?: boolean
 }) {
+  const t = useTranslations("botsExtra")
   const { copyState, setCopyState, copy } = useCopyText(sourceKey)
   const meta = BOT_WEBHOOK_PROVIDER_META[provider]
   const formattedCode = code && code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code
@@ -368,12 +374,12 @@ export function ImPairingCodeWell({
     <>
       <div className={compact ? "space-y-0.5" : "space-y-1 pt-1"}>
         <p className={cn("font-medium text-foreground", compact ? "text-xs" : "text-sm")}>
-          Verify your {meta.label} account
+          {t("verifyAccount", { label: meta.label })}
         </p>
         <p className="text-xs leading-5 text-muted-foreground">
           {tgHandle
-            ? `Send this 6-digit code to @${tgHandle} in Telegram. The bot replies once verified.`
-            : `Send this 6-digit code to your ${meta.label} bot. It replies once verified.`}
+            ? t("sendCodeTelegram", { handle: tgHandle })
+            : t("sendCodeGeneric", { label: meta.label })}
         </p>
       </div>
 
@@ -397,7 +403,7 @@ export function ImPairingCodeWell({
               variant="ghost"
               size={compact ? "sm" : undefined}
               className={cn(control, "shrink-0 gap-1.5", compact ? "px-2.5" : "px-3")}
-              aria-label="Copy pairing code"
+              aria-label={t("copyPairingCode")}
               onClick={() => {
                 void copy(code)
               }}
@@ -407,14 +413,14 @@ export function ImPairingCodeWell({
               ) : (
                 <Copy className={compact ? "size-3.5" : "size-4"} aria-hidden />
               )}
-              {copyState === "copied" ? "Copied" : "Copy"}
+              {copyState === "copied" ? t("copied") : t("copy")}
             </Button>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-warning" />
-              <span>Waiting for your message…</span>
+              <span>{t("waitingForMessage")}</span>
             </span>
             {tgHandle ? (
               <a
@@ -426,14 +432,14 @@ export function ImPairingCodeWell({
                 }}
                 className="font-medium text-foreground underline underline-offset-2"
               >
-                Open @{tgHandle}
+                {t("openHandle", { handle: tgHandle })}
               </a>
             ) : null}
           </div>
 
           {copyState === "error" ? (
             <p role="status" className="text-xs text-muted-foreground">
-              Copy failed. Enter {code} manually in {meta.label}.
+              {t("copyFailedEnterCode", { code, label: meta.label })}
             </p>
           ) : null}
         </div>
@@ -441,8 +447,8 @@ export function ImPairingCodeWell({
         <div className="rounded-xl border border-border/70 bg-muted/40 p-3.5">
           <p className="text-xs leading-5 text-muted-foreground">
             {isExpired
-              ? "This pairing code expired. Generate a fresh 6-digit code to finish verifying."
-              : "Generate a one-time 6-digit code to pair your account."}
+              ? t("pairingCodeExpired")
+              : t("generatePairingCode")}
           </p>
         </div>
       )}
@@ -470,7 +476,7 @@ export function ImPairingCodeWell({
           }}
         >
           <RefreshCw className="size-3.5" aria-hidden />
-          {refreshing ? "Refreshing…" : "Refresh code"}
+          {refreshing ? t("refreshing") : t("refreshCode")}
         </Button>
       </div>
     </>
@@ -514,9 +520,10 @@ export function WeChatQrStage({
   laterAction?: ReactNode
   doneAction?: ReactNode
 }) {
+  const t = useTranslations("botsExtra")
   const qrQuery = useBotImQrStatus(botId, triggerId, true)
   const qrState = qrQuery.qrState
-  const machineLabel = machineName ?? "your machine"
+  const machineLabel = machineName ?? t("yourMachine")
   const isOffline = machineOnline === false || qrState?.connectionStatus === "machine_offline"
   const control = compact ? TRIGGER_COMPACT_CONTROL_CLASS : TRIGGER_CONTROL_CLASS
   const qrSize = compact ? 176 : 200
@@ -542,7 +549,7 @@ export function WeChatQrStage({
     return (
       <div className={compact ? "space-y-2.5" : "space-y-4"}>
         <p className={cn("text-warning", compact ? "text-xs" : "text-sm")} data-testid={statusTestId}>
-          Start {machineLabel} to link WeChat.
+          {t("startMachineToLinkWechat", { machine: machineLabel })}
         </p>
         <div className={cn("flex gap-2", compact ? "justify-start" : "justify-end")}>
           {backAction}
@@ -554,7 +561,7 @@ export function WeChatQrStage({
             data-testid={generateTestId}
             disabled
           >
-            Generate QR code
+            {t("generateQrCode")}
           </Button>
         </div>
       </div>
@@ -567,9 +574,9 @@ export function WeChatQrStage({
         className={cn("flex flex-col items-center", compact ? "gap-2.5 py-2" : "gap-3 py-4")}
         data-testid={statusTestId}
       >
-        <Skeleton className={`${skeletonSizeClass} rounded-xl`} aria-label="Generating QR code" />
+        <Skeleton className={`${skeletonSizeClass} rounded-xl`} aria-label={t("generatingQrCode")} />
         <p className="text-xs text-muted-foreground">
-          Requesting WeChat QR code from {machineLabel}…
+          {t("requestingWechatQr", { machine: machineLabel })}
         </p>
       </div>
     )
@@ -588,7 +595,7 @@ export function WeChatQrStage({
             className={cn("shrink-0 text-status-online", compact ? "size-4" : "size-5")}
             aria-hidden
           />
-          <span>Connected via {machineLabel}</span>
+          <span>{t("connectedViaMachine", { machine: machineLabel })}</span>
         </div>
         {accountLabel ? (
           <p className="font-mono text-xs text-muted-foreground">{accountLabel}</p>
@@ -602,7 +609,7 @@ export function WeChatQrStage({
             data-testid={generateTestId}
             onClick={onGenerate}
           >
-            Re-scan QR
+            {t("rescanQr")}
           </Button>
           {doneAction}
         </div>
@@ -623,7 +630,7 @@ export function WeChatQrStage({
             <svg
               data-testid={svgTestId}
               role="img"
-              aria-label="WeChat login QR code"
+              aria-label={t("wechatLoginQrCode")}
               viewBox={`0 0 ${qrMatrix.size} ${qrMatrix.size}`}
               width={qrSize}
               height={qrSize}
@@ -637,21 +644,21 @@ export function WeChatQrStage({
             <div
               className={`flex ${skeletonSizeClass} items-center justify-center text-center text-xs text-black/70`}
             >
-              QR code unavailable — open link on phone
+              {t("qrCodeUnavailable")}
             </div>
           )}
           {qrStatus === "scanned" ? (
             <div className="absolute inset-0 flex items-center justify-center p-3 text-center">
               <span className="rounded-lg bg-black/90 px-2.5 py-1 text-xs font-medium text-white">
-                Scanned — confirm on phone
+                {t("scannedConfirmOnPhone")}
               </span>
             </div>
           ) : null}
         </div>
         <p className="text-center text-xs text-muted-foreground" data-testid={statusTestId}>
           {qrStatus === "scanned"
-            ? "Scanned — confirm login on your phone."
-            : "Scan with WeChat on your phone."}
+            ? t("scannedConfirmLogin")
+            : t("scanWithWechat")}
         </p>
         <div className={cn("flex gap-2", compact ? "justify-center" : "w-full justify-end")}>
           {laterAction}
@@ -663,7 +670,7 @@ export function WeChatQrStage({
             data-testid={generateTestId}
             onClick={onGenerate}
           >
-            Refresh QR
+            {t("refreshQr")}
           </Button>
         </div>
       </div>
@@ -674,7 +681,7 @@ export function WeChatQrStage({
     <div className={compact ? "space-y-2.5" : "space-y-4"}>
       {qrStatus === "expired" ? (
         <p className={cn("text-warning", compact ? "text-xs" : "text-sm")} data-testid={statusTestId}>
-          {errorText || "QR code expired. Generate a new code to link WeChat."}
+          {errorText || t("qrCodeExpired")}
         </p>
       ) : errorText ? (
         <p
@@ -689,7 +696,7 @@ export function WeChatQrStage({
           className={cn("text-muted-foreground", compact ? "text-xs" : "text-sm")}
           data-testid={statusTestId}
         >
-          Generate a QR code and scan it with WeChat on your phone.
+          {t("generateQrAndScan")}
         </p>
       )}
       <div className={cn("flex gap-2", compact ? "justify-start" : "justify-end")}>
@@ -701,7 +708,7 @@ export function WeChatQrStage({
           data-testid={generateTestId}
           onClick={onGenerate}
         >
-          {qrStatus === "expired" || errorText ? "Generate new QR" : "Generate QR code"}
+          {qrStatus === "expired" || errorText ? t("generateNewQr") : t("generateQrCode")}
         </Button>
       </div>
     </div>

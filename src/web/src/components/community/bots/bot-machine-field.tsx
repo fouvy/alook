@@ -8,6 +8,7 @@ import { FieldLabel } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { machineName } from "@/lib/community/bots/machine-name"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function BotMachineField({ machines, machineId, onChange, onOpenMachines, error, radioName = "bot-machine" }: {
   machines: MachineSummary[]
@@ -17,16 +18,17 @@ export function BotMachineField({ machines, machineId, onChange, onOpenMachines,
   error?: string
   radioName?: string
 }) {
+  const t = useTranslations("botsExtra")
   return (
           <div className="flex flex-col gap-2">
-            <Label className="text-xs text-muted-foreground">Machine</Label>
+            <Label className="text-xs text-muted-foreground">{t("machine")}</Label>
             {machines.length === 0 ? (
               <div
                 data-slot="bot-machine-empty"
                 className="flex flex-col items-start gap-2.5 rounded-lg border border-border/50 bg-muted/30 p-3"
               >
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  No connected machines yet. Connect a machine to host this bot.
+                  {t("noConnectedMachines")}
                 </p>
                 {onOpenMachines ? (
                   <Button
@@ -36,7 +38,7 @@ export function BotMachineField({ machines, machineId, onChange, onOpenMachines,
                     className="min-h-11 sm:min-h-8"
                     onClick={onOpenMachines}
                   >
-                    Connect a machine
+                    {t("connectMachine")}
                   </Button>
                 ) : null}
               </div>
@@ -46,7 +48,7 @@ export function BotMachineField({ machines, machineId, onChange, onOpenMachines,
                 name={radioName}
                 onValueChange={(value) => onChange(value as string)}
                 className="flex flex-col gap-2"
-                aria-label="Machine"
+                aria-label={t("machine")}
                 data-testid="bot-machine-picker"
               >
                 {machines.map((m) => {
@@ -80,7 +82,7 @@ export function BotMachineField({ machines, machineId, onChange, onOpenMachines,
                             online ? "bg-status-online" : "bg-status-offline",
                           )}
                         />
-                        {online ? "Online" : "Offline"}
+                        {online ? t("online") : t("offline")}
                       </span>
                     </FieldLabel>
                   )
@@ -93,7 +95,7 @@ export function BotMachineField({ machines, machineId, onChange, onOpenMachines,
                 className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/50 bg-muted/30 p-3"
               >
                 <p className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">
-                  All machines are offline. Reconnect one on Machines to create a bot.
+                  {t("allMachinesOffline")}
                 </p>
                 {onOpenMachines ? (
                   <Button
@@ -103,7 +105,7 @@ export function BotMachineField({ machines, machineId, onChange, onOpenMachines,
                     className="min-h-11 shrink-0 sm:min-h-8"
                     onClick={onOpenMachines}
                   >
-                    Open Machines
+                    {t("openMachines")}
                   </Button>
                 ) : null}
               </div>

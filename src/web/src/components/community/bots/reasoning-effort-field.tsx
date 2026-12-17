@@ -15,11 +15,23 @@ import {
 } from "@/components/ui/select"
 import { tid } from "@/lib/community/testids"
 import { BotSelectMenuContent, BotSelectMenuItem } from "./bot-select-menu"
+import { useTranslations } from "@/hooks/use-locale"
+import type { Translator } from "@/hooks/use-locale"
 
 const DEFAULT_VALUE = "__default__"
 const REASONING_CATALOG_MIN_DAEMON_VERSION = "0.1.25"
 
-function effortLabel(value: string): string {
+const EFFORT_KEYS: Readonly<Record<string, string>> = {
+  minimal: "effortMinimal",
+  low: "effortLow",
+  medium: "effortMedium",
+  high: "effortHigh",
+  max: "effortMax",
+}
+
+function effortLabel(value: string, t: Translator): string {
+  const key = EFFORT_KEYS[value]
+  if (key) return t(key)
   return value.length === 0 ? value : value[0]!.toUpperCase() + value.slice(1)
 }
 
@@ -38,6 +50,7 @@ export function ReasoningEffortField({
   onChange: (value: ReasoningEffort | null) => void
   disabled?: boolean
 }) {
+  const t = useTranslations("botsExtra")
   const resolution = useMemo(
     () => resolveReasoningEffort(runtime, model, value),
     [runtime, model, value],
@@ -51,7 +64,7 @@ export function ReasoningEffortField({
     }
   }, [hasModelEvidence, onChange, resolution.options.length, resolution.supported, value])
 
-  const defaultLabel = "Default"
+  const defaultLabel = t("default")
   const options = value && !resolution.options.some((option) => option.value === value)
     ? [...resolution.options, { value }]
     : resolution.options
@@ -59,7 +72,7 @@ export function ReasoningEffortField({
     { value: DEFAULT_VALUE, label: defaultLabel },
     ...options.map((option) => ({
       value: option.value,
-      label: effortLabel(option.value),
+      label: effortLabel(option.value, t),
     })),
   ]
   const selected = value ?? DEFAULT_VALUE
@@ -71,19 +84,19 @@ export function ReasoningEffortField({
     && daemonVersion !== undefined
     && !releaseVersionGte(daemonVersion, REASONING_CATALOG_MIN_DAEMON_VERSION)
   const help = needsCatalogUpgrade
-    ? "Update the connector in Machines to adjust reasoning effort."
+    ? t("updateConnectorForEffort")
     : unavailable
-      ? "Not adjustable for this AI agent and model."
+      ? t("effortNotAdjustable")
       : value === null
-        ? "Recommended — lets the AI agent choose automatically."
-        : selectedDescription ?? "Higher thinks longer for harder tasks. Lower replies faster."
+        ? t("effortRecommended")
+        : selectedDescription ?? t("effortHigherLower")
 
   const triggerId = useId()
   const helpId = useId()
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={triggerId} className="text-xs text-muted-foreground">Reasoning effort</Label>
+      <Label htmlFor={triggerId} className="text-xs text-muted-foreground">{t("reasoningEffort")}</Label>
       <Select
         items={items}
         value={selected}
@@ -94,7 +107,7 @@ export function ReasoningEffortField({
       >
         <SelectTrigger
           id={triggerId}
-          aria-label="Reasoning effort"
+          aria-label={t("reasoningEffort")}
           data-testid={tid.botReasoningEffort}
           className="w-full data-[size=default]:h-11 sm:data-[size=default]:h-8"
           aria-describedby={helpId}
@@ -105,7 +118,7 @@ export function ReasoningEffortField({
           <BotSelectMenuItem value={DEFAULT_VALUE}>{defaultLabel}</BotSelectMenuItem>
           {options.map((option) => (
             <BotSelectMenuItem key={option.value} value={option.value}>
-              {effortLabel(option.value)}
+              {effortLabel(option.value, t)}
             </BotSelectMenuItem>
           ))}
         </BotSelectMenuContent>

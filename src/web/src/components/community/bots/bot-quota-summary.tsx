@@ -22,6 +22,7 @@ import { timeAgo } from "@/lib/time"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 import type { MachineBackendQuota } from "@/hooks/community/use-machines"
+import { getTranslator, useTranslations } from "@/hooks/use-locale"
 
 const RESET_FMT = new Intl.DateTimeFormat(undefined, {
   month: "short",
@@ -73,7 +74,7 @@ export function remainingPercent(limit: QuotaLimit): number {
 }
 
 function percentLabel(limit: QuotaLimit): string {
-  return `${remainingPercent(limit)}% left`
+  return getTranslator("botsExtra")("quotaLeft", { pct: remainingPercent(limit) })
 }
 
 function resetTimestamp(limit: QuotaLimit): number {
@@ -147,16 +148,20 @@ function productLabel(limit: QuotaLimit): string {
 function modelLabel(limit: QuotaLimit): string | null {
   const model = limit.bucket.model
   if (model.kind === "not_applicable") return null
-  return model.kind === "unknown" ? "Model unavailable" : model.id
+  return model.kind === "unknown" ? getTranslator("botsExtra")("quotaModelUnavailable") : model.id
 }
 
 export function quotaRowWindowLabel(limit: QuotaLimit): string {
+  const t = getTranslator("botsExtra")
   const raw = limit.bucket.window.displayName.trim()
-  if (/^five\s+hour\s+limit(?:\s+remaining)?$/i.test(raw)) return "5h limit"
+  if (/^five\s+hour\s+limit(?:\s+remaining)?$/i.test(raw)) return t("quotaWindow5hLimit")
   const periodLimit = /^(weekly|daily|monthly|session)\s+limit(?:\s+remaining)?$/i.exec(raw)
   if (periodLimit) {
-    const period = periodLimit[1]!
-    return `${period[0]!.toUpperCase()}${period.slice(1).toLowerCase()} limit`
+    const period = periodLimit[1]!.toLowerCase()
+    if (period === "weekly") return t("quotaWindowWeeklyLimit")
+    if (period === "daily") return t("quotaWindowDailyLimit")
+    if (period === "monthly") return t("quotaWindowMonthlyLimit")
+    return t("quotaWindowSessionLimit")
   }
   return raw.replace(/\s+remaining$/i, "").trim() || raw
 }
@@ -177,24 +182,27 @@ function quotaLimitCompactLabel(limit: QuotaLimit): string {
 function resetExactLabel(limit: QuotaLimit): string | undefined {
   if (!limit.resetsAt) return undefined
   const parsed = new Date(limit.resetsAt)
-  return Number.isNaN(parsed.getTime()) ? undefined : `Resets ${RESET_FMT.format(parsed)}`
+  return Number.isNaN(parsed.getTime())
+    ? undefined
+    : getTranslator("botsExtra")("resetsAt", { time: RESET_FMT.format(parsed) })
 }
 
 export function resetLabel(limit: QuotaLimit, nowMs = Date.now()): string {
-  if (!limit.resetsAt) return "Reset unavailable"
+  const t = getTranslator("botsExtra")
+  if (!limit.resetsAt) return t("resetUnavailable")
   const parsed = new Date(limit.resetsAt)
   const resetMs = parsed.getTime()
-  if (Number.isNaN(resetMs)) return "Reset unavailable"
+  if (Number.isNaN(resetMs)) return t("resetUnavailable")
   const diffMs = resetMs - nowMs
-  if (diffMs <= 0) return `Resets ${RESET_FMT.format(parsed)}`
+  if (diffMs <= 0) return t("resetsAt", { time: RESET_FMT.format(parsed) })
   const totalMinutes = Math.floor(diffMs / 60_000)
-  if (totalMinutes < 1) return "Resets in <1m"
+  if (totalMinutes < 1) return t("resetsInLessThanMinute")
   const days = Math.floor(totalMinutes / 1440)
   const hours = Math.floor((totalMinutes % 1440) / 60)
   const minutes = totalMinutes % 60
-  if (days > 0) return hours > 0 ? `Resets in ${days}d ${hours}h` : `Resets in ${days}d`
-  if (hours > 0) return minutes > 0 ? `Resets in ${hours}h ${minutes}m` : `Resets in ${hours}h`
-  return `Resets in ${minutes}m`
+  if (days > 0) return hours > 0 ? t("resetsInDaysHours", { days, hours }) : t("resetsInDays", { days })
+  if (hours > 0) return minutes > 0 ? t("resetsInHoursMinutes", { hours, minutes }) : t("resetsInHours", { hours })
+  return t("resetsInMinutes", { minutes })
 }
 
 function formatDayShort(day: string): string {
@@ -299,13 +307,14 @@ function hasQuotaLimits(entry: MachineBackendQuota): boolean {
 }
 
 function quotaPlaceholder(entries: MachineBackendQuota[] | undefined): string | null {
+  const t = getTranslator("botsExtra")
   if (entries?.some(hasQuotaLimits)) return null
-  if (!entries?.length) return "Quota unavailable"
+  if (!entries?.length) return t("quotaUnavailable")
   if (entries.some((entry) => entry.capability === "supported" && entry.snapshot.status === "pending")) {
-    return "Quota pending"
+    return t("quotaPending")
   }
-  if (entries.every((entry) => entry.capability === "unsupported")) return "Quota not supported"
-  return "Quota unavailable"
+  if (entries.every((entry) => entry.capability === "unsupported")) return t("quotaNotSupported")
+  return t("quotaUnavailable")
 }
 
 function isCodexBackend(backendId: string): boolean {
@@ -322,9 +331,10 @@ function backendLabel(backendId: string): string {
 }
 
 function backendPlaceholder(entry: MachineBackendQuota): string {
-  if (entry.capability === "unsupported") return "Not supported"
-  if (entry.capability === "supported" && entry.snapshot.status === "pending") return "Pending"
-  return "Unavailable"
+  const t = getTranslator("botsExtra")
+  if (entry.capability === "unsupported") return t("quotaNotSupportedShort")
+  if (entry.capability === "supported" && entry.snapshot.status === "pending") return t("quotaSupportedPending")
+  return t("quotaBackendUnavailable")
 }
 
 type BackendQuotaSummary = {
@@ -389,6 +399,7 @@ function QuotaHistoryBarStrip({
   selectedDay: string | null
   onSelectDay: (day: string | null) => void
 }) {
+  const t = useTranslations("botsExtra")
   if (points.length === 0) return null
   const firstDay = points[0]?.day
   const lastDay = points.at(-1)?.day
@@ -398,7 +409,7 @@ function QuotaHistoryBarStrip({
       <TooltipProvider delay={120}>
         <div
           role="group"
-          aria-label={`Daily remaining quota for ${label}`}
+          aria-label={t("quotaDailyAria", { label })}
           className="flex h-10 w-full items-end gap-0.5 border-b border-border/60 pb-1"
         >
           {points.map((point) => {
@@ -408,8 +419,8 @@ function QuotaHistoryBarStrip({
             const barHeight = pct !== null ? Math.max(10, Math.round(pct)) : 0
             const observed = formatObservedClock(point.entry?.observedAt)
             const ariaLabel = pct !== null
-              ? `${formatDayShort(point.day)}: ${pct}% quota left`
-              : `${formatDayShort(point.day)}: No quota snapshot`
+              ? t("quotaDayLeftAria", { day: formatDayShort(point.day), pct })
+              : t("quotaDayNoSnapshotAria", { day: formatDayShort(point.day) })
 
             return (
               <Tooltip key={point.day}>
@@ -460,7 +471,7 @@ function QuotaHistoryBarStrip({
                       {point.entry?.planName && <span className="opacity-75">{point.entry.planName}</span>}
                     </div>
                     {!point.entry || point.entry.limits.length === 0 ? (
-                      <span className="opacity-75">No quota snapshot recorded</span>
+                      <span className="opacity-75">{t("quotaNoSnapshotRecorded")}</span>
                     ) : (
                       <div className="flex flex-col gap-0.5 opacity-90">
                         {point.entry.limits.map((limit, idx) => (
@@ -496,6 +507,7 @@ function MachineQuotaCard({
   selectedDay: string | null
   onSelectDay: (day: string | null) => void
 }) {
+  const t = useTranslations("botsExtra")
   const backendId = entry.scope.agentBackendId
   const label = backendLabel(backendId)
   const snapshot = entry.snapshot
@@ -523,7 +535,7 @@ function MachineQuotaCard({
             </span>
           </div>
           <span className="shrink-0 text-xs text-muted-foreground">
-            {isAvailable ? "Unavailable" : backendPlaceholder(entry)}
+            {isAvailable ? t("quotaBackendUnavailable") : backendPlaceholder(entry)}
           </span>
         </div>
         {hasHistory && (
@@ -573,17 +585,17 @@ function MachineQuotaCard({
               </Badge>
             )}
             {snapshot.status === "stale" && (
-              <span className="shrink-0 text-xs font-medium text-warning">Stale</span>
+              <span className="shrink-0 text-xs font-medium text-warning">{t("quotaStale")}</span>
             )}
           </div>
 
           <div className="shrink-0 text-right">
             {headlinePct !== null ? (
               <span className={cn("font-mono text-sm font-semibold tabular-nums", quotaToneTextClass(headlinePct))}>
-                {headlinePct}% left
+                {t("quotaLeft", { pct: headlinePct })}
               </span>
             ) : (
-              <span className="text-xs text-muted-foreground">No snapshot</span>
+              <span className="text-xs text-muted-foreground">{t("quotaNoSnapshot")}</span>
             )}
           </div>
         </div>
@@ -603,11 +615,11 @@ function MachineQuotaCard({
               onClick={() => onSelectDay(null)}
               className="shrink-0 text-xs font-medium text-foreground underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              Live
+              {t("quotaLive")}
             </button>
           ) : (
             <span className="shrink-0 text-xs tabular-nums">
-              Updated {timeAgo(snapshot.observedAt)}
+              {t("quotaUpdated", { time: timeAgo(snapshot.observedAt) })}
             </span>
           )}
         </div>
@@ -626,7 +638,7 @@ function MachineQuotaCard({
       {selectedPoint ? (
         <div className="flex min-w-0 flex-col gap-1 border-t border-border/50 pt-2 text-xs">
           {!selectedPoint.entry || selectedPoint.entry.limits.length === 0 ? (
-            <span className="text-muted-foreground">No quota snapshot recorded for this day</span>
+            <span className="text-muted-foreground">{t("quotaNoSnapshotRecordedForDay")}</span>
           ) : (
             selectedPoint.entry.limits.map((limit, idx) => (
               <div key={`${backendId}-hist-${limit.bucket.limitId}-${idx}`} className="flex min-w-0 items-baseline justify-between gap-3">
@@ -684,6 +696,7 @@ export function MachineQuotaSummary({
   machineId: string
   entries?: MachineBackendQuota[]
 }) {
+  const t = useTranslations("botsExtra")
   const [open, setOpen] = useAtom(useCreateAtom(false))
   const [selectedDaysByBackend, setSelectedDaysByBackend] = useAtom(
     useCreateAtom<Record<string, string | null>>({}),
@@ -699,8 +712,8 @@ export function MachineQuotaSummary({
       <div
         data-testid={tid.machineQuota(machineId)}
         role="img"
-        aria-label="Quota unavailable"
-        title="Quota unavailable"
+        aria-label={t("quotaUnavailable")}
+        title={t("quotaUnavailable")}
         className="flex h-11 items-center text-muted-foreground sm:h-7"
       >
         <Gauge aria-hidden="true" className="size-3.5 shrink-0" />
@@ -716,7 +729,7 @@ export function MachineQuotaSummary({
       : count
   ), 0)
   const summary = backendSummaries.map(({ entry, limit }) => {
-    const stale = entry.snapshot.status === "stale" ? ", stale" : ""
+    const stale = entry.snapshot.status === "stale" ? t("staleSuffix") : ""
     return `${backendLabel(entry.scope.agentBackendId)} ${percentLabel(limit)}${stale}`
   }).join("; ")
   const providerSummaries = placeholder
@@ -730,7 +743,7 @@ export function MachineQuotaSummary({
         const stale = entry.snapshot.status === "stale"
         return {
           id: entry.scope.agentBackendId,
-          title: `${backendLabel(entry.scope.agentBackendId)}: ${percentLabel(limit)}${stale ? " (stale)" : ""}`,
+          title: `${backendLabel(entry.scope.agentBackendId)}: ${percentLabel(limit)}${stale ? t("staleParen") : ""}`,
           remaining: remainingPercent(limit),
           stale,
         }
@@ -743,11 +756,12 @@ export function MachineQuotaSummary({
   const visiblePercentList = providerSummaries
     .filter((item): item is typeof item & { remaining: number } => item.remaining !== null)
     .map((item) => `${item.remaining}%`)
+  const limitUnit = limitCount === 1 ? t("limitSingular") : t("limitPlural")
   const quotaAriaLabel = placeholder
-    ? `Quota details: ${summaryEntries.map((entry) => backendLabel(entry.scope.agentBackendId)).join(", ")}. ${placeholder}`
+    ? t("quotaDetailsAria", { names: summaryEntries.map((entry) => backendLabel(entry.scope.agentBackendId)).join(", "), placeholder })
     : visiblePercentList.length > 1
-      ? `Quota details: ${visiblePercentList.join(" ")} — ${summary}. ${limitCount} ${limitCount === 1 ? "limit" : "limits"}`
-      : `Quota details: ${summary}. ${limitCount} ${limitCount === 1 ? "limit" : "limits"}`
+      ? t("quotaDetailsWithSummaryAria", { percents: visiblePercentList.join(" "), summary, count: limitCount, unit: limitUnit })
+      : t("quotaDetailsSummaryAria", { summary, count: limitCount, unit: limitUnit })
 
   return (
     <Popover
@@ -792,9 +806,9 @@ export function MachineQuotaSummary({
           contentClassName="flex flex-col gap-3 p-4"
         >
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="text-sm font-medium text-foreground">Machine quota</h3>
+            <h3 className="text-sm font-medium text-foreground">{t("machineQuota")}</h3>
             {hasAnyHistory && (
-              <span className="text-xs text-muted-foreground">30d daily history</span>
+              <span className="text-xs text-muted-foreground">{t("quota30dHistory")}</span>
             )}
           </div>
           {sortedEntries.map((entry) => {
