@@ -18,6 +18,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { tid } from "@/lib/community/testids"
 import { DropLine } from "../../drop-line"
 import { useDndContextMenu } from "../../use-dnd-context-menu"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function hasCategoryMenu(h: { onAddChannel?: unknown; onSettings?: unknown; onDelete?: unknown; onRequestDelete?: unknown }) {
   return !!(h.onAddChannel || h.onSettings || h.onDelete || h.onRequestDelete)
@@ -58,6 +59,7 @@ export const SortableCategory = memo(function SortableCategory({
   className?: string
   children?: React.ReactNode
 }) {
+  const t = useTranslations("channels")
   const [confirmingDelete, setConfirmingDelete] = useAtom(useCreateAtom(false))
   const [menuActivated, setMenuActivated] = useAtom(useCreateAtom(false))
   const {
@@ -125,7 +127,7 @@ export const SortableCategory = memo(function SortableCategory({
         <span className="pointer-events-none flex-1 truncate text-left">{name}</span>
       </button>
       <span id={descriptionId} className="sr-only">
-        {isPrivate ? "Private category" : "Public category"}
+        {isPrivate ? t("sidebar.privateCategory") : t("sidebar.publicCategory")}
       </span>
       {onSettings && (
       <IconButton variant="ghost" size="icon"
@@ -134,8 +136,8 @@ export const SortableCategory = memo(function SortableCategory({
         onDragStart={(e) => { e.preventDefault(); e.stopPropagation() }}
         onClick={(e) => { e.stopPropagation(); onSettings(catDndId) }}
         className="hidden size-4 place-items-center rounded hover:bg-accent sm:grid sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-        tooltip="Category settings"
-        aria-label={`Category settings for ${name}`}
+        tooltip={t("sidebar.categorySettings")}
+        aria-label={t("sidebar.categorySettingsFor", { name })}
       >
         <Settings className="size-3" />
       </IconButton>
@@ -147,8 +149,8 @@ export const SortableCategory = memo(function SortableCategory({
         onDragStart={(e) => { e.preventDefault(); e.stopPropagation() }}
         onClick={(e) => { e.stopPropagation(); onAddChannel(catDndId) }}
         className="hidden size-4 place-items-center rounded hover:bg-accent sm:grid sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-        tooltip="Create channel"
-        aria-label={`Create channel in ${name}`}
+        tooltip={t("sidebar.createChannel")}
+        aria-label={t("sidebar.createChannelIn", { name })}
       >
         <Plus className="size-3" />
       </IconButton>
@@ -170,15 +172,15 @@ export const SortableCategory = memo(function SortableCategory({
         </ContextMenuTrigger>
         {hasMenu && menuActivated && <ContextMenuContent className="w-48">
           <div className="truncate px-2 py-2 text-xs font-semibold text-muted-foreground">{name}</div>
-          {onAddChannel && <ContextMenuItem onClick={() => onAddChannel(catDndId)}><Plus className="size-4" /> Create channel</ContextMenuItem>}
-          {onSettings && <ContextMenuItem onClick={() => onSettings(catDndId)}><Settings className="size-4" /> Category settings</ContextMenuItem>}
+          {onAddChannel && <ContextMenuItem onClick={() => onAddChannel(catDndId)}><Plus className="size-4" /> {t("sidebar.createChannel")}</ContextMenuItem>}
+          {onSettings && <ContextMenuItem onClick={() => onSettings(catDndId)}><Settings className="size-4" /> {t("sidebar.categorySettings")}</ContextMenuItem>}
           {canDelete && (
             <>
               <ContextMenuSeparator />
               <ContextMenuItem
                 onClick={triggerDelete}
                 className="text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive"
-              ><Trash2 className="size-4" /> Delete category</ContextMenuItem>
+              ><Trash2 className="size-4" /> {t("sidebar.deleteCategory")}</ContextMenuItem>
             </>
           )}
         </ContextMenuContent>}
@@ -202,9 +204,9 @@ export const SortableCategory = memo(function SortableCategory({
         <ConfirmDialog
           open={confirmingDelete}
           onOpenChange={setConfirmingDelete}
-          title={`Delete ${name}?`}
-          description="Channels inside this category will also be removed. This can't be undone."
-          confirmLabel="Delete category"
+          title={t("sidebar.deleteCategoryTitle", { category: name })}
+          description={t("sidebar.deleteCategoryDescription")}
+          confirmLabel={t("sidebar.deleteCategoryConfirm")}
           onConfirm={() => { setConfirmingDelete(false); onDelete(catDndId) }}
         />
       )}

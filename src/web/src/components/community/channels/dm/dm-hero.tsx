@@ -3,14 +3,16 @@
 import type { DM } from "@/lib/community/models/people"
 import type { OpenProfile } from "../../social/profile-types"
 import { Avatar } from "../../community-avatar"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function DmHero({ dm, onOpenProfile }: { dm: Pick<DM, "name" | "avatar" | "userId"> & { discriminator?: string | null }; onOpenProfile?: OpenProfile }) {
+  const t = useTranslations("channels")
   return (
     <>
       <button
         type="button"
         data-slot="dm-hero-avatar"
-        aria-label={`Open ${dm.name}'s profile`}
+        aria-label={t("dm.openProfileAria", { name: dm.name })}
         disabled={!onOpenProfile}
         onClick={(event) => onOpenProfile?.(dm.name, event, dm.discriminator ?? undefined, dm.userId)}
         className="group relative mt-4 mb-2 w-fit rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -20,7 +22,7 @@ export function DmHero({ dm, onOpenProfile }: { dm: Pick<DM, "name" | "avatar" |
         </span>
       </button>
       <h2 className="text-2xl font-semibold leading-tight">{dm.name}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">This is the beginning of your direct message history with <span className="font-medium text-foreground">{dm.name}</span>.</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t("dm.dmHeroDescription", { name: dm.name })}</p>
     </>
   )
 }

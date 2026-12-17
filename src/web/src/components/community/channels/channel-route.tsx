@@ -53,6 +53,7 @@ import { useCanonicalMessagesById, useRouteChannelProjection } from "@/lib/commu
 import { useNativeSystemNotificationConversationDismissal } from "@/hooks/community/use-native-system-notifications"
 import type { NavigationChannel } from "@/lib/community/models/navigation"
 import type { MessageHeaderTitleState } from "./message-header"
+import { useTranslations } from "@/hooks/use-locale"
 
 const THREAD_VIEW_PARAM = "threadView"
 
@@ -428,6 +429,7 @@ type ChannelTargetPaneProps = RouteTarget & {
 const ChannelTargetPane = memo(function ChannelTargetPane({ serverId, serverParam, channelId, searchParams, routeCommitted,
   routeModel, anchorSeq, silentAnchorRestore = false, currentUser, breakpoint, navigationRef, split, layoutPending, resolvingParent, onOpenChild,
   splitRole = "thread", splitParentHint, splitParentFallback, onParentIdentity }: ChannelTargetPaneProps) {
+  const t = useTranslations("channels")
   const isSplitParent = splitRole === "parent"
   const active = useConversationActivity()
   const presented = useConversationPresentation()
@@ -540,8 +542,8 @@ const ChannelTargetPane = memo(function ChannelTargetPane({ serverId, serverPara
     childChannelName: isForumPostChild ? null : currentChannelMeta?.name,
     forumListName: null,
     threadListName: null,
-    fallback: isForumPostChild ? "Post" : "channel",
-  }), [channelInServer, currentChannelMeta, resolvedForumOpenerContent, isForumPostChild])
+    fallback: isForumPostChild ? t("surface.post") : t("surface.channel"),
+  }), [channelInServer, currentChannelMeta, resolvedForumOpenerContent, isForumPostChild, t])
   const memberViewModel = useChannelMemberViewModel({
     serverId,
     channelId,
@@ -586,8 +588,8 @@ const ChannelTargetPane = memo(function ChannelTargetPane({ serverId, serverPara
     if (isChildChannel) return
     void renameChannel
       .mutateAsync({ serverId, channelId, botDefaultPermission: permission })
-      .catch((error) => toastApiError(error, "Failed to update bot permissions"))
-  }, [channelId, isChildChannel, renameChannel, serverId])
+      .catch((error) => toastApiError(error, t("surface.failedBotPermissions")))
+  }, [channelId, isChildChannel, renameChannel, serverId, t])
   const {
     isReadOnlyChannel,
     canPost: canPostInChannel,
@@ -647,9 +649,9 @@ const ChannelTargetPane = memo(function ChannelTargetPane({ serverId, serverPara
   }, [currentChannelMeta?.parentChannelId, serverParam, uiHandlers])
   const setNotificationLevel = useCallback((level: ChannelNotifLevel) => {
     setChannelNotif({ channelId, level }, {
-      onError: (error) => toastApiError(error, "Failed to update notification level"),
+      onError: (error) => toastApiError(error, t("surface.failedNotificationLevel")),
     })
-  }, [channelId, setChannelNotif])
+  }, [channelId, setChannelNotif, t])
 
   const openThreadFullscreen = useCallback(() => {
     uiHandlers.cancelPendingNavigation?.()

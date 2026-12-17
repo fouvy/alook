@@ -13,6 +13,7 @@ import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 import { ConversationResolutionPendingFrame } from "./conversation-resolution-pending-frame"
 import styles from "./thread-split-view.module.css"
+import { useTranslations } from "@/hooks/use-locale"
 
 const THREAD_SPLIT_PARENT_MIN_WIDTH = 320
 export const THREAD_SPLIT_PANEL_MIN_WIDTH = 360
@@ -51,6 +52,7 @@ export function ThreadSplitView({
   revealScopeKey?: string
   allowSplit?: boolean
 }) {
+  const t = useTranslations("channels")
   const isThread = conversationSubtype === "thread"
   const hasPrimaryParent = !isThread && !split && !layoutPending && parent != null && thread == null
   // Latch split-group eligibility on mount so mobile sessions never mount
@@ -110,7 +112,7 @@ export function ThreadSplitView({
             ref={threadSectionRef}
             data-alook={isThread ? "thread-panel" : undefined}
             data-testid={isThread ? tid.threadSplitPanel : undefined}
-            aria-label={isThread ? "Thread" : "Conversation"}
+            aria-label={isThread ? t("surface.thread") : t("surface.conversation")}
             className="flex min-h-0 min-w-0 flex-1 flex-col"
           >
             {hasPrimaryParent ? parent : thread}
@@ -147,6 +149,7 @@ function ThreadSplitPanelGroup({
   thread: ReactNode
   threadSectionRef: RefObject<HTMLElement | null>
 }) {
+  const t = useTranslations("channels")
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({
     id: "community-thread-split-layout",
     onlySaveAfterUserInteractions: true,
@@ -256,14 +259,14 @@ function ThreadSplitPanelGroup({
           onKeyDownCapture={split ? resumeParentRead : undefined}
           inert={!split && !hasPrimaryParent}
           aria-hidden={(!split && !hasPrimaryParent) || undefined}
-          aria-label={split || layoutPending ? "Parent conversation" : "Conversation"}
+          aria-label={split || layoutPending ? t("surface.parentConversation") : t("surface.conversation")}
           className="flex min-h-0 min-w-0 flex-1 flex-col"
         >
           {parent}
         </section>}
       </ResizablePanel>
       {((split || hasPrimaryParent) && !resolvingParent || layoutPending) && <ResizableHandle
-        aria-label="Resize thread panel"
+        aria-label={t("surface.resizeThreadPanel")}
         disabled={!split || resolvingParent}
         hidden={hasPrimaryParent}
         aria-hidden={hasPrimaryParent || undefined}
@@ -285,7 +288,7 @@ function ThreadSplitPanelGroup({
           ref={threadSectionRef}
           data-alook={isThread ? "thread-panel" : undefined}
           data-testid={isThread ? tid.threadSplitPanel : undefined}
-          aria-label={isThread ? split ? "Thread panel" : "Thread" : "Conversation"}
+          aria-label={isThread ? split ? t("surface.threadPanel") : t("surface.thread") : t("surface.conversation")}
           className="flex min-h-0 min-w-0 flex-1 flex-col"
         >
           {thread}

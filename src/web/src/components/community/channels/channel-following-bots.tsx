@@ -9,6 +9,7 @@ import {
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
 import { Avatar } from "../community-avatar"
+import { useTranslations } from "@/hooks/use-locale"
 
 const MAX_CHANNEL_ROW_BOTS = 3
 
@@ -113,6 +114,7 @@ export function ChannelRowFollowingBots({
   className?: string
   indicatorClassName?: string
 }) {
+  const t = useTranslations("channels")
   const map = useContext(SidebarFollowingBotsContext)
   const bots = previewBots ?? map?.[channelId]
   const runningBots = useMemo(() => {
@@ -125,10 +127,10 @@ export function ChannelRowFollowingBots({
   const visibleBots = runningBots.slice(0, MAX_CHANNEL_ROW_BOTS)
   const overflowCount = runningBots.length - visibleBots.length
   const label = runningBots.length === 1
-    ? `${visibleBots[0]!.name} is running`
+    ? t("followingBots.runningOne", { name: visibleBots[0]!.name })
     : overflowCount > 0
-      ? `${visibleBots.map((bot) => bot.name).join(", ")} and ${overflowCount} more are running`
-      : `${visibleBots.map((bot) => bot.name).join(", ")} are running`
+      ? t("followingBots.runningManyOverflow", { names: visibleBots.map((bot) => bot.name).join(", "), count: overflowCount })
+      : t("followingBots.runningMany", { names: visibleBots.map((bot) => bot.name).join(", ") })
 
   return (
     <span

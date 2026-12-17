@@ -18,6 +18,7 @@ import { useInitialPositionTransition } from "../../messages/list/initial-positi
 import { useConversationActivity } from "@/contexts/view-activity"
 import { useSkeletonRevealMotion } from "@/hooks/use-surface-continuity-motion"
 import { useSuppressHydratedSkeleton } from "@/hooks/use-pending-skeleton-host"
+import { useTranslations } from "@/hooks/use-locale"
 
 const OVERSCAN = 8
 const FORUM_LIST_SPACING_CLASS = "p-0"
@@ -89,6 +90,7 @@ export function ForumPostList(props: Props) {
 }
 
 function ForumPostListOwner({ posts, loading, tag, hasSearchQuery = false, readOnly = false, onResetFilter, positionScope, hasMore, loadingMore, isFetching, isError, onLoadMore, onScrollRoot, onOpenPost, renderPost, loadingContent }: Props) {
+  const t = useTranslations("channels")
   const scrollRef = useRef<HTMLDivElement>(null)
   const initialized = useRef(false)
   const activeTag = tag ?? positionScope?.tag ?? null
@@ -189,23 +191,23 @@ function ForumPostListOwner({ posts, loading, tag, hasSearchQuery = false, readO
   const hasActiveTag = Boolean(tag && tag !== "All")
   const hasActiveFilter = hasActiveTag || hasSearchQuery
   const emptyLabel = hasSearchQuery
-    ? "No matching posts"
+    ? t("forum.noMatchingPosts")
     : hasActiveTag
-      ? "No posts with this tag"
-      : "No posts yet"
+      ? t("forum.noPostsWithTag")
+      : t("forum.noPostsYet")
   const emptyDescription = hasActiveFilter
-    ? "Try a different filter or reset to see all posts."
+    ? t("forum.noMatchingPostsDescription")
     : readOnly
-      ? "Posts shared here will appear in this list."
-      : "Start a topic to kick off the conversation."
+      ? t("forum.readOnlyPostsDescription")
+      : t("forum.emptyPostsDescription")
   const emptyAction = hasActiveFilter && onResetFilter ? (
     <Button type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-9" onClick={onResetFilter}>
-      Reset filter
+      {t("forum.resetFilter")}
     </Button>
   ) : undefined
   return <ScrollAreaRoot className="relative flex min-h-0 flex-1 flex-col">
     <ScrollAreaViewport ref={bindScrollRoot} role="main" data-testid={suppressSkeleton ? undefined : tid.forumPostList} data-community-conversation-subtype="forum"
-      aria-busy={presentation.showSkeleton && !suppressSkeleton || undefined} aria-label={presentation.showSkeleton && !suppressSkeleton ? "Loading forum" : undefined}
+      aria-busy={presentation.showSkeleton && !suppressSkeleton || undefined} aria-label={presentation.showSkeleton && !suppressSkeleton ? t("surface.loadingForum") : undefined}
       className={`min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain scroll-fade-y scroll-fade-4 [overflow-anchor:none] ${FORUM_LIST_SPACING_CLASS}`}>
       <ScrollAreaContent
         ref={listContentRef}

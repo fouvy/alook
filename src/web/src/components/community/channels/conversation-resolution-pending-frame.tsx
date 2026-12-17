@@ -16,6 +16,7 @@ import {
   usePendingSkeletonSettlement,
 } from "@/hooks/use-pending-skeleton-host"
 import { tid } from "@/lib/community/testids"
+import { useTranslations } from "@/hooks/use-locale"
 
 /** Inert main-area placeholder used until canonical route metadata proves the subtype. */
 export function ConversationResolutionPendingFrame({
@@ -29,6 +30,7 @@ export function ConversationResolutionPendingFrame({
   compactActions?: boolean
   layoutPending?: boolean
 } = {}) {
+  const t = useTranslations("channels")
   const Body = embedded ? "div" : "main"
   if (subtype === "forum") {
     return (
@@ -37,7 +39,7 @@ export function ConversationResolutionPendingFrame({
         <Body
           data-testid={embedded ? undefined : tid.conversationResolutionPending}
           aria-busy={embedded ? undefined : true}
-          aria-label={embedded ? undefined : "Loading forum"}
+          aria-label={embedded ? undefined : t("surface.loadingForum")}
           data-community-conversation-subtype="forum"
           className="flex min-h-0 min-w-0 flex-1 flex-col"
         >
@@ -58,7 +60,7 @@ export function ConversationResolutionPendingFrame({
           data-slot="community-conversation-surface"
           data-testid={embedded ? undefined : tid.conversationResolutionPending}
           aria-busy={embedded ? undefined : true}
-          aria-label={embedded ? undefined : subtype === "thread" ? "Loading thread" : "Loading conversation"}
+          aria-label={embedded ? undefined : subtype === "thread" ? t("surface.loadingThread") : t("surface.loadingConversation")}
           data-community-conversation-subtype={subtype}
           className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col"
         >
@@ -86,12 +88,12 @@ export function ConversationResolutionPendingFrame({
     <main
       data-testid={tid.conversationResolutionPending}
       aria-busy="true"
-      aria-label="Resolving conversation"
+      aria-label={t("surface.resolvingConversation")}
       data-community-conversation-subtype="unknown"
       className="flex min-h-0 min-w-0 flex-1 flex-col"
     >
       <UnresolvedMainSkeleton />
-      <span className="sr-only">Resolving conversation</span>
+      <span className="sr-only">{t("surface.resolvingConversation")}</span>
     </main>
   )
 }

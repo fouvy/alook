@@ -4,17 +4,16 @@ import { ChevronRight, PencilOff } from "@/components/icons/lucide"
 import { Card, CardContent } from "@/components/ui/card"
 import { tid } from "@/lib/community/testids"
 import { cn } from "@/lib/utils"
-
-export const PRIVATE_CHANNEL_LEAVE_DESCRIPTION =
-  "You'll lose access until you're added back. Any of your bots here will also be removed unless you allow unattended bots in Bot privacy."
+import { useTranslations } from "@/hooks/use-locale"
 
 export function ChannelReadOnlyBanner() {
+  const t = useTranslations("channels")
   return (
     <div data-testid={tid.channelReadOnlyBanner} className="px-4 pb-4 pt-2">
       <Card size="sm" className="bg-muted/35">
         <CardContent className="flex items-center gap-2 text-xs text-muted-foreground">
           <PencilOff className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>This channel is read-only. Only admins and allowed posters can post.</span>
+          <span>{t("readOnly.banner")}</span>
         </CardContent>
       </Card>
     </div>
@@ -30,6 +29,7 @@ export function ChannelReadOnlyWriterNotice({
   onManagePosters?: () => void
   inline?: boolean
 }) {
+  const t = useTranslations("channels")
   const canJumpToManage = Boolean(canManagePosters && onManagePosters)
 
   return (
@@ -47,7 +47,7 @@ export function ChannelReadOnlyWriterNotice({
           type="button"
           data-testid={tid.channelReadOnlyManagePosters}
           onClick={onManagePosters}
-          aria-label="Read-only — manage who can post"
+          aria-label={t("readOnly.manageAria")}
           className={cn(
             "inline-flex cursor-pointer items-center gap-1 rounded-full border border-border/80 px-2.5 text-xs font-medium leading-none text-foreground/90 transition-colors hover:border-border hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             inline
@@ -56,7 +56,7 @@ export function ChannelReadOnlyWriterNotice({
           )}
         >
           <PencilOff className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span>Read-only</span>
+          <span>{t("readOnly.label")}</span>
           <ChevronRight className="size-3 shrink-0 opacity-60" aria-hidden="true" />
         </button>
       ) : (
@@ -67,7 +67,7 @@ export function ChannelReadOnlyWriterNotice({
           )}
         >
           <PencilOff className="size-3 shrink-0" aria-hidden="true" />
-          <span>Read-only</span>
+          <span>{t("readOnly.label")}</span>
         </span>
       )}
     </div>

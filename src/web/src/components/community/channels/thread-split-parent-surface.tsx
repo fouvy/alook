@@ -26,6 +26,7 @@ import { ConversationResourceProvider } from "@/hooks/community/conversation-res
 import { useCommunityRuntime } from "@/stores/community/runtime"
 import { communityWsClaimSecondaryChannel, communityWsReleaseSecondaryChannel } from "@/hooks/community/use-community-ws"
 import { useNativeSystemNotificationConversationDismissal } from "@/hooks/community/use-native-system-notifications"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function ThreadSplitParentSurface({
   serverId,
@@ -52,6 +53,7 @@ export function ThreadSplitParentSurface({
   onOpenProfile: OpenProfile
   onIdentity: (parentId: string, confirmed: boolean) => void
 }) {
+  const t = useTranslations("channels")
   const active = useConversationActivity()
   const metadata = useChannelMetadata(serverId, hint.id)
   const channel = metadata.data ? { ...hint, ...metadata.data } : hint
@@ -93,7 +95,7 @@ export function ThreadSplitParentSurface({
   const inheritedNotification = resolveChannelInheritedNotification({ userServerLevel: notifs.server?.[serverId], channelDefaultLevel: channel.defaultNotificationLevel ?? metadata.canonical?.defaultNotificationLevel ?? null, serverDefaultLevel: server?.defaultNotificationLevel ?? null })
   const setNotificationLevel = (level: ChannelNotifLevel) => {
     setChannelNotif({ channelId: channel.id, level }, {
-      onError: (error) => toastApiError(error, "Failed to update notification level"),
+      onError: (error) => toastApiError(error, t("surface.failedNotificationLevel")),
     })
   }
 
@@ -103,8 +105,8 @@ export function ThreadSplitParentSurface({
   const handleSetBotDefaultPermission = useCallback((permission: ChannelBotDefaultPermission) => {
     void renameChannel
       .mutateAsync({ serverId, channelId: channel.id, botDefaultPermission: permission })
-      .catch((error) => toastApiError(error, "Failed to update bot permissions"))
-  }, [channel.id, renameChannel, serverId])
+      .catch((error) => toastApiError(error, t("surface.failedBotPermissions")))
+  }, [channel.id, renameChannel, serverId, t])
   const {
     isReadOnlyChannel,
     canPost: canPostInChannel,

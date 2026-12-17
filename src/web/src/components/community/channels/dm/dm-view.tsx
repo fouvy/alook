@@ -95,6 +95,7 @@ import { useReportSkeletonVisibility } from "@/hooks/use-pending-skeleton-host"
 import { useOptionalDesktopTabActions } from "@/contexts/community/desktop-tabs"
 import { CommunityRouteContext } from "@/contexts/community/route-frame"
 import { useDmSeqContext } from "./use-dm-seq-context"
+import { useTranslations } from "@/hooks/use-locale"
 
 function useDmAnchorSeq(dmId: string, routeCommitted: boolean, embedded: boolean): number | null {
   const { pathname, searchParams } = useCommunityApplicationLocation()
@@ -171,6 +172,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
   onOpenThread?: (threadId: string) => void
   onExitGroupDm?: () => void
 }) {
+  const t = useTranslations("channels")
   const queryClient = useQueryClient()
   const communityRuntime = useCommunityRuntime()
   const sendView = useCommunityViewSource(`dm-send:${dmId}`)
@@ -199,9 +201,10 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
     if (isGroupDm || !peerId) return null
     const known = dms.find(candidate => candidate.id === dmId && candidate.userId === peerId)
     if (known) return known
-    const profile = readCommunityProfile(peerProfile ? { ...peerProfile, name: peerProfile.name ?? "Direct message" } : { id: peerId, name: "Direct message" }, peerId)
+    const fallbackName = t("dm.directMessageFallback")
+    const profile = readCommunityProfile(peerProfile ? { ...peerProfile, name: peerProfile.name ?? fallbackName } : { id: peerId, name: fallbackName }, peerId)
     return { ...profile, id: dmId, userId: peerId, status: profile.presence, preview: "" }
-  }, [dms, dmId, isGroupDm, peerId, peerProfile])
+  }, [dms, dmId, isGroupDm, peerId, peerProfile, t])
 
   const readDenied = metadata.denied || (!isGroupDm && metadata.denialCode === "blocked")
   const group = useGroupDmView({
@@ -221,7 +224,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
 
   const displayName = isGroupDm
     ? group.displayName
-    : (dm?.name ?? "Direct message")
+    : (dm?.name ?? t("dm.directMessageFallback"))
   const titleState = isGroupDm
     ? "ready"
     : directoryDm?.userId === peerId || peerProfile?.name != null ? "ready"
@@ -489,7 +492,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
     onCopy: (id: string, selectedText?: string) => {
       const m = messagesRef.current.find((x) => x.id === id)
       const content = m ? (selectedText ?? m.content ?? "") : ""
-      if (content) { void navigator.clipboard?.writeText(content); toast("Copied to clipboard") }
+      if (content) { void navigator.clipboard?.writeText(content); toast(t("dm.copiedToClipboard")) }
     },
     // A DM is a channel (type='dm'), so its id IS the mark route's channelId.
     onMark: (id: string) => toggleMark(dmId, id),
@@ -498,9 +501,9 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
       assertActive()
       try {
         await deleteMessageAsync({ channelId: dmId, messageId: id, assertActive })
-        toast("Message deleted")
+        toast(t("dm.messageDeleted"))
       } catch (error) {
-        if (!isAbortError(error)) toastApiError(error, "Failed to delete message", assertActive)
+        if (!isAbortError(error)) toastApiError(error, t("dm.failedDeleteMessage"), assertActive)
         throw error
       }
     },
@@ -525,14 +528,14 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
     onPreviewAttachment: (attachment: FileAttachment) => {
       uiHandlers.previewAttachment?.(attachment)
     },
-  }), [toggleReaction, dmId, currentUser.id, addReaction, messagesRef, setReplyTo, insertComposerQuote, toggleMark, deleteMessageAsync, sendAllowedRef, retryDmMessage, sendView, communityRuntime.messageStream.actions, uiHandlers])
+  }), [toggleReaction, dmId, currentUser.id, addReaction, messagesRef, setReplyTo, insertComposerQuote, toggleMark, deleteMessageAsync, sendAllowedRef, retryDmMessage, sendView, communityRuntime.messageStream.actions, uiHandlers, t])
 
   const sendDmDecisionReply = useCallback(async (
     messageId: string,
     content: string,
     nonce: string,
   ): Promise<{ replyToId: string | null; queued?: boolean }> => {
-    if (!sendAllowed) throw new Error("You cannot send messages in this conversation")
+    if (!sendAllowed) throw new Error(t("dm.cannotSendMessages"))
     const assertActive = sendView.capture()
     const target = messages.find((m) => m.id === messageId)
     const receipt = acceptDmMessage({
@@ -553,13 +556,13 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
       },
     })
     if (!receipt.accepted) {
-      throw new Error("Could not send answer — try again.")
+      throw new Error(t("dm.couldNotSendAnswer"))
     }
     if (hasMoreNewerMessages) jumpToPresent()
     setLocalSubmitVersion((version) => version + 1)
     communityWsEndTyping(communityRuntime, { channelId: dmId })
     return { replyToId: messageId, queued: true }
-  }, [acceptDmMessage, communityRuntime, currentUser.avatar, currentUser.id, currentUser.name, dmId, hasMoreNewerMessages, jumpToPresent, messages, sendAllowed, sendView, setLocalSubmitVersion])
+  }, [acceptDmMessage, communityRuntime, currentUser.avatar, currentUser.id, currentUser.name, dmId, hasMoreNewerMessages, jumpToPresent, messages, sendAllowed, sendView, setLocalSubmitVersion, t])
 
   // 1:1 DM ignores mentionType; group_dm forwards mentionType (e.g. @everyone).
   const acceptDmSend = (
@@ -651,10 +654,10 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
         original()
         handleOpenGroupDmThread(created.id)
       } catch (error) {
-        toastApiError(error, "Failed to create thread", original)
+        toastApiError(error, t("dm.failedCreateThread"), original)
       }
     })()
-  }, [createThreadAsync, displayName, dmId, handleOpenGroupDmThread, isGroupDm, messagesRef, sendView])
+  }, [createThreadAsync, displayName, dmId, handleOpenGroupDmThread, isGroupDm, messagesRef, sendView, t])
 
   const routeReady = historyAllowed && !navigationBlocked
   useEffect(() => {
@@ -691,7 +694,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
   const bodyOverride = dmBlocked
     ? null
     : readDenied
-      ? <div role="alert" className="flex min-h-0 flex-1 flex-col p-4"><EmptyState icon={Lock} label="You can no longer read this conversation." /></div>
+      ? <div role="alert" className="flex min-h-0 flex-1 flex-col p-4"><EmptyState icon={Lock} label={t("dm.cannotReadConversation")} /></div>
       : metadata.status === "retryable-error"
         ? <ConversationResolutionErrorFrame as="div" onRetry={metadata.retry} retrying={metadata.retrying} />
         : !historyAllowed && initialLoadError
@@ -705,13 +708,13 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
       subtype="dm"
       embedded={embedded}
       loadingPending={dmLoadingPending}
-      loadingPendingLabel="Loading direct message"
+      loadingPendingLabel={t("dm.loadingDirectMessage")}
       header={isGroupDm ? (
         <GroupDmHeader
           group={group}
           notifLevel={(notifications.channel[dmId] ?? notifLevelDisplay("all")) as NotifLevel}
           onSetNotifLevel={(level) => setNotification.mutate({ channelId: dmId, level }, {
-            onError: (error) => toastApiError(error, "Failed to update notification level"),
+            onError: (error) => toastApiError(error, t("dm.failedNotificationLevel")),
           })}
           onBack={goBack}
         />
@@ -723,7 +726,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
         retryingIdentity={dmsQuery.isFetching}
         notifLevel={(notifications.channel[dmId] ?? notifLevelDisplay("all")) as NotifLevel}
         onSetNotifLevel={(level) => setNotification.mutate({ channelId: dmId, level }, {
-          onError: (error) => toastApiError(error, "Failed to update notification level"),
+          onError: (error) => toastApiError(error, t("dm.failedNotificationLevel")),
         })}
       /> : <DmHeaderSkeleton titleState={titleState === "unavailable" ? "unavailable" : "pending"} onBack={goBack} onRetryIdentity={() => { void dmsQuery.refetch({ cancelRefetch: false }) }} retryingIdentity={dmsQuery.isFetching} />}
       bodyOverride={bodyOverride}
@@ -788,7 +791,7 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
           data-testid={tid.dmBlockedNotice}
           className="flex min-h-15 flex-wrap items-center justify-center gap-3 border-t border-border/40 px-4 text-sm text-muted-foreground"
         >
-          <span>{titleState === "ready" ? `You blocked ${displayName}.` : "You blocked this user."}</span>
+          <span>{titleState === "ready" ? t("dm.youBlockedNamed", { name: displayName }) : t("dm.youBlockedUser")}</span>
           {peerId ? (
             <Button
               type="button"
@@ -796,10 +799,10 @@ export function DmView({ dmId, routeCommitted = true, embedded = false, onOpenTh
               disabled={unblockUser.isPending}
               onClick={() => unblockUser.mutate(
                 { userId: peerId },
-                { onError: (error) => toastApiError(error, "Couldn't unblock this user") },
+                { onError: (error) => toastApiError(error, t("dm.couldNotUnblock")) },
               )}
             >
-              {unblockUser.isPending ? "Unblocking…" : "Unblock"}
+              {unblockUser.isPending ? t("dm.unblocking") : t("dm.unblock")}
             </Button>
           ) : null}
         </div>

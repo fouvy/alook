@@ -29,6 +29,7 @@ import { useCurrentUser } from "@/contexts/community/current-user"
 import { useCommunityRuntime } from "@/stores/community/runtime"
 import { useUiHandlers } from "@/stores/community"
 import { toastApiError } from "@/lib/api/client"
+import { useTranslations } from "@/hooks/use-locale"
 import { dmHref } from "@/lib/community/navigation/community-route"
 import { parsePositiveSeqParam } from "@/lib/community/messages/messages"
 import type { OpenProfile } from "@/components/community/social/profile-types"
@@ -76,6 +77,7 @@ function GroupDmThreadPane({
   onNavigateParent: () => void
   onOpenThread: (childId: string) => void
 }) {
+  const t = useTranslations("channels")
   const currentUser = useCurrentUser()
   const uiHandlers = useUiHandlers()
   const notifications = useNotificationSettings(false)
@@ -122,9 +124,9 @@ function GroupDmThreadPane({
   const notifLevel = (notifications.channel[threadId] ?? USE_SERVER_DEFAULT) as ChannelNotifLevel
   const handleSetNotifLevel = useCallback((level: ChannelNotifLevel) => {
     setNotification.mutate({ channelId: threadId, level }, {
-      onError: (error) => toastApiError(error, "Failed to update notification level"),
+      onError: (error) => toastApiError(error, t("dm.failedNotificationLevel")),
     })
-  }, [setNotification, threadId])
+  }, [setNotification, t, threadId])
 
   return (
     <ThreadChannelSurface
@@ -170,6 +172,7 @@ export function DmRoute({
   targetHref?: string
   routeCommitted?: boolean
 }) {
+  const t = useTranslations("channels")
   const runtime = useCommunityRuntime()
   const router = useRouter()
   const currentUser = useCurrentUser()
@@ -226,7 +229,7 @@ export function DmRoute({
     if (exitedTarget.current === target) return
     exitedTarget.current = target
     if (wasGroupScopedIdRef.current === dmId && !consumeVoluntaryGroupDmExit(dmId)) {
-      toast("You no longer have access to this group chat.")
+      toast(t("dm.noLongerHaveAccess"))
     }
     const href = dmHref(dmId)
     const destination = consumeCommunityColdEntryFailure(currentUser.id, href)
@@ -235,7 +238,7 @@ export function DmRoute({
     if (getLastMeLeaf() === dmId) clearLastMeLocation()
     runtime.ui.get().uiHandlers.cancelPendingNavigation?.()
     router.replace(destination)
-  }, [currentUser.id, dmId, isGroupDm, isGroupDmThread, routeCommitted, router, runtime, verification.status, verification.identityKnown, knownDm, blocked])
+  }, [currentUser.id, dmId, isGroupDm, isGroupDmThread, routeCommitted, router, runtime, t, verification.status, verification.identityKnown, knownDm, blocked])
 
   const enterThread = useCallback((threadId: string) => {
     const push = navigation?.push ?? router.push
@@ -271,7 +274,7 @@ export function DmRoute({
   const dmReady = blocked || verification.identityKnown || knownDm || verification.status === "readable"
 
   if (dmReady && isGroupDmThread && parentGroupDmId) {
-    const threadName = routeChannel?.name ?? verification.data?.name ?? "Thread"
+    const threadName = routeChannel?.name ?? verification.data?.name ?? t("dm.thread")
     const parentMessageId = routeChannel?.parentMessageId ?? verification.data?.parentMessageId ?? null
     const creatorId = routeChannel?.creatorId ?? verification.data?.creatorId ?? null
     const threadPane = (

@@ -36,6 +36,7 @@ import { tid } from "@/lib/community/testids"
 import { MessageHeader, MessageHeaderMobileBack, MessageHeaderTitlePlaceholder, type MessageHeaderTitleState } from "./message-header"
 import { ThreadPanelActionsFrame } from "./thread-panel-actions"
 import { useConversationActivity } from "@/contexts/view-activity"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function ChannelHeaderSkeleton({
   kind = "text",
@@ -133,6 +134,7 @@ export function ChannelHeader({
   compactActions?: boolean
 }) {
 
+  const t = useTranslations("channels")
   const tool = (k: Exclude<RightPanel, null>, Icon: LucideIcon, label: string) => (
     <IconButton
       variant="ghost"
@@ -149,16 +151,16 @@ export function ChannelHeader({
   const canRename = Boolean(onRename && titleState === "ready")
   const showMobileRenameInMenu = Boolean(canRename && mobileBack)
   const statusTooltip = isPrivate && isReadOnly
-    ? "Private · Read-only channel"
+    ? t("channelHeader.privateReadOnly")
     : isPrivate
-      ? "Private channel"
+      ? t("channelHeader.private")
       : isReadOnly
-        ? "Read-only channel"
+        ? t("channelHeader.readOnly")
         : undefined
   const leading = (
     <span data-channel-header-full className="contents">
       {onBack && (
-        <IconButton variant="ghost" size="icon-sm" onClick={onBack} className="text-muted-foreground hover:text-foreground" tooltip="Back"><ChevronLeft className="size-5" /></IconButton>
+        <IconButton variant="ghost" size="icon-sm" onClick={onBack} className="text-muted-foreground hover:text-foreground" tooltip={t("channelHeader.back")}><ChevronLeft className="size-5" /></IconButton>
       )}
       {mobileBack && <MessageHeaderMobileBack onNavigate={mobileBack} display={mobileBackDisplay} />}
     </span>
@@ -203,7 +205,7 @@ export function ChannelHeader({
         : <MessageHeaderTitlePlaceholder state={titleState} />}
       {badge}
       {titleState === "unavailable" && onRetryTitle && <IconButton variant="ghost" size="icon-sm"
-        className="size-11 sm:size-7" tooltip="Retry title" disabled={retryingTitle} onClick={onRetryTitle}>
+        className="size-11 sm:size-7" tooltip={t("channelHeader.retryTitle")} disabled={retryingTitle} onClick={onRetryTitle}>
         <RotateCcw className="size-4" />
       </IconButton>}
       {canRename && onRename && (
@@ -214,7 +216,7 @@ export function ChannelHeader({
             data-testid={allowFreeformRename ? tid.groupDmHeaderRename : undefined}
             onClick={() => setRenameOpen(true)}
             className={`text-muted-foreground hover:text-foreground ${mobileBack ? "hidden sm:inline-flex" : ""}`}
-            tooltip="Rename"
+            tooltip={t("channelHeader.rename")}
           >
             <Pencil className="size-3.5" />
           </IconButton>
@@ -234,7 +236,7 @@ export function ChannelHeader({
     <>
       {!compactActions && (
         <span data-channel-header-full className="contents">
-          {tools?.members !== false && tool("members", Users, "Member list")}
+          {tools?.members !== false && tool("members", Users, t("channelHeader.memberList"))}
           <ChannelNotifDropdown
             level={notifLevel ?? (noServerDefaultNotif ? "All Messages" : USE_SERVER_DEFAULT)}
             onSetLevel={onSetNotifLevel}
@@ -251,7 +253,7 @@ export function ChannelHeader({
             showThreads={tools?.threads !== false}
             showPinned={tools?.pinned !== false}
             onMobileRename={showMobileRenameInMenu ? () => setRenameOpen(true) : undefined}
-            mobileRenameLabel={renameTitle ?? "Rename"}
+            mobileRenameLabel={renameTitle ?? t("channelHeader.rename")}
             onLeave={onLeave}
             showLeave={showLeave}
             onDissolve={onDissolve}
@@ -295,6 +297,7 @@ function ChannelOverflowMenu({
   const leavingRef = useRef(false)
   const active = useConversationActivity()
   const hoverCapable = useHoverCapable()
+  const t = useTranslations("channels")
   const confirmOpen = active && confirmTarget?.channel === channel
   const confirmMode = confirmTarget?.mode ?? "leave"
   const hasLeaveAction = Boolean(onLeave) || Boolean(showLeave)
@@ -324,7 +327,7 @@ function ChannelOverflowMenu({
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="More channel options"
+      aria-label={t("channelHeader.moreOptions")}
       className={`text-muted-foreground hover:text-foreground ${activeInside ? "bg-accent text-foreground" : ""} ${!hasDesktopItems && onMobileRename ? "sm:hidden" : ""}`}
     />
   )
@@ -337,7 +340,7 @@ function ChannelOverflowMenu({
             <DropdownMenuTrigger render={<TooltipTrigger render={triggerButton} />}>
               <MoreHorizontal className="size-4" />
             </DropdownMenuTrigger>
-            <TooltipContent>More channel options</TooltipContent>
+            <TooltipContent>{t("channelHeader.moreOptions")}</TooltipContent>
           </Tooltip>
         ) : (
           <DropdownMenuTrigger render={triggerButton}>
@@ -352,7 +355,7 @@ function ChannelOverflowMenu({
               onCheckedChange={() => onToggle("threads")}
             >
               <MessagesSquare className="size-4" />
-              <span className="flex-1">Threads</span>
+              <span className="flex-1">{t("channelHeader.threads")}</span>
             </DropdownMenuCheckboxItem>
           )}
           {showPinned && (
@@ -362,13 +365,13 @@ function ChannelOverflowMenu({
               onCheckedChange={() => onToggle("pinned")}
             >
               <Pin className="size-4" />
-              <span className="flex-1">Pinned messages</span>
+              <span className="flex-1">{t("channelHeader.pinnedMessages")}</span>
             </DropdownMenuCheckboxItem>
           )}
           {onMobileRename && (
             <DropdownMenuItem className="sm:hidden" onClick={onMobileRename}>
               <Pencil className="size-4" />
-              <span className="flex-1">{mobileRenameLabel ?? "Rename"}</span>
+              <span className="flex-1">{mobileRenameLabel ?? t("channelHeader.rename")}</span>
             </DropdownMenuItem>
           )}
           {(hasLeaveAction || hasDissolveAction || leaveDisabledReason) && (showThreads || showPinned || onMobileRename) && (
@@ -381,7 +384,7 @@ function ChannelOverflowMenu({
               onClick={() => setConfirmTarget({ channel, mode: "leave" })}
             >
               <LogOut className="size-4" />
-              <span className="flex-1">Leave</span>
+              <span className="flex-1">{t("channelHeader.leave")}</span>
             </DropdownMenuItem>
           )}
           {leaveDisabledReason && (
@@ -394,7 +397,7 @@ function ChannelOverflowMenu({
               onClick={() => setConfirmTarget({ channel, mode: "dissolve" })}
             >
               <Trash2 className="size-4" />
-              <span className="flex-1">Dissolve group</span>
+              <span className="flex-1">{t("channelHeader.dissolveGroup")}</span>
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
@@ -403,16 +406,16 @@ function ChannelOverflowMenu({
         <ConfirmDialog
           open
           onOpenChange={(open) => { if (!open && !leaving) setConfirmTarget(null) }}
-          title={confirmMode === "dissolve" ? `Dissolve ${channel}?` : `Leave /${channel}?`}
+          title={confirmMode === "dissolve" ? t("channelHeader.dissolveTitle", { channel }) : t("channelHeader.leaveTitle", { channel })}
           description={
             confirmMode === "dissolve"
-              ? "This permanently deletes the group chat, all messages, and attachments for every member. This action cannot be undone."
+              ? t("channelHeader.dissolveDescription")
               : leaveDescription ?? (kind === "thread"
-                ? "You'll stop receiving notifications for new replies."
-                : "You'll lose access until you're added back.")
+                ? t("channelHeader.threadLeaveDescription")
+                : t("channelHeader.leaveDescription"))
           }
-          confirmLabel={confirmMode === "dissolve" ? "Dissolve Group" : "Leave"}
-          loadingLabel={confirmMode === "dissolve" ? "Dissolving…" : "Leaving…"}
+          confirmLabel={confirmMode === "dissolve" ? t("channelHeader.dissolveConfirm") : t("channelHeader.leaveConfirm")}
+          loadingLabel={confirmMode === "dissolve" ? t("channelHeader.dissolving") : t("channelHeader.leaving")}
           loading={leaving}
           confirmDisabled={confirmMode === "dissolve" ? !onDissolve : !onLeave}
           confirmVariant="destructive"
@@ -460,7 +463,7 @@ export function NotifBellGlyph({ state }: { state: "all" | "mentions" | "muted" 
   return <Bell className="size-4" aria-hidden="true" />
 }
 
-function ChannelNotifDropdown({ level, onSetLevel, includeServerDefault = true, inheritedLevel, defaultLabel = "Use default", defaultHint }: {
+function ChannelNotifDropdown({ level, onSetLevel, includeServerDefault = true, inheritedLevel, defaultLabel, defaultHint }: {
   level: ChannelNotifLevel
   onSetLevel?: (l: ChannelNotifLevel) => void
   includeServerDefault?: boolean
@@ -468,7 +471,9 @@ function ChannelNotifDropdown({ level, onSetLevel, includeServerDefault = true, 
   defaultLabel?: string
   defaultHint?: string
 }) {
+  const t = useTranslations("channels")
   const hoverCapable = useHoverCapable()
+  const resolvedDefaultLabel = defaultLabel ?? t("notifications.useDefault")
   const effectiveLevel: NotifLevel = level === USE_SERVER_DEFAULT
     ? (inheritedLevel ?? "All Messages")
     : level
@@ -480,8 +485,8 @@ function ChannelNotifDropdown({ level, onSetLevel, includeServerDefault = true, 
     ...(includeServerDefault
       ? [{
           value: USE_SERVER_DEFAULT,
-          label: defaultLabel,
-          hint: defaultHint ?? (inheritedOption ? `Currently: ${inheritedOption.label}` : undefined),
+          label: resolvedDefaultLabel,
+          hint: defaultHint ?? (inheritedOption ? t("notifications.currently", { label: inheritedOption.label }) : undefined),
         }]
       : []),
     ...NOTIF_LEVELS.map((l) => ({ value: l.display, label: l.label, hint: l.hint })),
@@ -490,17 +495,17 @@ function ChannelNotifDropdown({ level, onSetLevel, includeServerDefault = true, 
     ? USE_SERVER_DEFAULT
     : "All Messages"
   const tooltipLabel = isMuted
-    ? "Channel notifications · Muted"
+    ? t("notifications.mutedTooltip")
     : isMentionsOnly
-      ? "Channel notifications · Mentions & replies"
-      : "Channel notifications · Every message"
+      ? t("notifications.mentionsTooltip")
+      : t("notifications.allTooltip")
   const triggerButton = (
     <Button
       variant="ghost"
       size="icon-sm"
       data-notif-state={notifState}
       className={isMuted ? "text-destructive hover:text-destructive" : isMentionsOnly ? "text-foreground" : "text-muted-foreground hover:text-foreground"}
-      aria-label="Channel notifications"
+      aria-label={t("notifications.ariaLabel")}
     />
   )
   const triggerIcon = <NotifBellGlyph state={notifState} />
@@ -521,7 +526,7 @@ function ChannelNotifDropdown({ level, onSetLevel, includeServerDefault = true, 
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuItem onClick={() => onSetLevel?.(isMuted ? unmuteTarget : MUTED_LEVEL)}>
           {isMuted ? <Bell className="size-4" /> : <BellOff className="size-4" />}
-          {isMuted ? "Unmute channel" : "Mute channel"}
+          {isMuted ? t("notifications.unmute") : t("notifications.mute")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup
@@ -557,6 +562,7 @@ function HeaderRenameDialog({
   freeform?: boolean
   dialogTitle?: string
 }) {
+  const t = useTranslations("channels")
   const [draft, setDraft] = useAtom(useCreateAtom(label))
   const [saving, setSaving] = useAtom(useCreateAtom(false))
   const savingRef = useRef(false)
@@ -591,26 +597,26 @@ function HeaderRenameDialog({
     <CreateDialogShell
       open
       onClose={() => { if (!saving) onOpenChange(false) }}
-      title={dialogTitle ?? "Rename Thread"}
+      title={dialogTitle ?? t("renameDialog.title")}
       mutedTitle={false}
       footer={(
         <>
-          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
-          <Button size="sm" data-testid={freeform ? tid.groupDmRenameSubmit : undefined} onClick={() => void save()} disabled={!validDraft || !dirty || saving}>Save</Button>
+          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={saving}>{t("renameDialog.cancel")}</Button>
+          <Button size="sm" data-testid={freeform ? tid.groupDmRenameSubmit : undefined} onClick={() => void save()} disabled={!validDraft || !dirty || saving}>{t("renameDialog.save")}</Button>
         </>
       )}
     >
       <div className="px-5 pb-4 pt-2">
         <label className="block">
-          <div className="mb-2 text-xs font-semibold text-muted-foreground">Name</div>
+          <div className="mb-2 text-xs font-semibold text-muted-foreground">{t("renameDialog.name")}</div>
           <Input
             data-testid={freeform ? tid.groupDmRenameInput : undefined}
             value={draft}
             maxLength={freeform ? 64 : undefined}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(event) => onEnterSubmit(() => { void save() })(event)}
-            placeholder={freeform ? "Group name (optional)" : "thread-name"}
-            aria-label={freeform ? "Group name" : "Thread name"}
+            placeholder={freeform ? t("renameDialog.groupNameOptional") : t("renameDialog.threadSlugPlaceholder")}
+            aria-label={freeform ? t("renameDialog.groupName") : t("renameDialog.threadName")}
             className="h-10"
             autoFocus
           />

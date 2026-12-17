@@ -20,6 +20,7 @@ import { selectUnreadPresentation } from "@/lib/community/navigation/unread-pres
 import { ChannelUnreadIndicator } from "./channel-unread-indicator"
 import { ChannelRowFollowingBots } from "../channel-following-bots"
 import { useChannelDragActive } from "./channel-dnd"
+import { useTranslations } from "@/hooks/use-locale"
 
 export const FORUM_SIDEBAR_ROW_HEIGHT = 28
 
@@ -80,6 +81,7 @@ export const ForumSidebarThreadRow = memo(function ForumSidebarThreadRow({
   onTogglePinThread?: (thread: ForumSidebarThread) => void
   onLeaveThread?: (thread: ForumSidebarThread) => void
 }) {
+  const t = useTranslations("channels")
   const dragActive = useChannelDragActive()
   const hoverCapable = useHoverCapable()
   const isPinned = Boolean(thread.pinnedAt)
@@ -141,7 +143,7 @@ export const ForumSidebarThreadRow = memo(function ForumSidebarThreadRow({
         >
           <Pin
             data-testid={tid.threadPinnedBadge(thread.id)}
-            aria-label="Pinned"
+            aria-label={t("sidebar.pinned")}
             className="size-3 shrink-0 text-primary"
           />
         </span>
@@ -170,8 +172,8 @@ export const ForumSidebarThreadRow = memo(function ForumSidebarThreadRow({
             type="button"
             variant="ghost"
             size="icon-xs"
-            tooltip="Leave"
-            aria-label={`Leave ${thread.title}`}
+            tooltip={t("channelHeader.leave")}
+            aria-label={t("sidebar.leaveThreadAria", { title: thread.title })}
             data-slot="forum-sidebar-thread-leave"
             data-testid={tid.forumSidebarThreadLeave(thread.id)}
             onClick={handleLeaveClick}
@@ -205,7 +207,7 @@ export const ForumSidebarThreadRow = memo(function ForumSidebarThreadRow({
           {onTogglePinThread && (
             <ContextMenuItem onClick={handleTogglePin}>
               {isPinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
-              {isPinned ? "Unpin from top" : "Pin to top"}
+              {isPinned ? t("sidebar.unpinFromTop") : t("sidebar.pinToTop")}
             </ContextMenuItem>
           )}
           {onTogglePinThread && onLeaveThread && <ContextMenuSeparator />}
@@ -216,7 +218,7 @@ export const ForumSidebarThreadRow = memo(function ForumSidebarThreadRow({
               onClick={handleLeave}
             >
               <LogOut className="size-4" />
-              Leave
+              {t("channelHeader.leave")}
             </ContextMenuItem>
           )}
         </ContextMenuContent>

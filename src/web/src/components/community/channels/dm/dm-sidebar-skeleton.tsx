@@ -5,6 +5,7 @@ import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSkeletonGroupRef } from "@/hooks/use-skeleton-group"
 import { tid } from "@/lib/community/testids"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function DmRowsSkeleton() {
   return (
@@ -23,13 +24,14 @@ export function DmRowsSkeleton() {
 }
 
 export function DmSidebarSkeleton() {
+  const t = useTranslations("channels")
   const skeletonGroupRef = useSkeletonGroupRef<HTMLElement>()
   return (
     <aside
       ref={skeletonGroupRef}
       data-skeleton-group=""
       data-testid={tid.dmSidebarPending}
-      aria-label="Loading direct messages"
+      aria-label={t("dm.loadingDirectMessages")}
       aria-busy={true}
       className="flex min-h-0 min-w-0 flex-1 flex-col"
     >

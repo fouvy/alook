@@ -21,6 +21,7 @@ import { prefetchStaleForumFeed } from "@/hooks/community/use-forum-feed"
 import { useOptionalCommunityDbRegistry } from "@/lib/community-db/projections"
 import { ChannelUnreadIndicator } from "./channel-unread-indicator"
 import { useDndContextMenu } from "../../use-dnd-context-menu"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function hasChannelMenu(h: { onEdit?: unknown; onManageMembers?: unknown; onDelete?: unknown; onRequestDelete?: unknown }) {
   return !!(h.onEdit || h.onManageMembers || h.onDelete || h.onRequestDelete)
@@ -65,6 +66,7 @@ export const SortableChannel = memo(function SortableChannel({
   onManageMembers?: (channel: NavigationChannel) => void
   canReorder?: boolean
 }) {
+  const t = useTranslations("channels")
   const [confirmingDelete, setConfirmingDelete] = useAtom(useCreateAtom(false))
   const [menuActivated, setMenuActivated] = useAtom(useCreateAtom(false))
   const {
@@ -116,7 +118,7 @@ export const SortableChannel = memo(function SortableChannel({
     "data-active": active ? "true" : undefined,
     "data-dragging": isDragging || undefined,
     "data-channel-tree-row": ch.id,
-    "aria-roledescription": canReorder ? "draggable" : undefined,
+    "aria-roledescription": canReorder ? t("sidebar.dragHandle") : undefined,
     role: "button", tabIndex: 0,
     onPointerEnter: handleHoverOrFocus,
     onPointerDownCapture: (event: React.PointerEvent<HTMLElement>) => { activateMenu?.(); resumeClick(event) },
@@ -163,14 +165,14 @@ export const SortableChannel = memo(function SortableChannel({
             render={
               <span
                 data-testid={tid.channelRowBotNone(ch.id)}
-                aria-label="Bot permissions: No access"
+                aria-label={t("sidebar.botPermissionsNoAccess")}
                 className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground/75"
               />
             }
           >
             <BotOff className="size-3.5" />
           </TooltipTrigger>
-          <TooltipContent>Bot permissions: No access</TooltipContent>
+          <TooltipContent>{t("sidebar.botPermissionsNoAccess")}</TooltipContent>
         </Tooltip>
       ) : null}
       {isMuted ? (
@@ -197,15 +199,15 @@ export const SortableChannel = memo(function SortableChannel({
         <ContextMenuTrigger render={row} {...menu.triggerProps} />
         {hasMenu && menuActivated && <ContextMenuContent className="w-48">
           <div className="truncate px-2 py-2 text-xs font-semibold text-muted-foreground">/{ch.name}</div>
-          {onEdit && <ContextMenuItem onClick={() => onEdit(ch, categoryId)}><Pencil className="size-4" /> Edit channel</ContextMenuItem>}
-          {onManageMembers && <ContextMenuItem onClick={() => onManageMembers(ch)}><Users className="size-4" /> Manage members</ContextMenuItem>}
+          {onEdit && <ContextMenuItem onClick={() => onEdit(ch, categoryId)}><Pencil className="size-4" /> {t("sidebar.editChannel")}</ContextMenuItem>}
+          {onManageMembers && <ContextMenuItem onClick={() => onManageMembers(ch)}><Users className="size-4" /> {t("sidebar.manageMembers")}</ContextMenuItem>}
           {canDelete && (
             <>
               {onEdit && <ContextMenuSeparator />}
               <ContextMenuItem
                 onClick={triggerDelete}
                 className="text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive"
-              ><Trash2 className="size-4" /> Delete channel</ContextMenuItem>
+              ><Trash2 className="size-4" /> {t("sidebar.deleteChannel")}</ContextMenuItem>
             </>
           )}
         </ContextMenuContent>}
@@ -224,9 +226,9 @@ export const SortableChannel = memo(function SortableChannel({
         <ConfirmDialog
           open={confirmingDelete}
           onOpenChange={setConfirmingDelete}
-          title={`Delete /${ch.name}?`}
-          description="This channel and its message history will be removed for everyone. This can't be undone."
-          confirmLabel="Delete channel"
+          title={t("sidebar.deleteChannelTitle", { channel: ch.name })}
+          description={t("sidebar.deleteChannelDescription")}
+          confirmLabel={t("sidebar.deleteChannelConfirm")}
           onConfirm={() => { setConfirmingDelete(false); onDelete(ch.id) }}
         />
       )}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { Maximize2, X } from "@/components/icons/lucide";
 import { IconButton } from "@/components/ui/icon-button"
 import { tid } from "@/lib/community/testids"
+import { useTranslations } from "@/hooks/use-locale"
 
 export function ThreadPanelActionsFrame({ children }: { children: ReactNode }) {
   return <div data-thread-panel-actions className="flex shrink-0 items-center gap-0.5 border-l border-border/60 pl-1">{children}</div>
@@ -14,6 +15,7 @@ export function ThreadPanelActions({
   onFullscreen: () => void
   onClose: () => void
 }) {
+  const t = useTranslations("channels")
   return (
     <ThreadPanelActionsFrame>
       <IconButton
@@ -23,8 +25,8 @@ export function ThreadPanelActions({
         data-testid={tid.threadSplitFullscreen}
         onClick={onFullscreen}
         className="text-muted-foreground hover:text-foreground"
-        aria-label="Open thread full screen"
-        tooltip="Open full screen"
+        aria-label={t("surface.openThreadFullScreen")}
+        tooltip={t("surface.openFullScreen")}
       >
         <Maximize2 className="size-4" />
       </IconButton>
@@ -38,7 +40,7 @@ export function ThreadPanelActions({
           onClose()
         }}
         className="text-muted-foreground hover:text-foreground"
-        tooltip="Close thread"
+        tooltip={t("surface.closeThread")}
       >
         <X className="size-4" />
       </IconButton>

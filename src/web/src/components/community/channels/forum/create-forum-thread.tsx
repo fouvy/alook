@@ -34,14 +34,16 @@ import {
 import type { Member } from "@/lib/community/models/people"
 import { useUploadFile } from "@/hooks/community/mutations/uploads"
 import { zipUploadResultsWithDimensions } from "@/lib/community/media/attachment-upload"
+import { useTranslations } from "@/hooks/use-locale"
 
 function ForumThreadAddMenu({ onUpload }: { onUpload: () => void }) {
+  const t = useTranslations("channels")
   const hoverCapable = useHoverCapable()
   const triggerButton = (
     <Button variant="ghost" size="icon"
       type="button"
       className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground"
-      aria-label="Add"
+      aria-label={t("forum.add")}
     />
   )
   return (
@@ -51,7 +53,7 @@ function ForumThreadAddMenu({ onUpload }: { onUpload: () => void }) {
           <DropdownMenuTrigger render={<TooltipTrigger render={triggerButton} />}>
             <PlusCircle className="size-5" />
           </DropdownMenuTrigger>
-          <TooltipContent>Add attachment</TooltipContent>
+          <TooltipContent>{t("forum.addAttachment")}</TooltipContent>
         </Tooltip>
       ) : (
         <DropdownMenuTrigger render={triggerButton}>
@@ -60,7 +62,7 @@ function ForumThreadAddMenu({ onUpload }: { onUpload: () => void }) {
       )}
       <DropdownMenuContent side="top" align="start" className="w-44">
         <DropdownMenuItem onClick={onUpload}>
-          <Upload className="size-4" /> Upload a File
+          <Upload className="size-4" /> {t("forum.uploadFile")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -100,6 +102,7 @@ export function CreateForumThread({
   // (failure — child toasts and preserves state for retry).
   onCreatePost: (post: NewForumThread) => Promise<void>
 }) {
+  const t = useTranslations("channels")
   const [title, setTitleState] = useState(() => readForumTitleDraft(forumChannelId))
   const setTitle = useCallback((next: string) => {
     setTitleState(next)
@@ -159,7 +162,7 @@ export function CreateForumThread({
       try { input.original() } catch { return }
       resetAfterSubmit()
     },
-    onError: (error, input) => toastApiError(error, "Failed to create post", input.original),
+    onError: (error, input) => toastApiError(error, t("forum.failedCreatePost"), input.original),
   })
   const isSubmitting = command.isPending
   const dirty = title.trim().length > 0 || bodyHasContent
@@ -194,7 +197,7 @@ export function CreateForumThread({
     <>
       <div
         role="region"
-        aria-label="Create post"
+        aria-label={t("forum.createPostAria")}
         onKeyDown={(e) => {
           if (e.key === "Escape" && !e.defaultPrevented) {
             e.stopPropagation()
@@ -208,7 +211,7 @@ export function CreateForumThread({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(event) => onEnterSubmit(focusBody, { onEscape: onCancelGuarded })(event)}
-            placeholder="New post"
+            placeholder={t("forum.newPost")}
             autoFocus
             maxLength={MAX_CHANNEL_NAME_LENGTH}
             className="w-full min-w-0 bg-transparent text-2xl font-semibold outline-none placeholder:text-muted-foreground"
@@ -217,7 +220,7 @@ export function CreateForumThread({
             type="button"
             onClick={onCancelGuarded}
             className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
-            tooltip="Cancel post"
+            tooltip={t("forum.cancelPost")}
           >
             <X className="size-5" />
           </IconButton>
@@ -233,7 +236,7 @@ export function CreateForumThread({
           mentionCandidates={mentionCandidates}
           hiddenBotIds={hiddenBotIds}
           channelRefCandidates={[]}
-          placeholder="What do you want to discuss?"
+          placeholder={t("forum.discussPlaceholder")}
           draftKey={`forum-post:${forumChannelId}`}
           onDeferredSubmit={handleBodySubmit}
           onDirty={setBodyHasContent}
@@ -250,7 +253,7 @@ export function CreateForumThread({
             onClick={() => bodyComposerRef.current?.submitNow()}
             disabled={!canSubmit || isSubmitting}
           >
-            {isSubmitting ? "Creating…" : "Create post"}
+            {isSubmitting ? t("forum.creating") : t("forum.createPost")}
           </Button>
         </div>
       </div>

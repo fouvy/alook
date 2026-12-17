@@ -28,15 +28,12 @@ import { buildMessageListProps } from "./build-message-list-props"
 import {
   ChannelReadOnlyBanner,
   ChannelReadOnlyWriterNotice,
-  PRIVATE_CHANNEL_LEAVE_DESCRIPTION,
 } from "./channel-read-only"
 import { UserPlus } from "@/components/icons/lucide"
 import { Button } from "@/components/ui/button"
 import { EntityIcon } from "@/components/community/entity-icon"
 import type { MessageHeaderTitleState } from "./message-header"
-
-const PRIVATE_CHANNEL_SOLO_MESSAGE =
-  "Only you are in this private channel — add members or bots to start chatting."
+import { useTranslations } from "@/hooks/use-locale"
 
 function isSoloPrivateChannelViewer({
   isPrivateChannel,
@@ -143,6 +140,7 @@ export function TextChannelSurface({
   embedded?: boolean
   secondary?: boolean
 }) {
+  const t = useTranslations("channels")
   const detectedBreakpoint = useBreakpoint()
   const breakpoint = breakpointProp ?? detectedBreakpoint
   const routeActive = useConversationActivity()
@@ -205,7 +203,7 @@ export function TextChannelSurface({
       </div>
       <h2 className="text-2xl font-semibold leading-tight">{channelName}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        {PRIVATE_CHANNEL_SOLO_MESSAGE}
+        {t("surface.privateSoloMessage")}
       </p>
       {canAddSoloPrivateMembers && memberPanelProps.onAddMember ? (
         <div className="mt-4">
@@ -217,7 +215,7 @@ export function TextChannelSurface({
             onClick={memberPanelProps.onAddMember}
           >
             <UserPlus aria-hidden="true" className="size-4" />
-            Add members
+            {t("surface.addMembers")}
           </Button>
         </div>
       ) : null}
@@ -238,7 +236,7 @@ export function TextChannelSurface({
       mobileBack={onNavigateParent}
       isPrivate={isPrivate}
       isReadOnly={isReadOnly}
-      leaveDescription={isPrivate ? PRIVATE_CHANNEL_LEAVE_DESCRIPTION : undefined}
+      leaveDescription={isPrivate ? t("readOnly.privateLeaveDescription") : undefined}
       showLeave={canShowLeaveChannel}
       onLeave={handleLeaveChannel}
     />
@@ -255,6 +253,7 @@ export function TextChannelSurface({
     onNavigateParent,
     onSetNotificationLevel,
     rightPanel,
+    t,
     togglePanel,
   ])
 
@@ -283,7 +282,7 @@ export function TextChannelSurface({
           embedded={embedded}
           secondary={secondary}
           loadingPending={feed.isLoading}
-          loadingPendingLabel="Loading conversation"
+          loadingPendingLabel={t("surface.loadingConversation")}
           header={headerElement}
           messageListProps={{
             ...buildMessageListProps(feed),

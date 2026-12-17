@@ -32,6 +32,7 @@ import { useSuppressHydratedSkeleton } from "@/hooks/use-pending-skeleton-host"
 import type { ConversationListScope } from "@/lib/community/navigation/conversation-qualification"
 import { useCanonicalIdentitiesByUserId } from "@/lib/community-db/projections"
 import { useHorizontalOverflowRail } from "@/components/layout/horizontal-overflow-rail"
+import { useTranslations } from "@/hooks/use-locale"
 
 export { ForumPostSkeleton, ForumViewSkeleton } from "./forum-view-skeleton"
 
@@ -85,6 +86,7 @@ const ForumViewPostRow = memo(function ForumViewPostRow({
   onTogglePin?: (post: ForumThread) => void
   onDeleteClick: (post: ForumThread) => void
 }) {
+  const t = useTranslations("channels")
   const archived = post.tags.includes(FORUM_ARCHIVE_TAG)
   const actions = canEdit || canDelete ? (
     <div
@@ -101,7 +103,7 @@ const ForumViewPostRow = memo(function ForumViewPostRow({
             onEditTagsClick(post.id, event.currentTarget)
           }}
           className={cn(POST_ACTION_CLASS, "hover:bg-accent hover:text-foreground")}
-          tooltip="Edit tags"
+          tooltip={t("forum.editTags")}
           aria-expanded={editingTagsOpen}
         >
           <Tag className="size-4" />
@@ -117,7 +119,7 @@ const ForumViewPostRow = memo(function ForumViewPostRow({
             onToggleArchive(post)
           }}
           className={cn(POST_ACTION_CLASS, "hover:bg-accent hover:text-foreground")}
-          tooltip={archived ? "Unarchive post" : "Archive post"}
+          tooltip={archived ? t("forum.unarchivePost") : t("forum.archivePost")}
           aria-pressed={archived}
         >
           {archived
@@ -135,7 +137,7 @@ const ForumViewPostRow = memo(function ForumViewPostRow({
             onDeleteClick(post)
           }}
           className={cn(POST_ACTION_CLASS, "hover:bg-accent hover:text-destructive")}
-          tooltip="Delete post"
+          tooltip={t("forum.deletePost")}
         >
           <Trash2 className="size-4" />
         </IconButton>
@@ -203,6 +205,7 @@ export function ForumView({
   onTogglePinPost?: (post: ForumThread) => void
   onScrollRoot?: (node: HTMLDivElement | null) => void
 }) {
+  const t = useTranslations("channels")
   const desktopActions = useHydratedClient() && getClientPlatform() === "desktop"
   const suppressSkeleton = useSuppressHydratedSkeleton()
   const postActionsClassName = cn(
@@ -309,15 +312,15 @@ export function ForumView({
                 ref={tagScrollerRef}
                 data-testid={suppressSkeleton ? undefined : tid.forumTagScroller}
                 role="region"
-                aria-label="Forum tag filters"
+                aria-label={t("forum.forumTagFilters")}
                 tabIndex={0}
                 onKeyDown={onTagRailKeyDown}
                 className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain snap-x snap-proximity rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring scroll-fade-x scroll-fade-4 scroll-px-4 px-4 thin-scrollbar scrollbar-none [&_button]:focus-visible:ring-inset"
               >
                 {!tagsKnown ? tagsError ? (
-                  <Button variant="ghost" size="sm" type="button" className="h-7 shrink-0 rounded-lg px-2.75 py-1 text-[13px] leading-5 text-muted-foreground hover:text-foreground" onClick={onRetryTags}>Retry tags</Button>
+                  <Button variant="ghost" size="sm" type="button" className="h-7 shrink-0 rounded-lg px-2.75 py-1 text-[13px] leading-5 text-muted-foreground hover:text-foreground" onClick={onRetryTags}>{t("forum.retryTags")}</Button>
                 ) : (
-                  <div role="status" aria-label="Loading tag filters" className="flex h-7 shrink-0 items-center gap-2">
+                  <div role="status" aria-label={t("forum.loadingTagFilters")} className="flex h-7 shrink-0 items-center gap-2">
                     <Skeleton className="h-7 w-16 rounded-lg" /><Skeleton className="h-7 w-20 rounded-lg" /><Skeleton className="h-7 w-16 rounded-lg" />
                   </div>
                 ) : (
@@ -333,7 +336,7 @@ export function ForumView({
                       )}
                       onClick={() => onTagChange("All")}
                     >
-                      All
+                      {t("forum.all")}
                     </Button>
                     {displayFilterTags.map((t) => (
                       <Button variant="ghost" size="sm"
@@ -363,8 +366,8 @@ export function ForumView({
                 <Input
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Filter posts"
-                  aria-label="Filter forum posts"
+                  placeholder={t("forum.filterPosts")}
+                  aria-label={t("forum.filterForumPosts")}
                   className={cn("h-8 pl-7 text-xs sm:text-xs", searchQuery ? "pr-7" : "pr-2.5")}
                 />
                 {searchQuery && (
@@ -372,7 +375,7 @@ export function ForumView({
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    tooltip="Clear post filter"
+                    tooltip={t("forum.clearPostFilter")}
                     onClick={() => setSearchQuery("")}
                     className="absolute right-1 top-1/2 size-5 -translate-y-1/2 rounded text-muted-foreground hover:text-foreground"
                   >
@@ -386,10 +389,10 @@ export function ForumView({
                   className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-muted px-2.5 text-xs font-medium text-muted-foreground"
                 >
                   <PencilOff className="size-3.5 shrink-0" aria-hidden="true" />
-                  Read-only
+                  {t("forum.readOnly")}
                 </span>
               ) : (
-                <Button data-testid={tid.forumNewPost} size="sm" ref={newPostTriggerRef} onClick={() => setComposing(true)}><Plus className="size-4" /> New Post</Button>
+                <Button data-testid={tid.forumNewPost} size="sm" ref={newPostTriggerRef} onClick={() => setComposing(true)}><Plus className="size-4" /> {t("forum.newPostButton")}</Button>
               )}
             </div>
           </div>
@@ -458,9 +461,9 @@ export function ForumView({
         <ConfirmDialog
           open
           onOpenChange={(v) => { if (!v) setDeletingFor(null) }}
-          title="Delete post?"
-          description={`This permanently deletes “${deletingFor.name}” and all of its replies. This can't be undone.`}
-          confirmLabel="Delete post"
+          title={t("forum.deletePostTitle")}
+          description={t("forum.deletePostDescription", { name: deletingFor.name })}
+          confirmLabel={t("forum.deletePostConfirm")}
           onConfirm={() => { const post = deletingFor; setDeletingFor(null); onDeletePost?.(post) }}
         />
       )}

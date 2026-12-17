@@ -45,6 +45,7 @@ import type { RightPanel } from "@/components/community/shell/panel-types"
 import type { ChannelMemberPanelProps } from "@/components/community/members/channel-member-view-model"
 import { channelHref, dmHref } from "@/lib/community/navigation/community-route"
 import { useConversationActivity } from "@/contexts/view-activity"
+import { useTranslations } from "@/hooks/use-locale"
 import {
   useClaimThreadOpenerReadHandoff,
   type ThreadOpenerReadHandoff,
@@ -141,6 +142,7 @@ export function ThreadChannelSurface({
   splitActions?: { onFullscreen: () => void; onClose: () => void }
   layoutPending?: boolean
 }) {
+  const t = useTranslations("channels")
   const router = useCommunityRouter()
   const queryClient = useQueryClient()
   const routeFrame = useContext(CommunityRouteContext)
@@ -239,7 +241,7 @@ export function ThreadChannelSurface({
           } catch (error) {
             if (!isAbortError(error)) {
               assert()
-              toastApiError(error, "Failed to rename")
+              toastApiError(error, t("surface.failedRename"))
             }
             throw error
           }
@@ -296,7 +298,7 @@ export function ThreadChannelSurface({
           subtype="thread"
           embedded={embedded}
           loadingPending={controller.feed.isLoading}
-          loadingPendingLabel="Loading thread"
+          loadingPendingLabel={t("surface.loadingThread")}
           header={(
             <ChannelHeader
               channel={displayName}
@@ -307,7 +309,7 @@ export function ThreadChannelSurface({
               rightPanel={rightPanel}
               onToggle={togglePanel}
               noServerDefaultNotif={serverId === null && parentChannelId === null}
-              defaultNotifLabel={serverId === null && parentChannelId !== null ? "Use group default" : undefined}
+              defaultNotifLabel={serverId === null && parentChannelId !== null ? t("notifications.useGroupDefault") : undefined}
               notifLevel={notificationLevel}
               inheritedNotifLevel={inheritedNotificationLevel}
               defaultNotifHint={defaultNotificationHint}
