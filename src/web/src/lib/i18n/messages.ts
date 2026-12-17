@@ -8,6 +8,10 @@ import channelsEn from "../../../messages/channels.en.json"
 import channelsZh from "../../../messages/channels.zh.json"
 import composerEn from "../../../messages/composer.en.json"
 import composerZh from "../../../messages/composer.zh.json"
+import shellEn from "../../../messages/shell.en.json"
+import shellZh from "../../../messages/shell.zh.json"
+import botsExtraEn from "../../../messages/botsExtra.en.json"
+import botsExtraZh from "../../../messages/botsExtra.zh.json"
 import type { LocaleId } from "./locale"
 
 export type Messages = typeof en & {
@@ -15,11 +19,13 @@ export type Messages = typeof en & {
   machinesExtra: typeof machinesExtraEn
   channels: typeof channelsEn
   composer: typeof composerEn
+  shell: typeof shellEn
+  botsExtra: typeof botsExtraEn
 }
 
 export const MESSAGES: Record<LocaleId, Messages> = {
-  en: { ...en, privacy: privacyEn, machinesExtra: machinesExtraEn, channels: channelsEn, composer: composerEn },
-  zh: { ...zh, privacy: privacyZh, machinesExtra: machinesExtraZh, channels: channelsZh, composer: composerZh },
+  en: { ...en, privacy: privacyEn, machinesExtra: machinesExtraEn, channels: channelsEn, composer: composerEn, shell: shellEn, botsExtra: botsExtraEn },
+  zh: { ...zh, privacy: privacyZh, machinesExtra: machinesExtraZh, channels: channelsZh, composer: composerZh, shell: shellZh, botsExtra: botsExtraZh },
 }
 
 export function getMessages(locale: LocaleId): Messages {
