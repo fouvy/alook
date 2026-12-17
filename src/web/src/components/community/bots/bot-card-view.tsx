@@ -4,6 +4,7 @@ import { AgentAvatar } from "@/components/avatar"
 import { ProviderLogo } from "@/components/brand/provider-logo"
 import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "@/hooks/use-locale"
 import { formatAwakeDuration } from "@/lib/community/format-time"
 import { tid } from "@/lib/community/testids"
 import { runtimeLabel } from "@/lib/community/bots/runtime-label"
@@ -48,6 +49,7 @@ export function BotCardView({ bot, online, statusKnown, statusLabel, statusActio
   actions?: ReactNode
   onClick?: () => void
 }) {
+  const t = useTranslations("bots")
   const observed = bot.machineId && bot.runtimeConfigRevision !== undefined
     ? currentModelObservation({ ...bot, machineId: bot.machineId, runtimeConfigRevision: bot.runtimeConfigRevision }, bot.modelObservation)
     : undefined
@@ -92,7 +94,7 @@ export function BotCardView({ bot, online, statusKnown, statusLabel, statusActio
                   type="button"
                   data-slot="bot-card-primary-action"
                   title={bot.name}
-                  aria-label={`Chat with ${bot.name}`}
+                  aria-label={t("chatWith", { name: bot.name })}
                   onClick={handlePrimaryButtonClick}
                   className="min-w-0 max-w-full cursor-pointer truncate rounded-sm text-left text-base font-medium text-foreground focus-visible:outline-none"
                 >
@@ -103,7 +105,7 @@ export function BotCardView({ bot, online, statusKnown, statusLabel, statusActio
                   {bot.name}
                 </span>
               )}
-              <PresenceStatus online={online === true} known={statusKnown} label={statusLabel ?? (!statusKnown ? "Status unknown" : online ? "Online" : "Offline")} />
+              <PresenceStatus online={online === true} known={statusKnown} label={statusLabel ?? (!statusKnown ? t("statusUnknown") : online ? t("onlineStatus") : t("offlineStatus"))} />
               {statusAction ? (
                 <span data-bot-card-stop="" className="inline-flex shrink-0 cursor-default">
                   {statusAction}

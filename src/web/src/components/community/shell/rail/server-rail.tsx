@@ -21,6 +21,7 @@ import { openQuickSwitcher } from "@/hooks/community/use-quick-switcher-shortcut
 import { CommunityDndProvider, useCommunityDndScrolling } from "../../community-dnd"
 import { RailIcon } from "./rail-icon"
 import { useHydratedClient } from "@/hooks/use-hydrated-client"
+import { useTranslations } from "@/hooks/use-locale"
 import { AnimatedAlookLogo } from "../../../brand/animated-alook-logo"
 import { useBreakpoint } from "@/hooks/use-mobile"
 import { useNativeSafeAreaTop } from "@/hooks/use-native-safe-area-top"
@@ -250,6 +251,7 @@ function ServerRailContent({
   onOpenInvitePopover?: (serverId: string) => void
   onOpenNotifications?: (serverId: string) => void
 }) {
+  const t = useTranslations("nav")
   const dragInstructionsId = useId()
   const [announcement, announce] = useAtom(useCreateAtom(""))
   const breakpoint = useBreakpoint()
@@ -867,7 +869,7 @@ function ServerRailContent({
             label={<Plus className="size-6" />}
             round
             accent
-            tooltip="Add a Server"
+            tooltip={t("addServer")}
             testId={tid.serverAdd}
             onboardingTarget="add-server"
             onClick={() => {
@@ -879,7 +881,7 @@ function ServerRailContent({
               label={<Search className="size-5" />}
               round
               accent
-              tooltip="Quick Switcher (⌘K)"
+              tooltip={t("quickSwitcher")}
               testId={tid.serverRailQuickSwitcher}
               onClick={openQuickSwitcher}
             />
@@ -889,7 +891,7 @@ function ServerRailContent({
               label={<Download className="size-5" />}
               round
               accent
-              tooltip="Download App"
+              tooltip={t("downloadApp")}
               testId={tid.serverRailDownload}
               href="/download"
               target="_blank"

@@ -17,6 +17,7 @@ import { BotListSkeleton } from "./bot-list-skeleton"
 import { BotTokenUsagePanelSlot, preloadBotTokenUsagePanel } from "./bot-token-usage-panel-lazy"
 import { BotTokenUsageSkeleton } from "./bot-token-usage-skeleton"
 import type { BotListController, BotListProps } from "./bot-list-types"
+import { getTranslator } from "@/hooks/use-locale"
 
 export { BotListSkeleton }
 
@@ -30,7 +31,8 @@ export function renderBotListView(
   controller: BotListController,
   overlaySlots?: ReturnType<typeof renderBotListOverlaySlots>,
 ) {
-  const backBar = <HomeMobileHeader title="My Bots" onBack={onBack} />
+  const t = getTranslator("bots")
+  const backBar = <HomeMobileHeader title={t("title")} onBack={onBack} />
 
   if (controller.isLoading && controller.bots.length === 0) {
     return (
@@ -66,12 +68,12 @@ export function renderBotListView(
           </div>
           <div className="flex flex-col gap-1">
             <h2 className="text-lg font-medium text-foreground">
-              {needsMachine ? "Connect a machine first" : "No bots yet"}
+              {needsMachine ? t("connectMachineFirst") : t("noBotsYet")}
             </h2>
             <p className="max-w-md text-sm text-muted-foreground">
               {needsMachine
-                ? "Bots need a connected machine to run. Connect one first, then come back to create your bot."
-                : "Create a bot and chat with it from anywhere — spin up servers and share it with family and friends."}
+                ? t("connectMachineFirstDesc")
+                : t("noBotsDesc")}
             </p>
           </div>
           <div data-onboarding-target="create-bot" className="w-fit">
@@ -80,10 +82,10 @@ export function renderBotListView(
               disabled={controller.machinesLoading || controller.machinesUnknown || !needsMachine && controller.isCreateDisabled && !controller.canShowLimit}
               data-testid={!needsMachine ? tid.createBot : undefined}
             >
-              {controller.machinesLoading ? "Checking machines…" : controller.machinesUnknown ? "Machine status unknown" : needsMachine ? "Connect a machine" : controller.createLabel}
+              {controller.machinesLoading ? t("checkingMachines") : controller.machinesUnknown ? t("machineStatusUnknown") : needsMachine ? t("connectMachine") : controller.createLabel}
             </Button>
           </div>
-          {controller.planSummary?.isFounder && <p className="text-sm text-muted-foreground">Founder plan</p>}
+          {controller.planSummary?.isFounder && <p className="text-sm text-muted-foreground">{t("founderPlan")}</p>}
         </div>
         {overlays.create}
         {overlays.billing}
@@ -98,14 +100,14 @@ export function renderBotListView(
         <div data-slot="home-tab-column" className={`${HOME_TAB_COLUMN_CLASS} flex flex-col gap-6`}>
           <header className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <h1 className={onBack ? "text-xl font-medium text-foreground max-sm:sr-only" : "text-xl font-medium text-foreground"}>My Bots</h1>
+              <h1 className={onBack ? "text-xl font-medium text-foreground max-sm:sr-only" : "text-xl font-medium text-foreground"}>{t("title")}</h1>
               <BotActiveSummary onViewPlan={controller.viewPlan} summary={controller.planSummary} isFounder={controller.planSummary?.isFounder} />
             </div>
             <div className="flex items-center gap-1">
               <IconButton
                 variant="ghost"
                 size="icon"
-                tooltip="How your agent works"
+                tooltip={t("howYourAgentWorks")}
                 onClick={() => controller.setHelpOpen(true)}
                 className="text-muted-foreground hover:text-foreground"
               >
@@ -116,7 +118,7 @@ export function renderBotListView(
                   onClick={controller.openCreate}
                   disabled={controller.isCreateDisabled && !controller.canShowLimit}
                   data-testid={tid.createBot}
-                  title={controller.isCreateDisabled ? "Bot limit reached. Delete a bot or change plan to create another." : undefined}
+                  title={controller.isCreateDisabled ? t("botLimitReached") : undefined}
                 >{controller.createLabel}</Button>
               </div>
             </div>
@@ -129,10 +131,10 @@ export function renderBotListView(
             }}
             className="flex-1 gap-6"
           >
-            <TabsList aria-label="My Bots sections" className="h-auto w-fit shrink-0 scrollbar-none">
+            <TabsList aria-label={t("sections")} className="h-auto w-fit shrink-0 scrollbar-none">
               <TabsTrigger value="manage" data-testid={tid.myBotsTab("manage")} className="min-h-11 px-4 sm:min-h-9">
                 <Bot aria-hidden="true" className="size-4" />
-                Manage
+                {t("manage")}
               </TabsTrigger>
               <TabsTrigger
                 value="usage"
@@ -148,7 +150,7 @@ export function renderBotListView(
                 className="min-h-11 px-4 sm:min-h-9"
               >
                 <BarChart3 aria-hidden="true" className="size-4" />
-                Usage
+                {t("usage")}
               </TabsTrigger>
             </TabsList>
             <TabsContent value="manage" className="flex flex-col gap-4">
@@ -173,15 +175,15 @@ export function renderBotListView(
                     {controller.bots.length > 1 && controller.setStatusFilter && (
                       <div
                         role="group"
-                        aria-label="Filter bots by status"
+                        aria-label={t("filterByStatus")}
                         data-slot="bot-status-filter"
                         className="flex flex-wrap items-center gap-1.5"
                       >
                         {(
                           [
-                            { id: "all", label: `All ${controller.bots.length}` },
-                            { id: "online", label: `Online ${onlineBots}` },
-                            { id: "offline", label: `Offline ${offlineBots}` },
+                            { id: "all", label: t("all", { count: controller.bots.length }) },
+                            { id: "online", label: t("online", { count: onlineBots }) },
+                            { id: "offline", label: t("offline", { count: offlineBots }) },
                           ] as const
                         ).map((option) => (
                           <button

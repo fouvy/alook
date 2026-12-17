@@ -50,6 +50,27 @@ export type Translator = (
   values?: Record<string, string | number>,
 ) => string
 
+/**
+ * Non-hook translator that reads the active locale from the document's `lang`
+ * attribute. Use in plain render helpers (functions called like components but
+ * not themselves hooks) and subscribe via `useLocaleId()` in the owning component.
+ */
+export function getTranslator(namespace?: keyof Messages): Translator {
+  return createTranslatorFor(localeSnapshotFromDocument(), namespace)
+}
+
+function localeSnapshotFromDocument() {
+  if (typeof document === "undefined") return "en"
+  const lang = document.documentElement.getAttribute("lang")
+  return lang === "zh" ? "zh" : "en"
+}
+
+function createTranslatorFor(localeId: LocaleId, namespace?: keyof Messages): Translator {
+  const messages = getMessages(localeId)
+  const t = createTranslator({ locale: localeId, messages, namespace })
+  return (key, values) => (t as unknown as (k: string, v?: Record<string, string | number>) => string)(key, values)
+}
+
 /** Namespaced translator that follows the active locale; defaults to English. */
 export function useTranslations(namespace?: keyof Messages): Translator {
   const localeId = useSyncExternalStore(
@@ -57,7 +78,5 @@ export function useTranslations(namespace?: keyof Messages): Translator {
     getCurrentLocaleId,
     getServerLocaleSnapshot,
   )
-  const messages = getMessages(localeId)
-  const t = createTranslator({ locale: localeId, messages, namespace })
-  return (key, values) => (t as unknown as (k: string, v?: Record<string, string | number>) => string)(key, values)
+  return createTranslatorFor(localeId, namespace)
 }

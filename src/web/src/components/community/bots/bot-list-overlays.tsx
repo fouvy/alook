@@ -1,5 +1,6 @@
 import dynamic from "next/dynamic"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { getTranslator } from "@/hooks/use-locale"
 
 const AgentHelpGallery = dynamic(
   () => import("@/components/community/onboarding-tiles/agent-help-gallery").then((m) => m.AgentHelpGallery),
@@ -26,6 +27,7 @@ import { BillingSheet } from "@/components/community/billing/billing-sheet"
 export function renderBotListOverlaySlots(
   controller: BotListController,
 ): BotListOverlaySlots {
+  const t = getTranslator("bots")
   return {
     billing: <BillingSheet open={controller.billingOpen && controller.canShowLimit} onOpenChange={controller.setBillingOpen} limit={controller.planSummary?.limit ?? 0} onViewPlan={controller.viewPlan} />,
     create: (
@@ -96,9 +98,9 @@ export function renderBotListOverlaySlots(
         alert
         open={!!controller.confirmResetMachine}
         onOpenChange={(open) => !open && controller.setConfirmResetMachine(null)}
-        title={`Restart all bots on ${controller.confirmResetMachine ? controller.machineName(controller.confirmResetMachine) : "this machine"}?`}
-        description="Every bot on this machine will start a fresh session. Any that aren't currently running will wake up too."
-        confirmLabel="Restart all"
+        title={t("restartAllConfirmTitle", { machine: controller.confirmResetMachine ? controller.machineName(controller.confirmResetMachine) : "this machine" })}
+        description={t("restartAllConfirmDesc")}
+        confirmLabel={t("restartAll")}
         confirmTestId="machine-reset-all-confirm"
         onConfirm={controller.resetConfirmedMachine}
       />

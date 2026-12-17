@@ -13,6 +13,7 @@ import {
 } from "@/lib/community-db/projections"
 import { normalizeTabRouteKey, type TabKind } from "@/lib/community/navigation/tab-route-key"
 import { DesktopTabBar } from "./desktop-tab-bar"
+import { useTranslations } from "@/hooks/use-locale"
 import type { DesktopTabBadgeState, DesktopTabViewItem } from "./desktop-tab-item"
 
 export type DesktopTabsHostProps = {
@@ -22,13 +23,13 @@ export type DesktopTabsHostProps = {
   onBridgeChange: (bridge: DesktopTabNavigationBridge | null) => void
 }
 
-const HOME_TITLES: Record<"root" | "friends" | "machines" | "bots" | "privacy" | "schedule", string> = {
-  root: "Home",
-  friends: "Friends",
-  machines: "Machines",
-  bots: "Bots",
-  privacy: "Privacy",
-  schedule: "Schedule",
+const HOME_TITLE_KEYS: Record<"root" | "friends" | "machines" | "bots" | "privacy" | "schedule", string> = {
+  root: "home",
+  friends: "friends",
+  machines: "machines",
+  bots: "bots",
+  privacy: "privacy",
+  schedule: "schedule",
 }
 
 export function DesktopTabsHost({
@@ -37,6 +38,7 @@ export function DesktopTabsHost({
   onNavigate,
   onBridgeChange,
 }: DesktopTabsHostProps) {
+  const t = useTranslations("nav")
   const { chrome, adapter } = useDesktopWindowChrome(undefined, { ownTabChrome: true })
   const enabled = chrome.chromeMode !== "none"
 
@@ -181,7 +183,7 @@ export function DesktopTabsHost({
       } else if (parsed?.entity.type === "home") {
         kind = "home"
         homeSection = parsed.entity.section
-        title = HOME_TITLES[parsed.entity.section]
+        title = t(HOME_TITLE_KEYS[parsed.entity.section])
       }
 
       return {
@@ -209,6 +211,7 @@ export function DesktopTabsHost({
     tabsController.state.activeTabId,
     tabsController.state.tabs,
     workThreadByChannelId,
+    t,
   ])
 
   if (!enabled) return null

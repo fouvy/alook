@@ -10,10 +10,17 @@ import { useLocaleId, useTranslations } from "@/hooks/use-locale"
 import styles from "./appearance-settings.module.css"
 
 const THEME_OPTIONS = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
+  { value: "light", labelKey: "light", icon: Sun },
+  { value: "dark", labelKey: "dark", icon: Moon },
+  { value: "system", labelKey: "system", icon: Monitor },
 ] as const
+
+const TEXT_SCALE_LABEL_KEYS: Record<string, string> = {
+  compact: "compact",
+  default: "default",
+  large: "large",
+  xlarge: "extraLarge",
+}
 
 export function AppearanceSettings() {
   const { theme, setTheme } = useTheme()
@@ -27,24 +34,24 @@ export function AppearanceSettings() {
     <div className="flex flex-col gap-6">
       <FieldSet className="min-w-0 gap-2">
         <FieldLegend variant="label" className="mb-1.5 text-xs font-normal text-muted-foreground">
-          Theme
+          {t("theme")}
         </FieldLegend>
         <div className={styles.switch}>
-          {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
+          {THEME_OPTIONS.map(({ value, labelKey, icon: Icon }) => (
             <Button
               key={value}
               variant={active === value ? "secondary" : "ghost"}
               onClick={() => setTheme(value)}
               aria-pressed={active === value}
             >
-              <Icon aria-hidden="true" className="size-4" />{label}
+              <Icon aria-hidden="true" className="size-4" />{t(labelKey)}
             </Button>
           ))}
         </div>
       </FieldSet>
       <FieldSet className="min-w-0 gap-2">
         <FieldLegend variant="label" className="mb-1.5 text-xs font-normal text-muted-foreground">
-          Text size
+          {t("textSize")}
         </FieldLegend>
         <div className={styles.switch}>
           {textScaleOptions.map((option) => (
@@ -54,12 +61,12 @@ export function AppearanceSettings() {
               onClick={() => setScaleId(option.id)}
               aria-pressed={mounted ? scaleId === option.id : undefined}
             >
-              {option.label}
+              {t(TEXT_SCALE_LABEL_KEYS[option.id] ?? "default")}
             </Button>
           ))}
         </div>
         <FieldDescription className="text-center text-xs">
-          Scales interface and message typography while respecting browser zoom.
+          {t("textSizeDesc")}
         </FieldDescription>
       </FieldSet>
       <FieldSet className="min-w-0 gap-2">

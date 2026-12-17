@@ -32,22 +32,26 @@ import { AutomationSettings } from "./automation-settings"
 import { AccountDeletionFlow } from "./account-deletion-flow"
 import { Input } from "@/components/ui/input"
 import { AppearanceSettings } from "./appearance-settings"
+import { useTranslations } from "@/hooks/use-locale"
 
 type UserSettingsTab = "profile" | "appearance" | "advanced" | "privacy" | "terms" | "billing" | "automation"
 
-const USER_SETTINGS_TABS: SettingsShellTab<UserSettingsTab>[] = [
-  { value: "profile", label: "My Profile", icon: User },
-  { value: "billing", label: "Subscription & billing", icon: CreditCard },
-  { value: "appearance", label: "Appearance", icon: Palette },
-  { value: "automation", label: "Automation", icon: KeyRound },
-  { value: "advanced", label: "Advanced", icon: Database },
-  { value: "privacy", label: "Privacy Policy", icon: Shield },
-  { value: "terms", label: "Terms of Service", icon: FileText },
-]
+function userSettingsTabs(t: (key: string) => string): SettingsShellTab<UserSettingsTab>[] {
+  return [
+    { value: "profile", label: t("myProfile"), icon: User },
+    { value: "billing", label: t("subscriptionBilling"), icon: CreditCard },
+    { value: "appearance", label: t("appearance"), icon: Palette },
+    { value: "automation", label: t("automation"), icon: KeyRound },
+    { value: "advanced", label: t("advanced"), icon: Database },
+    { value: "privacy", label: t("privacyPolicy"), icon: Shield },
+    { value: "terms", label: t("termsOfService"), icon: FileText },
+  ]
+}
 
 const CACHE_SIZE_QUERY_KEY = ["device", "cache", "size"] as const
 
 export function AdvancedSettings() {
+  const t = useTranslations("settings")
   const [confirmOpen, setConfirmOpen] = useAtom(useCreateAtom(false))
   const [clearError, setClearError] = useAtom(useCreateAtom<string | null>(null))
   const queryClient = useQueryClient()
@@ -68,10 +72,10 @@ export function AdvancedSettings() {
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={(o) => { if (!o) setConfirmOpen(false) }}
-        title="Clear temporary files?"
-        description="Removes temporary copies of messages and images on this device to free up space or fix loading glitches. Your messages stay safe in your account and reload automatically."
-        confirmLabel="Clear temporary files"
-        loadingLabel="Clearing..."
+        title={t("clearTemporaryFilesTitle")}
+        description={t("clearTemporaryFilesDescription")}
+        confirmLabel={t("clearTemporaryFiles")}
+        loadingLabel={t("clearing")}
         loading={clearing}
         onConfirm={async () => {
           setClearError(null)
@@ -91,8 +95,8 @@ export function AdvancedSettings() {
             setConfirmOpen(false)
           } catch (error) {
             try { assertActive() } catch { return }
-            setClearError(error instanceof Error ? error.message : "Device cache has not been fully cleared. Please try again.")
-            toastApiError(error, "Failed to clear cache", assertActive)
+            setClearError(error instanceof Error ? error.message : t("cacheClearFailed"))
+            toastApiError(error, t("cacheClearFailedToast"), assertActive)
             setConfirmOpen(false)
           }
         }}
@@ -100,27 +104,27 @@ export function AdvancedSettings() {
       <div className="flex min-h-full w-full flex-col">
         <section className="space-y-3">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-base font-medium tracking-tight">Device cache</h2>
+            <h2 className="text-base font-medium tracking-tight">{t("deviceCache")}</h2>
             <span
               data-testid={tid.settingsCacheSize}
               className="font-mono text-sm tabular-nums text-foreground"
             >
               {cacheSize === "loading"
-                ? "Calculating…"
+                ? t("calculating")
                 : cacheSize === "unavailable"
-                  ? "Unavailable"
+                  ? t("unavailable")
                   : formatBytes(cacheSize)}
             </span>
           </div>
           {clearError && <p role="alert" className="text-sm text-destructive">{clearError}</p>}
           <p className="text-sm text-muted-foreground">
-            Safe to clear — messages reload from your account.
+            {t("deviceCacheDesc")}
           </p>
           <Button
             variant="outline"
             onClick={() => setConfirmOpen(true)}
           >
-            Clear temporary files
+            {t("clearTemporaryFiles")}
           </Button>
         </section>
         {webVersion ? (
@@ -163,6 +167,7 @@ export function UserSettings({ titleId, initialTab = "profile", billingReturn = 
     emoji: statusEmoji ?? null,
     text: statusText ?? null,
   }))
+  const t = useTranslations("settings")
   const [tab, setTab] = useAtom(useCreateAtom<UserSettingsTab>(initialTab))
   useEffect(() => { setTab(initialTab) }, [initialTab, setTab])
   const billing = useBilling(billingReturn, tab === "billing")
@@ -214,15 +219,15 @@ export function UserSettings({ titleId, initialTab = "profile", billingReturn = 
         titleId={titleId}
         value={tab}
         onValueChange={setTab}
-        label="User Settings"
-        title={tab === "automation" ? "Automation" : tab === "billing" ? "Subscription & billing" : deletionOpen ? "Delete account" : tab === "appearance" ? "Appearance" : tab === "advanced" ? "Advanced" : tab === "privacy" ? "Privacy Policy" : tab === "terms" ? "Terms of Service" : "My Profile"}
-        tabs={USER_SETTINGS_TABS}
+        label={t("userSettings")}
+        title={tab === "automation" ? t("automation") : tab === "billing" ? t("subscriptionBilling") : deletionOpen ? t("deleteAccount") : tab === "appearance" ? t("appearance") : tab === "advanced" ? t("advanced") : tab === "privacy" ? t("privacyPolicy") : tab === "terms" ? t("termsOfService") : t("myProfile")}
+        tabs={userSettingsTabs(t)}
         onClose={onDirtyChange ? onClose : () => standaloneCloseGuard.requestClose()}
         disabled={deletionOpen}
       navFooter={
         // eslint-disable-next-line alook/require-icon-button-tooltip -- visible text label on desktop (sm:not-sr-only); mobile touch-only icon
         <Button variant="ghost" className={SETTINGS_LOGOUT_CLASS} size="sm" onClick={onLogout} aria-label="Log out" disabled={deletionOpen}>
-          <LogOut className="size-4" /> <span className="sr-only sm:not-sr-only">Log Out</span>
+          <LogOut className="size-4" /> <span className="sr-only sm:not-sr-only">{t("logOut")}</span>
         </Button>
       }
     >
@@ -247,7 +252,7 @@ export function UserSettings({ titleId, initialTab = "profile", billingReturn = 
                   onClick={onUploadAvatar}
                   className="flex min-h-8 items-center gap-2 rounded-full border border-border/50 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  <Camera className="size-3.5" /> Change photo
+                  <Camera className="size-3.5" /> {t("changePhoto")}
                 </Button>
               </div>
               {/* Display name — inline title input, borderless (name-as-heading,
@@ -255,52 +260,52 @@ export function UserSettings({ titleId, initialTab = "profile", billingReturn = 
               <Input variant="frameless"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
+                placeholder={t("yourName")}
                 aria-label="Display name"
                 className="min-h-11 w-full rounded-sm border-0 bg-transparent px-0 py-1 text-xl font-medium leading-[1.2] tracking-tight shadow-none outline-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:text-2xl"
               />
               {/* About — borderless auto-resizing textarea. */}
               <div className="space-y-2">
-                <div className="text-xs text-muted-foreground">About</div>
+                <div className="text-xs text-muted-foreground">{t("about")}</div>
                 <AutoResizeTextarea
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  placeholder="Add a bit about yourself…"
+                  placeholder={t("aboutPlaceholder")}
                   className="min-h-11 w-full rounded-sm border-0 bg-transparent px-0 py-1 text-sm leading-6 text-foreground shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
                 />
               </div>
               {/* Status — quiet label + a soft chip (more formed than a bare
                   borderless button, still in the frameless language). */}
               <div className="space-y-2">
-                <div className="text-xs text-muted-foreground">Status</div>
+                <div className="text-xs text-muted-foreground">{t("status")}</div>
                 <StatusEditor emoji={status.emoji} text={status.text} onChange={(emoji, text) => setStatus({ emoji, text })}>
                   <Button variant="ghost" size="sm" className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border/50 px-3 text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                     {hasStatus(status.emoji, status.text) ? (
                       <span>{status.emoji} {status.text}</span>
                     ) : (
-                      <span className="text-muted-foreground">Set a status</span>
+                      <span className="text-muted-foreground">{t("setStatus")}</span>
                     )}
                   </Button>
                 </StatusEditor>
               </div>
               <div className="flex items-center justify-end gap-2">
-                <Button variant="ghost" onClick={handleCancel} disabled={!dirty}>Cancel</Button>
-                <Button onClick={handleSave} disabled={!dirty || save.isPending}>Save changes</Button>
+                <Button variant="ghost" onClick={handleCancel} disabled={!dirty}>{t("cancel")}</Button>
+                <Button onClick={handleSave} disabled={!dirty || save.isPending}>{t("saveChanges")}</Button>
               </div>
               {/* Danger zone: kept apart from the profile's primary actions (QA #21). */}
               <div data-slot="settings-danger-zone" className="flex items-center justify-between gap-4 border-t border-border/40 pt-6">
                 <div className="min-w-0">
-                  <div className="text-sm font-medium">Delete account</div>
-                  <p className="text-xs text-muted-foreground">Permanently remove your account and its data.</p>
+                  <div className="text-sm font-medium">{t("deleteAccount")}</div>
+                  <p className="text-xs text-muted-foreground">{t("deleteAccountDesc")}</p>
                 </div>
                 <Button
                   variant="ghost"
                   className="shrink-0 px-3 text-destructive hover:text-destructive"
                   onClick={() => setDeletionOpen(true)}
-                  aria-label="Delete account"
+                  aria-label={t("deleteAccount")}
                   data-testid={tid.accountDeletionOpen}
                 >
-                  Delete account
+                  {t("deleteAccount")}
                 </Button>
               </div>
             </div>

@@ -13,6 +13,7 @@ import { tid } from "@/lib/community/testids"
 import { BotCardView } from "./bot-card-view"
 import { MachineQuotaSummary } from "./bot-quota-summary"
 import type { BotListController, BotMachineGroup } from "./bot-list-types"
+import { getTranslator } from "@/hooks/use-locale"
 
 function BotActionsMenuTrigger() {
   return (
@@ -42,6 +43,7 @@ export function renderBotMachineGroup(
   { machineId, machine, bots }: BotMachineGroup,
   controller: BotListController,
 ) {
+  const t = getTranslator("bots")
   const machineOnline = isPresenceOnline(machine?.status)
   const collapsed = controller.collapsedMachines.has(machineId)
   const label = controller.machineName(machineId)
@@ -100,7 +102,7 @@ export function renderBotMachineGroup(
             onClick={() => controller.setConfirmResetMachine(machineId)}
           >
             <RotateCcw className="size-3.5" />
-            Restart all
+            {t("restartAll")}
           </Button>
         </div>
         <div className="pl-5">
@@ -136,7 +138,7 @@ export function renderBotMachineGroup(
                     }
                   }}
                 >
-                  {bot.isActive ? "Bring online" : "Activate"}
+                  {bot.isActive ? t("bringOnline") : t("activate")}
                 </Button>
               )}
               actions={(

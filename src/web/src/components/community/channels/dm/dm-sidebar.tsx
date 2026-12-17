@@ -36,6 +36,7 @@ import { ScrollAreaContent, ScrollAreaRoot, ScrollAreaViewport, ScrollBar } from
 import { DmRowsSkeleton } from "./dm-sidebar-skeleton"
 import styles from "./dm-sidebar.module.css"
 import { tid } from "@/lib/community/testids"
+import { useTranslations } from "@/hooks/use-locale"
 import type { DM } from "@/lib/community/models/people"
 import { selectUnreadPresentation } from "@/lib/community/navigation/unread-presentation"
 import { compactRequestCount } from "@/lib/community/social/friend-requests"
@@ -263,6 +264,7 @@ export const DmSidebar = memo(function DmSidebar({
   privacyActive?: boolean
   scheduleActive?: boolean
 }) {
+  const t = useTranslations("nav")
   const viewportRef = useRef<HTMLDivElement>(null)
   const listContentRef = useRef<HTMLDivElement>(null)
   useSkeletonRevealMotion({ ref: listContentRef, loading: Boolean(loading && dms.length === 0) })
@@ -272,12 +274,12 @@ export const DmSidebar = memo(function DmSidebar({
     href: string; label: string; Icon: LucideIcon; active?: boolean; onActivate: () => void
     testId?: string; ariaLabel?: string; badge?: string | null
   }> = [
-    { href: "/c/me/friends", label: "Friends", Icon: Users, active: isFriendsActive, onActivate: onShowFriends,
-      ariaLabel: requestCount ? `Friends, ${requestCount} new requests` : "Friends", badge: requestCount },
-    ...(onShowMachines ? [{ href: "/c/me/machines", label: "Machines", Icon: Monitor, active: machinesActive, onActivate: onShowMachines }] : []),
-    ...(onShowBots ? [{ href: "/c/me/bots", label: "My Bots", Icon: Bot, active: botsActive, onActivate: onShowBots }] : []),
-    ...(onShowSchedule ? [{ href: "/c/me/schedule", label: "Schedule", Icon: CalendarDays, active: scheduleActive, onActivate: onShowSchedule, testId: tid.scheduleShortcut }] : []),
-    ...(onShowPrivacy ? [{ href: "/c/me/privacy", label: "Privacy", Icon: Shield, active: privacyActive, onActivate: onShowPrivacy }] : []),
+    { href: "/c/me/friends", label: t("friends"), Icon: Users, active: isFriendsActive, onActivate: onShowFriends,
+      ariaLabel: requestCount ? `${t("friends")}, ${requestCount} new requests` : t("friends"), badge: requestCount },
+    ...(onShowMachines ? [{ href: "/c/me/machines", label: t("machines"), Icon: Monitor, active: machinesActive, onActivate: onShowMachines }] : []),
+    ...(onShowBots ? [{ href: "/c/me/bots", label: t("myBots"), Icon: Bot, active: botsActive, onActivate: onShowBots }] : []),
+    ...(onShowSchedule ? [{ href: "/c/me/schedule", label: t("schedule"), Icon: CalendarDays, active: scheduleActive, onActivate: onShowSchedule, testId: tid.scheduleShortcut }] : []),
+    ...(onShowPrivacy ? [{ href: "/c/me/privacy", label: t("privacy"), Icon: Shield, active: privacyActive, onActivate: onShowPrivacy }] : []),
   ]
   const activeShortcut = shortcuts.findIndex((shortcut) => shortcut.active)
   const dmOrderKey = useMemo(
@@ -346,7 +348,7 @@ export const DmSidebar = memo(function DmSidebar({
             data-slot="dm-sidebar-contacts-header"
             className="flex items-center justify-between gap-2 px-2 pt-1 pb-1.5 text-xs font-semibold text-muted-foreground/80 select-none"
           >
-            <span className="min-w-0 truncate">Contacts</span>
+            <span className="min-w-0 truncate">{t("contacts")}</span>
             <DropdownMenu>
               <Tooltip>
                 <DropdownMenuTrigger
@@ -357,7 +359,7 @@ export const DmSidebar = memo(function DmSidebar({
                           type="button"
                           variant="secondary"
                           size="icon-xs"
-                          aria-label="New contact"
+                          aria-label={t("newContact")}
                           data-testid={tid.groupDmCreateOpen}
                           className="size-7 shrink-0 rounded-md border-border text-secondary-foreground sm:size-6"
                         />
@@ -367,7 +369,7 @@ export const DmSidebar = memo(function DmSidebar({
                 >
                   <Plus className="size-3.5" />
                 </DropdownMenuTrigger>
-                <TooltipContent>New contact</TooltipContent>
+                <TooltipContent>{t("newContact")}</TooltipContent>
               </Tooltip>
               <DropdownMenuContent
                 align="end"

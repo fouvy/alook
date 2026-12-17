@@ -45,15 +45,15 @@ describe("shared settings shell", () => {
 
   it("keeps Privacy last, the nav footer limited to Log Out, and profile actions aligned", () => {
     const source = readSettings("user-settings.tsx")
-    const privacyTab = source.indexOf('{ value: "privacy", label: "Privacy Policy"')
-    const advancedTab = source.indexOf('{ value: "advanced", label: "Advanced"')
+    const privacyTab = source.indexOf('{ value: "privacy", label: t("privacyPolicy")')
+    const advancedTab = source.indexOf('{ value: "advanced", label: t("advanced")')
     const navFooterStart = source.indexOf("navFooter={")
     const navFooter = source.slice(navFooterStart, source.indexOf("\n    >", navFooterStart))
     const profileStart = source.indexOf('<SettingsShellPanel value="profile">')
     const profile = source.slice(profileStart, source.indexOf('<SettingsShellPanel value="appearance">'))
-    const accountDeletion = profile.indexOf('aria-label="Delete account"')
-    const cancel = profile.indexOf(">Cancel</Button>")
-    const save = profile.indexOf(">Save changes</Button>")
+    const accountDeletion = profile.indexOf('aria-label={t("deleteAccount")}')
+    const cancel = profile.indexOf('>{t("cancel")}</Button>')
+    const save = profile.indexOf('>{t("saveChanges")}</Button>')
 
     expect(privacyTab).toBeGreaterThan(advancedTab)
     expect(navFooter).toContain('aria-label="Log out"')
@@ -66,6 +66,6 @@ describe("shared settings shell", () => {
     expect(profile).toContain('className="flex items-center justify-end gap-2"')
     expect(profile).toContain('data-slot="settings-danger-zone"')
     expect(profile).toContain('className="shrink-0 px-3 text-destructive hover:text-destructive"')
-    expect(profile).toMatch(/data-testid=\{tid\.accountDeletionOpen\}[\s\S]*?>\s*Delete account\s*<\/Button>/u)
+    expect(profile).toMatch(/data-testid=\{tid\.accountDeletionOpen\}[\s\S]*?>\s*\{t\("deleteAccount"\)\}\s*<\/Button>/u)
   })
 })
