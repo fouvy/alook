@@ -1,3 +1,5 @@
+import { getTranslator } from "@/hooks/use-locale"
+
 
 
 const TIME_FMT = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" })
@@ -20,15 +22,16 @@ export function formatMessageTime(iso: string | undefined): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
   if (isToday(d)) return TIME_FMT.format(d)
-  if (isYesterday(d)) return `Yesterday ${TIME_FMT.format(d)}`
+  if (isYesterday(d)) return getTranslator("composer")("date.yesterdayTime", { time: TIME_FMT.format(d) })
   return FULL_FMT.format(d)
 }
 
 export function formatDateLabel(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
-  if (isToday(d)) return "Today"
-  if (isYesterday(d)) return "Yesterday"
+  const t = getTranslator("composer")
+  if (isToday(d)) return t("date.today")
+  if (isYesterday(d)) return t("date.yesterday")
   return DATE_FMT.format(d)
 }
 
